@@ -151,3 +151,35 @@ back=()=>{if(!stack.length)return;svDir('back');svBackFn()};
 tab=v=>{const ids=tabs.map(t=>t[0]);svDir(ids.indexOf(v)<ids.indexOf(cur)?'back':'fwd');svTab(v)};
 // кнопка «Назад» в Telegram тоже должна использовать анимацию
 tg?.BackButton.offClick?.(svBackFn);tg?.BackButton.onClick(back);
+
+// нежный фон новостей
+document.head.insertAdjacentHTML('beforeend',`<style>
+html:has(.nz){background:linear-gradient(165deg,#e4f7ec,#fdf8ee 48%,#eaf4fb) fixed}html:has(.nz) body::before,html:has(.nz) body::after{display:none}
+.view .nz,.view .nz.first{color:var(--ink);background:linear-gradient(135deg,#ffffff,#eefbf3 55%,#fdf7ea);background-size:220% 100%}
+.view .nz.first{background:linear-gradient(125deg,#dcf7e8,#fefaf0 40%,#e6f4fc 70%,#dcf7e8);background-size:300% 100%}
+.view .nz.first h2{color:var(--ink);-webkit-text-fill-color:var(--ink)}.view .nz.first .mute{color:var(--mute)}
+.view .nz.first .nz-ico{background:rgba(52,211,153,.2)}.view .nz.first .nz-more{background:var(--soft);color:var(--g2)}
+html[data-theme=dark]:has(.nz){background:linear-gradient(165deg,#0a2a1e,#10231c 50%,#0c2430) fixed}
+html[data-theme=dark] .view .nz{background:linear-gradient(135deg,#123528,#16302a 55%,#13303a)}
+</style>`);
+
+// ===== Зимнее оформление (декабрь — февраль; проверить: ?season=winter) =====
+(()=>{const q=/[?&]season=(\w+)/.exec(location.search);if(q?q[1]!=='winter':![11,0,1].includes(new Date().getMonth()))return;
+  const root=document.documentElement;root.classList.add('winter');
+  const svg=(w,h,d)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path fill='white' stroke='#bcd8ee' stroke-width='1' d='${d}'/></svg>`)}")`;
+  const drip=svg(160,30,'M0-2H160V9C150 9 149 22 141 22S134 10 122 11 108 17 96 15 86 8 76 9 70 27 62 27 56 12 44 12 30 20 20 17 10 9 0 9Z');
+  const cap=svg(120,14,'M0 14V9C8 2 18 1 28 6S48 1 62 3 82 10 94 5 112 3 120 9V14C108 9 98 13 86 11S66 14 52 11 28 14 16 11 4 12 0 14Z');
+  document.head.insertAdjacentHTML('beforeend',`<style>
+  html.winter{--page:linear-gradient(180deg,#bfdbf2 0%,#e0effa 40%,#f6fbff 100%);--bg:#e0effa;--line:rgba(70,135,190,.25)}
+  html.winter[data-theme=dark]{--page:linear-gradient(180deg,#0d2340,#0a1a30 45%,#071220);--bg:#0a1a30}
+  html.winter body::before{opacity:.22}
+  #wTop{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);z-index:25;pointer-events:none;background:${drip} bottom left/160px 30px repeat-x,linear-gradient(#fff,#fff) top/100% env(safe-area-inset-top) no-repeat;filter:drop-shadow(0 3px 4px rgba(50,100,150,.28))}
+  html.winter #app{padding-top:22px}
+  html.winter nav::before{content:"";position:absolute;left:18px;right:18px;top:-9px;height:14px;background:${cap} left top/120px 14px repeat-x;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(50,100,150,.35))}
+  html.winter .view :is(.card:not(.glow),.tk,.wcard,.les,.nz){position:relative}
+  html.winter .view :is(.card:not(.glow),.tk,.wcard,.les,.nz)::after{content:"";position:absolute;left:16px;right:16px;top:-7px;height:12px;background:${cap} left top/120px 14px repeat-x;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(50,100,150,.3))}
+  html.winter .view .nz::after{top:-1px}
+  </style>`);
+  document.body.insertAdjacentHTML('beforeend','<div id="wTop" aria-hidden="true"></div>');
+  const prev=applySet;applySet=function(){prev();const c=root.dataset.theme==='dark'?'#0d2340':'#ffffff';try{tg?.setHeaderColor?.(c)}catch{}};applySet();
+})();
