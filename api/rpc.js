@@ -11,7 +11,7 @@ const NEWS_STYLES = ['plain', 'emerald', 'gold', 'rainbow', 'sunset', 'ocean', '
 const USER_CAP = 20000; // сколько пользователей максимум загружаем для сводки и поиска
 
 // ---- Режимы: админ может закрыть раздел (или всё приложение) с сообщением, например «Технические работы» ----
-const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'identify', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
+const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
 const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', lb: 'board', tickets: 'support', ticket_new: 'support' };
 const DEFAULT_MODE_MSG = 'Технические работы. Скоро вернёмся!';
 let modesCache = { at: 0, v: {} };
