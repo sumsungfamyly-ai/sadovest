@@ -1,4 +1,5 @@
 import { r, getJ, setJ } from '../lib/db.js';
+import { listNews, saveNews } from '../lib/news.js';
 import fs from 'fs';
 import path from 'path';
 import { SOON } from '../lib/lessons.js';
@@ -6,8 +7,20 @@ import { TESTS, pickQs, testSize, shuffle } from '../lib/tests.js';
 import { ENC, FREE } from '../lib/enc.js';
 import { botCfg, greet, say, sendFile, verify, getUser, save, isVip, activate, achieve, LESSONS, admins, newPromo, listPromos, stats, newTicket, replyTicket, grantVip, loadUsers, withLock } from '../lib/core.js';
 
+const NEWS_STYLES = ['plain', 'emerald', 'gold', 'rainbow', 'sunset', 'ocean', 'night'];
 const USER_CAP = 20000; // сколько пользователей максимум загружаем для сводки и поиска
 
+// ---- Режимы: админ может закрыть раздел (или всё приложение) с сообщением, например «Технические работы» ----
+const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'identify', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
+const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', lb: 'board', tickets: 'support', ticket_new: 'support' };
+const DEFAULT_MODE_MSG = 'Технические работы. Скоро вернёмся!';
+let modesCache = { at: 0, v: {} };
+async function getModes(fresh = false) {
+  if (!fresh && Date.now() - modesCache.at < 3000) return modesCache.v;
+  let v = {}; try { v = (await getJ('cfg:modes')) || {}; } catch { v = modesCache.v; }
+  modesCache = { at: Date.now(), v }; return v;
+}
+const closedOnly = m => Object.fromEntries(Object.entries(m).filter(([k, x]) => MODE_KEYS.includes(k) && x && x.off).map(([k, x]) => [k, { off: true, msg: x.msg || DEFAULT_MODE_MSG }]));
 const deny = (m = 'Нет доступа', code = 403) => { const e = new Error(m); e.code = code; throw e; };
 const needAdmin = a => { if (!a) deny(); };
 
@@ -24,7 +37,7 @@ async function sendPlain(chat_id, text, tries = 2) {
 }
 const H = {
   async me({ u, admin }) {
-    return { id: u.id, name: u.name, vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, coins: u.coins, days: u.days, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k)), notify: u.notify, admin, discount: u.discount || null,
+    return { id: u.id, name: u.name, vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, coins: u.coins, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
       cfg: { buy: process.env.BUY_URL || '' } };
   },
   async lessons({ u }) {
@@ -94,7 +107,7 @@ const H = {
     let list;
     if (/^\d+$/.test(q)) { const u = await getJ('user:' + q); list = u ? [u] : []; }
     else { const us = await loadUsers(ids.slice(0, USER_CAP)); list = q ? us.filter(u => String(u.name).toLowerCase().includes(q)) : us.sort((a, c) => (c.joined || 0) - (a.joined || 0)); }
-    return { total: ids.length, items: list.slice(0, 15).map(u => ({ id: u.id, name: u.name, vip_until: u.vip_until || 0, coins: u.coins || 0, done: (u.progress || []).length, days: u.days || 0, joined: u.joined || 0 })) };
+    return { total: ids.length, items: list.slice(0, 15).map(u => ({ id: u.id, name: u.name, vip_until: u.vip_until || 0, coins: u.coins || 0, done: (u.progress || []).length, joined: u.joined || 0 })) };
   },
   async admin_user_act({ admin, b }) {
     needAdmin(admin);
@@ -138,6 +151,66 @@ const H = {
     if (g.length > 1000 || bt.length > 40) deny('Слишком длинный текст', 400);
     await say(u.id, greet(g, u.name), { reply_markup: { inline_keyboard: [[{ text: bt, web_app: { url: `https://${host}` } }]] } });
     return { ok: 1 };
+  },
+  async news({ u }) {
+    const items = await listNews(), seen = u.newsSeen || 0;
+    const out = { items: items.map(n => ({ ...n, fresh: n.created > seen })), unread: items.filter(n => n.created > seen).length };
+    const latest = items.reduce((m, n) => Math.max(m, n.created), 0);
+    if (latest > seen) { u.newsSeen = latest; await save(u); }
+    return out;
+  },
+  async news_badge({ u }) {
+    const items = await listNews(), seen = u.newsSeen || 0, last = [...items].sort((a, c) => c.created - a.created)[0];
+    return { unread: items.filter(n => n.created > seen).length, latest: last ? { id: last.id, title: last.title, emoji: last.emoji, created: last.created } : null };
+  },
+  async admin_modes_get({ admin }) { needAdmin(admin); const m = await getModes(true); return { modes: Object.fromEntries(MODE_KEYS.map(k => [k, { off: !!(m[k] && m[k].off), msg: (m[k] && m[k].msg) || '' }])), def: DEFAULT_MODE_MSG }; },
+  async admin_modes_set({ admin, b }) {
+    needAdmin(admin);
+    const key = String(b.key || ''); if (!MODE_KEYS.includes(key)) deny('Неизвестный раздел', 400);
+    const msg = String(b.msg || '').trim().slice(0, 300), m = { ...(await getModes(true)) };
+    m[key] = { off: !!b.off, msg, at: Date.now() };
+    await setJ('cfg:modes', m); modesCache = { at: Date.now(), v: m };
+    return await H.admin_modes_get({ admin });
+  },
+  async admin_modes_open_all({ admin }) { needAdmin(admin); await setJ('cfg:modes', {}); modesCache = { at: Date.now(), v: {} }; return await H.admin_modes_get({ admin }); },
+  async admin_news({ admin }) { needAdmin(admin); return { items: await listNews() }; },
+  async admin_news_save({ admin, b }) {
+    needAdmin(admin);
+    const title = String(b.title || '').trim(), text = String(b.text || '').trim(), emoji = String(b.emoji || '').trim().slice(0, 8) || '📰';
+    if (title.length < 3 || title.length > 100) deny('Заголовок: от 3 до 100 символов', 400);
+    if (text.length < 3 || text.length > 4000) deny('Текст: от 3 до 4000 символов', 400);
+    const style = NEWS_STYLES.includes(b.style) ? b.style : 'plain', layout = b.layout === 'bg' ? 'bg' : 'top', anim = b.anim !== false;
+    let imgB64 = '';
+    if (b.img) {
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img));
+      if (!m || m[1].length > 600000) deny('Фото не подходит или слишком большое (после сжатия до 450 КБ)', 400);
+      imgB64 = m[1];
+    }
+    const list = await listNews(), id = Number(b.id);
+    let n;
+    if (id) {
+      n = list.find(x => x.id === id); if (!n) deny('Новость не найдена', 404);
+      Object.assign(n, { title, text, emoji, pin: !!b.pin, style, layout, anim, edited: Date.now() });
+    } else {
+      if (list.length >= 100) deny('Максимум 100 новостей: удалите старые', 400);
+      n = { id: Date.now(), title, text, emoji, pin: !!b.pin, style, layout, anim, img: false, created: Date.now() };
+      list.push(n);
+    }
+    if (imgB64) { await r('SET', 'news:img:' + n.id, imgB64); n.img = true; n.imgv = Date.now(); }
+    else if (b.delimg && n.img) { await r('DEL', 'news:img:' + n.id); n.img = false; delete n.imgv; }
+    await saveNews(list);
+    return { items: await listNews() };
+  },
+  async admin_news_pin({ admin, b }) {
+    needAdmin(admin);
+    const list = await listNews(), n = list.find(x => x.id === Number(b.id)); if (!n) deny('Новость не найдена', 404);
+    n.pin = !n.pin; await saveNews(list); return { items: await listNews() };
+  },
+  async admin_news_del({ admin, b }) {
+    needAdmin(admin);
+    await saveNews((await listNews()).filter(x => x.id !== Number(b.id)));
+    await r('DEL', 'news:img:' + Number(b.id));
+    return { items: await listNews() };
   },
   async bookmark({ u, b }) {
     const k = String(b.key || '').slice(0, 10); if (!/^[lpdh]:\d+$/.test(k)) deny('Ошибка', 400);
@@ -207,6 +280,11 @@ export default async function handler(req, res) {
     const b = req.body || {};
     const fn = typeof b.action === 'string' && Object.hasOwn(H, b.action) ? H[b.action] : null;
     if (!fn) deny('Неизвестное действие', 400);
+    // закрытые разделы: админам доступны всегда, остальным — ответ 503 с сообщением
+    if (!admins().includes(String(tu.id)) && !['me', 'onboard'].includes(b.action)) {
+      const modes = await getModes(), sec = modes.all && modes.all.off ? 'all' : ACTION_MODE[b.action];
+      if (sec && modes[sec] && modes[sec].off) return res.status(503).json({ error: modes[sec].msg || DEFAULT_MODE_MSG, closed: true, sec, modes: closedOnly(modes) });
+    }
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     // запросы одного пользователя идут по очереди — без потери данных при параллельных вызовах
     const out = await withLock(tu.id, async () => {
