@@ -1,3 +1,4 @@
+import { updateWatering } from '../lib/watering.js';
 import { r, getJ, setJ } from '../lib/db.js';
 import { listNews, saveNews } from '../lib/news.js';
 import fs from 'fs';
@@ -46,7 +47,7 @@ const H = {
   async lesson({ u, b }) {
     const l = LESSONS.find(x => x.id === Number(b.id)); if (!l) deny('Урок не найден', 404);
     if (!l.free && !isVip(u)) deny('Урок доступен с VIP');
-    u.reading = { id: l.id, at: Date.now() }; await save(u);
+    if (u.reading?.id !== l.id) { u.reading = { id: l.id, at: Date.now() }; await save(u); }
     const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
     return { id: l.id, title: l.title, intro: l.intro, sections: l.sections, tip: l.tip, fact: l.fact, words: l.words || [], done: u.progress.includes(l.id), quiz: l.quiz.map(([q, ...o]) => ({ q, o: mix(o) })) };
   },
@@ -89,7 +90,12 @@ const H = {
     await save(u);
     return { items: u.plants };
   },
-  async plant_water({ u, b }) { const p = u.plants.find(x => x.id === Number(b.id)); if (p) p.last = Date.now(); await save(u); return { items: u.plants }; },
+  async plant_water({ u, b }) {
+    const plant = updateWatering(u.plants, b);
+    await save(u);
+    return { items: u.plants, plant };
+  },
+  async plant_undo(ctx) { return H.plant_water(ctx); },
   async plant_del({ u, b }) { u.plants = u.plants.filter(x => x.id !== Number(b.id)); await save(u); return { items: u.plants }; },
   async notify({ u, b }) { u.notify = !!b.on; await save(u); return { notify: u.notify }; },
   async admin_overview({ admin }) {
