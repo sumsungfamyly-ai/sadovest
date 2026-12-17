@@ -65,3 +65,23 @@ body:has(#splash:not(.winter)) #snowfall{visibility:hidden}
 body:has(.catalog,.sec,.qbox,.wd) #snowfall{opacity:.24}
 html[data-theme=dark] body:has(.catalog,.sec,.qbox,.wd) #snowfall{opacity:.16}
 html[data-nav] .view:not(.soft){animation-duration:.22s}
+.resume{grid-column:1/-1;display:grid;gap:4px;padding:12px 0 0;border:0;border-top:1px solid #ffffff42;background:none;color:white;text-align:left;font:inherit}
+.resume small{font-weight:700;color:#d9ffaf}
+#courseSearch{margin:0;background:var(--card);color:var(--ink)}
+.courseFilters{gap:6px;align-items:center;margin:12px 0}
+.courseFilters :is(.chip,select){font:700 13px/1.3 Nunito,system-ui,sans-serif;min-height:36px;padding:7px 11px;margin:0}
+.courseFilters select{width:auto;max-width:100%;color:var(--g2);background:var(--card);border:1px solid var(--line);border-radius:18px}
+.restart{display:block;margin:4px 0 4px auto}
+.waterNotice{position:fixed;bottom:calc(98px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),490px);background:#103d35;color:white;z-index:70;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 16px;gap:8px;font-size:14px;box-shadow:0 5px 20px #06201b33}
+.waterNotice span,.deletePlant h2,.tk b,.plant-row b{overflow-wrap:anywhere}
+.waterNotice button{background:#dbf7a7;color:#123927;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800}
+.deletePlant{background:var(--card);color:var(--ink);width:min(390px,92%);padding:22px;border:none;border-radius:22px}
+.deletePlant h2{margin:0}.deletePlant::backdrop{background:#001f20a6}
+.deletePlant .danger{background:#b03030;color:white}
+.waterLog{margin-top:9px;padding:10px 14px;color:var(--ink);background:var(--soft);border-radius:14px;font-size:14px;line-height:1.8}
+.waterLog summary{cursor:pointer;font-weight:800}
+.dueLine{margin-top:5px;font-size:14px;font-weight:800;color:var(--g2)}
+.tk .chk{position:relative}.chk::after{content:"";position:absolute;inset:-9px}
+.plantActions{flex-wrap:wrap}
+.plantActions .btn{flex:1 1 78px;min-height:42px;margin:0;padding:9px 5px}
+@media(max-width:365px){.plantActions .btn:first-child{flex-basis:100%}.courseFilters{gap:5px}.deletePlant .btn{font-size:14px;padding:12px 6px}}

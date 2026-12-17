@@ -1,3 +1,4 @@
+import { updateWatering } from '../lib/watering.js';
 import { watch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -125,10 +126,10 @@ async function api(req, body) {
       plant.every = every;
       return { items: demo.plants };
     }
-    case 'plant_water': {
-      const plant = demo.plants.find(item => item.id === Number(body.id));
-      if (plant) plant.last = Date.now();
-      return { items: demo.plants };
+    case 'plant_water':
+    case 'plant_undo': {
+      const plant = updateWatering(demo.plants, body);
+      return { items: demo.plants, plant };
     }
     case 'plant_del':
       demo.plants = demo.plants.filter(item => item.id !== Number(body.id));
