@@ -31,7 +31,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lc-key{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:12px;color:#b8c5ea}
 .lc-key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#4ade80}.lc-key .r::before{background:#fb8a6b}
 @media(prefers-reduced-motion:reduce){.lc-day{animation-delay:0s!important}}
-#lcSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
 </style>`);
 // ===== Лунный календарь =====
 // луна: рисунок поверхности + тень по фазе (возраст в сутках)
@@ -63,25 +62,23 @@ V.moon=()=>{MD=Math.min(MD,new Date(MY,MM+1,0).getDate());const now=new Date(),s
   return head('Лунный календарь')+`<div class="lc-sky"><div class="lc-hero">${mArt(0)}</div><div class="lc-nav"><button aria-label="Предыдущий месяц" onclick="lcNav(-1)">‹</button><b id="lcMonth">${MN[MM]} ${MY}</b><button aria-label="Следующий месяц" onclick="lcNav(1)">›</button></div><div class="lc-week">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<b>${x}</b>`).join('')}</div><div class="lc-grid" id="lcGrid" ontouchstart="lcDown(event)" ontouchend="lcUp(event)">${lcCells()}</div><div class="lc-key"><span class="g">благоприятный</span><span class="r">неблагоприятный</span></div></div><div id="lcInfo" aria-live="polite">${lcInfo(sel)}</div>${nxt?`<div class="card tipc">Ближайшее: ${nxt}</div>`:''}<div class="mute center">Расчёт приблизительный: календарь — ориентир, а не закон.</div>`};
 
 // ===== Плавный снег =====
-const snowCv=document.createElement('canvas');snowCv.id='lcSnow';snowCv.setAttribute('aria-hidden','true');document.body.append(snowCv);
-const snowCx=snowCv.getContext('2d');
-if(SET.snow===undefined)SET.snow=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-let flakes=[],snowRaf=0,snowPrev=0,snowW=0,snowH=0;
-const newFlake=y=>{const z=Math.random();return {x:Math.random()*snowW,y,r:1+z*2.2,v:18+z*34,p:Math.random()*6.28,o:.35+z*.4}};
-function snowSize(){const k=Math.min(devicePixelRatio||1,2);snowW=innerWidth;snowH=innerHeight;snowCv.width=snowW*k;snowCv.height=snowH*k;snowCx.setTransform(k,0,0,k,0,0);
-  flakes=Array.from({length:Math.min(90,Math.round(snowW*snowH/6000))},()=>newFlake(Math.random()*snowH))}
-function snowStep(now){const dt=Math.min(.05,(now-snowPrev)/1000||0);snowPrev=now;snowCx.clearRect(0,0,snowW,snowH);
-  const dark=document.documentElement.dataset.theme==='dark';snowCx.fillStyle='#fff';snowCx.strokeStyle='rgba(80,130,180,.55)';
-  flakes.forEach((f,i)=>{f.y+=f.v*dt;f.p+=dt;f.x+=Math.sin(f.p)*12*dt;if(f.y>snowH+5)flakes[i]=newFlake(-5);
-    snowCx.globalAlpha=f.o;snowCx.beginPath();snowCx.arc(f.x,f.y,f.r,0,6.29);snowCx.fill();if(!dark)snowCx.stroke()});
-  snowRaf=requestAnimationFrame(snowStep)}
-function snowSync(){cancelAnimationFrame(snowRaf);const on=SET.snow&&SET.motion;snowCv.style.display=on?'':'none';if(on){snowPrev=performance.now();snowRaf=requestAnimationFrame(snowStep)}}
-addEventListener('resize',snowSize);snowSize();
+// Два бесшовных слоя снега. Движение полностью выполняет CSS.
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+if(SET.snow===undefined)SET.snow=true;
+const snowfall=document.createElement('div');
+snowfall.id='snowfall';
+snowfall.setAttribute('aria-hidden','true');
+document.body.append(snowfall);
+function snowSync(){
+  snowfall.hidden=!SET.snow||!SET.motion||reduceMotion.matches||document.hidden;
+}
+document.addEventListener('visibilitychange',snowSync);
+reduceMotion.addEventListener?.('change',snowSync);
 const baseApply=applySet;applySet=function(){baseApply();snowSync()};snowSync();
 // переключатель в настройках
 const baseSettings=V.settings;
 V.settings=()=>baseSettings().replace('motion:true});','motion:true,snow:true});')
-  .replace('<div class="card"><div class="sw"><span>✨ Анимации',`<div class="card"><div class="sw"><span>❄️ Снег</span>${tog('snow',SET.snow)}</div>${SET.motion?'':'<div class="mute">Чтобы снег шёл, включите анимации</div>'}</div>$&`);
+  .replace('<div class="card"><div class="sw"><span>✨ Анимации',`<div class="card"><div class="sw"><span>❄️ Снег</span>${tog('snow',SET.snow)}</div>${reduceMotion.matches?'<div class="mute">В системе включено уменьшение движения</div>':SET.motion?'':'<div class="mute">Чтобы снег шёл, включите анимации</div>'}</div>$&`);
 
 // ===== Новости =====
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -121,15 +118,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .nz.first{animation:nzIn .6s backwards,nzFlow 12s ease-in-out infinite,nzLight 3.6s ease-in-out infinite}
 </style>`);
 // нежное зелёное свечение: главная, меню, уроки, погода, баннеры
-document.head.insertAdjacentHTML('beforeend',`<style>
-@keyframes svGlow{0%,100%{box-shadow:0 0 8px 0 rgba(74,222,128,.28),0 8px 18px -10px rgba(6,110,76,.3)}50%{box-shadow:0 0 20px 3px rgba(74,222,128,.55),0 8px 18px -10px rgba(6,110,76,.3)}}
-.view :is(.qt button,.wcard,.banner,.tile,.les,.tk,.card:not(.glow,.sec)){box-shadow:0 0 12px 1px rgba(74,222,128,.38),var(--sh)}
-.view :is(.qt button,.wcard,.banner,.tile,.tk,.les:nth-of-type(-n+16)){animation:svGlow 4.5s ease-in-out infinite}
-.view .qt button:nth-child(2){animation-delay:-1.1s}.view .qt button:nth-child(3){animation-delay:-2.2s}.view .qt button:nth-child(4){animation-delay:-3.3s}
-.view .les:nth-of-type(even){animation-delay:-2.2s}
-nav{box-shadow:0 0 18px 1px rgba(74,222,128,.4),0 14px 30px -12px rgba(6,90,62,.5)}
-</style>`);
-
 // ===== Переходы между экранами =====
 document.head.insertAdjacentHTML('beforeend',`<style>
 html{overflow-x:clip}
@@ -166,20 +154,5 @@ html[data-theme=dark] .view .nz{background:linear-gradient(135deg,#123528,#16302
 // ===== Зимнее оформление (декабрь — февраль; проверить: ?season=winter) =====
 (()=>{const q=/[?&]season=(\w+)/.exec(location.search);if(q?q[1]!=='winter':![11,0,1].includes(new Date().getMonth()))return;
   const root=document.documentElement;root.classList.add('winter');
-  const svg=(w,h,d)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path fill='white' stroke='#bcd8ee' stroke-width='1' d='${d}'/></svg>`)}")`;
-  const drip=svg(160,30,'M0-2H160V9C150 9 149 22 141 22S134 10 122 11 108 17 96 15 86 8 76 9 70 27 62 27 56 12 44 12 30 20 20 17 10 9 0 9Z');
-  const cap=svg(120,14,'M0 14V9C8 2 18 1 28 6S48 1 62 3 82 10 94 5 112 3 120 9V14C108 9 98 13 86 11S66 14 52 11 28 14 16 11 4 12 0 14Z');
-  document.head.insertAdjacentHTML('beforeend',`<style>
-  html.winter{--page:linear-gradient(180deg,#bfdbf2 0%,#e0effa 40%,#f6fbff 100%);--bg:#e0effa;--line:rgba(70,135,190,.25)}
-  html.winter[data-theme=dark]{--page:linear-gradient(180deg,#0d2340,#0a1a30 45%,#071220);--bg:#0a1a30}
-  html.winter body::before{opacity:.22}
-  #wTop{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);z-index:25;pointer-events:none;background:${drip} bottom left/160px 30px repeat-x,linear-gradient(#fff,#fff) top/100% env(safe-area-inset-top) no-repeat;filter:drop-shadow(0 3px 4px rgba(50,100,150,.28))}
-  html.winter #app{padding-top:22px}
-  html.winter nav::before{content:"";position:absolute;left:18px;right:18px;top:-9px;height:14px;background:${cap} left top/120px 14px repeat-x;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(50,100,150,.35))}
-  html.winter .view :is(.card:not(.glow),.tk,.wcard,.les,.nz){position:relative}
-  html.winter .view :is(.card:not(.glow),.tk,.wcard,.les,.nz)::after{content:"";position:absolute;left:16px;right:16px;top:-7px;height:12px;background:${cap} left top/120px 14px repeat-x;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(50,100,150,.3))}
-  html.winter .view .nz::after{top:-1px}
-  </style>`);
-  document.body.insertAdjacentHTML('beforeend','<div id="wTop" aria-hidden="true"></div>');
   const prev=applySet;applySet=function(){prev();const c=root.dataset.theme==='dark'?'#0d2340':'#ffffff';try{tg?.setHeaderColor?.(c)}catch{}};applySet();
 })();
