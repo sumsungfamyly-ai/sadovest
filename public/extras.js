@@ -71,7 +71,7 @@ snowfall.setAttribute('aria-hidden','true');
 
 function snowSync(){
   const hero=document.querySelector('.hero');
-  if(!hero||!SET.snow||!SET.motion||reduceMotion.matches||document.hidden||SET.lite){snowfall.remove();return}
+  if(seasonIndex!==0||!hero||!SET.snow||!SET.motion||reduceMotion.matches||document.hidden||SET.lite){snowfall.remove();return}
   if(snowfall.parentNode!==hero)hero.append(snowfall);
 }
 document.addEventListener('visibilitychange',snowSync);
@@ -82,34 +82,3 @@ const baseSettings=V.settings;
 V.settings=()=>baseSettings().replace('<div class="card"><div class="sw"><span>🔊',`<div class="card"><div class="sw"><span>Лёгкий режим</span>${tog('lite',!!SET.lite)}</div><div class="mute">Отключает снег, эффекты и крупные обложки. Подходит для слабых телефонов.</div></div>$&`).replace('motion:true});','motion:true,snow:true,lite:false});')
   .replace('<div class="card"><div class="sw"><span>✨ Анимации',`<div class="card"><div class="sw"><span>❄️ Снег</span>${tog('snow',SET.snow)}</div>${reduceMotion.matches?'<div class="mute">В системе включено уменьшение движения</div>':SET.lite?'<div class="mute">Снег отключён в лёгком режиме</div>':SET.motion?'<div class="mute">На обложке главной страницы</div>':'<div class="mute">Чтобы снег шёл, включите анимации</div>'}</div>$&`);
 
-// ===== Новости =====
-document.head.insertAdjacentHTML('beforeend',`<style>
-.nz{position:relative;overflow:hidden;margin:14px 0;border-radius:24px;background:var(--cs);border:1px solid var(--line);box-shadow:var(--sh);animation:nzIn .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*90ms)}
-@keyframes nzIn{from{opacity:0;transform:translateY(28px) scale(.96)}}
-.nz-top{display:flex;align-items:center;gap:12px;padding:14px 16px 0}
-.nz-ico{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:18px;font-size:30px;background:var(--soft);animation:nzBob 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
-@keyframes nzBob{50%{transform:translateY(-4px) rotate(-7deg)}}
-.nz h2{margin:0;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
-.nz-img{display:block;width:100%;max-height:260px;object-fit:cover;margin-top:12px;animation:nzZoom 1s ease backwards}
-@keyframes nzZoom{from{opacity:0;transform:scale(1.12)}}
-.nz-body{padding:10px 16px 16px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.nz-text.cut{max-height:6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-.nz-text{transition:max-height .45s ease}
-.nz-more{border:0;border-radius:12px;background:var(--soft);color:var(--g2);font:800 14px Nunito,system-ui,sans-serif;padding:10px 16px;margin-top:10px}
-.nz.first{border:0;color:#fff;background:linear-gradient(125deg,#064e3b,#0a7a62,#0b6e75,#064e3b);background-size:300% 100%;animation:nzIn .6s backwards,nzFlow 12s ease-in-out infinite}
-@keyframes nzFlow{50%{background-position:100% 0}}
-.nz.first .nz-top{padding-top:20px}.nz.first h2{font-size:22px;color:#fff;background:none;-webkit-text-fill-color:#fff}.nz.first .mute{color:#c8f5e4}
-.nz.first .nz-ico{width:66px;height:66px;font-size:38px;background:rgba(255,255,255,.16)}
-.nz.first .nz-more{background:rgba(255,255,255,.18);color:#fff}
-.nz-new{display:inline-block;background:#f6c744;color:#3a2b00;border-radius:8px;padding:0 8px;margin-left:6px;font-size:12px;font-weight:800;animation:nzPulse 1.6s ease-in-out infinite}
-@keyframes nzPulse{50%{transform:scale(1.12);box-shadow:0 0 12px #f6c744}}
-.banner.nw i{display:inline-block;animation:nzBob 2.4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.nz,.nz *{animation-delay:0s!important}}
-</style>`);
-function nzMore(b){const t=b.previousElementSibling,open=t.classList.contains('cut');
-  if(open){t.classList.remove('cut');t.style.maxHeight='6em';void t.offsetHeight;t.style.maxHeight=t.scrollHeight+'px'}
-  else{t.style.maxHeight='';t.classList.add('cut')}
-  b.textContent=open?'Свернуть':'Читать дальше';b.setAttribute('aria-expanded',open)}
-V.news=async()=>{const {items}=await api('news');
-  return head('Новости')+(items.length?items.map((n,i)=>{const long=n.text.length>220||n.text.split('\n').length>4;
-    return `<article class="nz ${i?'':'first'}" style="--i:${Math.min(i,6)}"><div class="nz-top"><span class="nz-ico">${esc(n.emoji||'📰')}</span><div><h2>${esc(n.title)}</h2><div class="mute">${n.pin?'📌 ':''}${fd(n.created)}${n.edited?', обновлено '+fd(n.edited):''}${n.fresh?'<span class="nz-new">Новое</span>':''}</div></div></div>${n.img?`<img class="nz-img" src="/api/newsimg?id=${+n.id}&v=${+n.imgv||0}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="nz-body"><div class="nz-text ${long?'cut':''}">${nTxt(n.text)}</div>${long?'<button class="nz-more" aria-expanded="false" onclick="nzMore(this)">Читать дальше</button>':''}</div></article>`}).join(''):'<div class="nz first" style="--i:0"><div class="nz-top" style="padding-bottom:20px"><span class="nz-ico">📰</span><h2>Новостей пока нет. Загляните позже!</h2></div></div>')};

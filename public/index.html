@@ -8,7 +8,21 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-cyrillic-wght-normal.woff2" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>window.winterStart=(new URLSearchParams(location.search).get('season')||([11,0,1].includes(new Date().getMonth())?'winter':''))==='winter'</script>
+<script>
+const seasonKeys=['winter','spring','summer','autumn'];
+const seasonLabels=['Зима','Весна','Лето','Осень'];
+const seasonOverride=new URLSearchParams(location.search).get('season');
+let seasonIndex;
+function updateSeason(){
+ const root=document.documentElement;
+ const index=seasonKeys.includes(seasonOverride)?seasonKeys.indexOf(seasonOverride):Math.floor(((new Date().getMonth()+1)%12)/3);
+ if(index===seasonIndex)return;
+ seasonIndex=index;
+ root.dataset.season=seasonKeys[index];
+ root.classList.toggle('winter',index===0);
+}
+updateSeason();
+</script>
 <style>
 /* ================= СадоВест · «Изумрудное сияние» ================= */
 :root{
@@ -198,21 +212,28 @@ body.fs-s #app{zoom:.92}body.fs-l #app{zoom:1.12}
 </style>
 <link rel="stylesheet" href="/garden.css?v=3">
 <link rel="stylesheet" href="/studio.css?v=3">
+<link rel="stylesheet" href="/loading.css?v=4">
+<link rel="stylesheet" href="/seasons.css?v=4">
+<link rel="stylesheet" href="/course.css?v=41">
+<link rel="stylesheet" href="/academy.css?v=5">
+<link rel="stylesheet" href="/guides.css?v=51">
+<link rel="stylesheet" href="/living.css?v=60">
 </head>
 <body>
 <script>
 try{const prefs=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(prefs.theme==='dark'||(prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch{}
-document.documentElement.classList.toggle('winter',winterStart);
+try{const cfg=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(cfg.lite||cfg.motion===false)document.body.classList.add('nomo')}catch{}
 </script>
-<div id="splash" role="status"><div><span class="art" style="background-position:100% 33.333%"></span><strong>СадоВест</strong><small>Открываем ваш сад…</small></div></div>
+<div id="splash" role="status" aria-label="Загрузка СадоВеста"></div>
+<script src="/loading.js?v=4"></script>
 <div id="app"></div>
 <nav id="nav" hidden></nav>
-<script src="/studio.js?v=3"></script>
+<script src="/studio.js?v=5"></script>
 <script src="/enc.js?v=26"></script>
 <script src="/data.js?v=26"></script>
-<script src="/data2.js?v=26"></script>
-<script src="/data3.js?v=26"></script>
-<script src="/hacks2.js?v=26"></script>
+<script src="/data2.js?v=5"></script>
+<script src="/data3.js?v=5"></script>
+<script src="/hacks2.js?v=5"></script>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const $=s=>document.querySelector(s),app=$('#app');
@@ -255,10 +276,11 @@ const head=(t,back=1,x='')=>sectionHeader(t,back,x);
 const tabs=[['home','Главная'],['garden','Грядки'],['calendar','Календарь'],['lessons','Уроки'],['more','Ещё']];
 function go(v,a){if(v==='lesson')LS=null;stack.push([cur,curArg,window.scrollY]);cur=v;curArg=a;draw()}
 let curArg;
-function back(){const p=stack.pop();if(p){cur=p[0];curArg=p[1];if(cur==='lesson'&&LS&&LS.res)LS=null;
+function back(){if(document.querySelector('.awardDialog[open]'))return document.querySelector('.awardDialog[open]').close();if(document.getElementById('tour'))return tourEnd();const p=stack.pop();if(p){cur=p[0];curArg=p[1];if(cur==='lesson'&&LS&&LS.res)LS=null;
  const target=cur;
  draw().then(()=>{if(cur===target&&p[2])window.scrollTo(0,p[2])})}}
 function tab(v){
+ if(document.getElementById('tour'))tourEnd();
  if(v===cur&&VIEWKEY===v+'|null'){window.scrollTo(0,0);return}
  stack=[];batches.clear();cur=v;curArg=null;draw()
 }
@@ -295,15 +317,23 @@ async function draw(mode){
   if(my!==DRN)return;
   app.removeAttribute('aria-busy'); // пока грузился этот экран, пользователь уже ушёл на другой
   const st=keep?snapUI():null;
+  const changed=VIEWKEY!==key;
   app.dataset.screen=cur;
+  const player=document.getElementById('filmPlayer');
+  if(player){player.onended=player.onerror=null;player.pause();player.removeAttribute('src');player.load()}
   app.innerHTML=html;VIEWKEY=key;
+  livingScreen(changed);
   if(cur==='home')snowSync();
+  if(cur==='dict'&&document.getElementById('termQuery'))termSearch();
+  if(cur==='files'&&document.getElementById('bookList'))filterBooks();
+  if(cur==='home'&&document.getElementById('tour'))tourShow();
   const news=app.querySelector('#homeNews,#unread');
   if(news)fillNews(news).catch(()=>{});
   if(cur==='calendar'||cur==='admin')app.querySelector('.mchips .on')?.scrollIntoView({block:'nearest',inline:'center'});
   const slot=app.querySelector('#forecast');
   if(slot)homeWeather(slot).catch(()=>{});
   if(st)restoreUI(st,mode==='soft');else window.scrollTo(0,0);
+  if(cur==='hacks'&&st)app.querySelectorAll('.fieldTool').forEach(e=>e.dispatchEvent(new Event('input')));
 }
 // Кнопка «Сохранить»: пока идёт запрос — «Сохранение…», двойные нажатия игнорируются
 const busy=async fn=>{const b=window.event&&window.event.currentTarget;const t=b?b.textContent:'';
@@ -344,26 +374,26 @@ async calendar(){const {items}=await api('plants');const l=items.map(p=>({...p,n
   return head('Календарь')+(l.length?l.map(p=>`<div class="card row"><b>💧 ${esc(p.name)}</b><span style="text-align:right;color:${p.next<Date.now()?'var(--red)':'inherit'}">${p.next<Date.now()?'Пора!':fd(p.next)}</span></div>`).join(''):'<div class="card center">Добавьте растения в «Мой огород» — здесь появится расписание полива</div>')+`<div class="card row"><span>🔔 Напоминания в Telegram</span><button class="btn sm ${me.notify?'':'ghost'}" onclick="toggleN()">${me.notify?'Включены':'Выключены'}</button></div>`},
 
 
-profile(){return head('Профиль')+`<div class="center"><div class="ava ${me.vip?'vip':''}">${esc([...me.name][0]||'С').toUpperCase()}${me.vip?'<s>👑</s>':''}</div><h2 style="margin:4px 0">${esc(me.name)}</h2>${me.vip?`<div class="tag v" style="display:inline-block;font-size:14px;padding:6px 14px">VIP активен до ${fd(me.vip_until)}</div>`:'<div class="mute">Обычный аккаунт</div>'}</div>
+profile(){return head('Профиль')+`${profileArt()}<div class="center ownProfile"><div class="ava ${me.vip?'vip':''}">${esc([...me.name][0]||'С').toUpperCase()}${me.vip?'<s>👑</s>':''}</div><h2 style="margin:4px 0">${esc(me.name)}</h2>${me.vip?`<div class="tag v" style="display:inline-block;font-size:14px;padding:6px 14px">VIP активен до ${fd(me.vip_until)}</div>`:'<div class="mute">Обычный аккаунт</div>'}</div>
 <div class="card">Пройдено уроков: ${me.done} из ${me.total}<div class="bar"><div style="width:${Math.round(me.done/me.total*100)}%"></div></div></div>
-<div class="stat" style="grid-template-columns:1fr 1fr"><div class="center"><b>${me.ach.length}</b>наград</div><div class="center"><b>${me.coins}</b>монет</div></div>
-<h2>Достижения</h2><div class="grid">${Object.entries(ACH).map(([k,[i,t]])=>`<div class="card center" style="margin:0;opacity:${me.ach.includes(k)?1:.35}">${art(({first:7,five:9,garden:11,promo:5,vip:15})[k]??15)}${t}</div>`).join('')}</div>
+<div class="stat" style="grid-template-columns:1fr 1fr"><div class="center"><b>${me.ach.length}</b>наград</div><div class="center"><b>${me.done}</b>уроков</div></div>
+${diplomaEntry()}<h2>Достижения</h2><div class="grid trophies">${Object.entries(ACH).map(([k,[i,t]])=>`<button class="card center" onclick="showMedal('${k}')" style="margin:0;opacity:${me.ach.includes(k)?1:.65}">${art(({first:7,five:9,garden:11,promo:5,vip:15})[k]??15)}${t}</button>`).join('')}</div>
 <button class="btn" onclick="go('promo')">Ввести промокод</button>${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`},
 
 async admin(){
   const [s,p,t]=await Promise.all([api('admin_stats'),api('admin_promos'),api('admin_tickets')]);
   return head('Администратор')+`<div class="stat"><div><b>${s.users}</b>Пользователи</div><div><b>${s.vip}</b>VIP</div><div><b>${s.tickets}</b>Тикеты</div><div><b>${s.promos}</b>Промокоды</div></div>
-<h2>Промокоды</h2>${p.items.map(x=>`<div class="card"><b>${esc(x.code)}</b> <span class="mute">${{vip:'VIP '+x.value+' дн.',coins:x.value+' монет',discount:'скидка '+x.value+'%'}[x.type]}</span><div class="mute">Использовано: ${x.used}${x.limit?' / '+x.limit:''} • ${x.expires?'до '+fd(x.expires):'без срока'} • ${x.active?'активен':'отключён'}</div><div class="row" style="margin-top:8px"><button class="btn sm ghost" onclick="adm('admin_promo_toggle',{code:'${esc(x.code)}'})">${x.active?'Отключить':'Включить'}</button><button class="btn sm ghost" onclick="if(confirm('Удалить?'))adm('admin_promo_del',{code:'${esc(x.code)}'})">Удалить</button></div></div>`).join('')||'<div class="mute">Пока нет</div>'}
-<div class="card"><b>Создать промокод</b><input id="ac" placeholder="КОД (A-Z, 0-9)"><select id="at"><option value="vip">VIP (дни)</option><option value="coins">Монеты</option><option value="discount">Скидка %</option></select><input id="av" type="number" placeholder="Значение"><input id="al" type="number" placeholder="Лимит активаций (0 — без лимита)"><input id="ad" type="number" placeholder="Срок действия, дней (0 — бессрочно)"><button class="btn" onclick="newPromo()">Создать</button></div>
+<h2>Промокоды</h2>${p.items.map(x=>`<div class="card"><b>${esc(x.code)}</b> <span class="mute">${{vip:'VIP '+x.value+' дн.',discount:'скидка '+x.value+'%'}[x.type]}</span><div class="mute">Использовано: ${x.used}${x.limit?' / '+x.limit:''} • ${x.expires?'до '+fd(x.expires):'без срока'} • ${x.active?'активен':'отключён'}</div><div class="row" style="margin-top:8px"><button class="btn sm ghost" onclick="adm('admin_promo_toggle',{code:'${esc(x.code)}'})">${x.active?'Отключить':'Включить'}</button><button class="btn sm ghost" onclick="if(confirm('Удалить?'))adm('admin_promo_del',{code:'${esc(x.code)}'})">Удалить</button></div></div>`).join('')||'<div class="mute">Пока нет</div>'}
+<div class="card"><b>Создать промокод</b><input id="ac" placeholder="КОД (A-Z, 0-9)"><select id="at"><option value="vip">VIP (дни)</option><option value="discount">Скидка %</option></select><input id="av" type="number" placeholder="Значение"><input id="al" type="number" placeholder="Лимит активаций (0 — без лимита)"><input id="ad" type="number" placeholder="Срок действия, дней (0 — бессрочно)"><button class="btn" onclick="newPromo()">Создать</button></div>
 <div class="card"><b>Выдать VIP</b><input id="gu" type="number" placeholder="Telegram ID"><input id="gd" type="number" placeholder="Дней" value="30"><button class="btn" onclick="grant()">Выдать</button></div>
 <h2>Тикеты</h2>${t.items.map(x=>`<div class="card"><b>#${x.id} ${esc(x.name)}</b> <span class="mute">${x.status==='open'?'открыт':'закрыт'}</span><p>${esc(x.text)}</p>${x.reply?`<div class="msg ex">${esc(x.reply)}</div>`:`<input id="r${x.id}" placeholder="Ответ"><button class="btn sm" style="margin-top:8px" onclick="reply(${x.id})">Ответить</button>`}</div>`).join('')||'<div class="mute">Нет тикетов</div>'}`}
 };
 const promoBox=()=>`<div class="card"><b>Промокод</b><input id="pc" maxlength="20" autocapitalize="characters" placeholder="Введите промокод"><button class="btn" onclick="usePromo()">Активировать</button></div>`;
 function link(u){if(!u)return toast('Ссылка пока не настроена',1);u.startsWith('https://t.me')&&tg?tg.openTelegramLink(u):tg?tg.openLink(u):open(u)}
 const buy=()=>link((me.cfg.buy||'').replace(/\{code\}/g,encodeURIComponent(me.discount?.code||'')).replace(/\{discount\}/g,me.discount?.value||0).replace(/\{id\}/g,me.id));
-const refresh=async()=>{me=await api('me')};
+const refresh=async()=>{const before=me;me=await api('me');if(before&&before.id===me.id)announceAwards(before,me)};
 const usePromo=()=>act(async()=>{const was=me.vip;const r=await api('promo',{code:$('#pc').value});await refresh();if(!was&&me.vip)celebrate('👑','Добро пожаловать в VIP!',r.msg);else toast('✅ '+r.msg);tab('profile')});
-const finish=id=>act(async()=>{const b=me.ach.length;await api('done',{id});await refresh();me.ach.length>b?celebrate('🏅','Новое достижение!',ACH[me.ach[me.ach.length-1]][1]):toast('Урок пройден! +2 💰');back()});
+const finish=id=>act(async()=>{const b=me.ach.length;await api('done',{id});await refresh();me.ach.length>b?celebrate('🏅','Новое достижение!',ACH[me.ach[me.ach.length-1]][1]):toast('Урок пройден!');back()});
 const sendT=()=>act(async()=>{await api('ticket_new',{text:$('#tx').value,photo:PH});PH='';toast('Отправлено');draw('scroll')});
 const addPlant=()=>act(async()=>{const name=$('#pn').value.trim(),rawEvery=$('#pe').value.trim(),every=Number(rawEvery);if(!name)return toast('Введите название растения',1);if(name.length>40)return toast('Название растения: максимум 40 символов',1);if(!/^\d{1,2}$/.test(rawEvery)||!Number.isInteger(every)||every<1||every>60)return toast('Интервал полива: целое число от 1 до 60 дней',1);await api('plant_add',{name,every});await refresh();draw('scroll')});
 const wateringBusy=new Set();
@@ -432,13 +462,13 @@ V.lesson=async id=>{const l=await api('lesson',{id});
   return head('Урок')+`<div class="card glow"><h2 style="margin:0 0 6px">${esc(l.title)}</h2><div class="mute">${esc(l.intro)}</div></div>`+l.sections.map(([h,t],i)=>`<div class="card sec" style="--d:${i*.1}s"><b>${['🌱','💧','☀️','🛡️','📌'][i%5]} ${esc(h)}</b><p>${esc(t)}</p></div>`).join('')+`<div class="card tipc">💡 <b>Совет эксперта:</b> ${esc(l.tip)}</div><button class="btn" ${l.done?'disabled':''} onclick="finish(${l.id})">${l.done?'✅ Пройден':'Отметить пройденным'}</button>`};
 const plIdx=name=>{let b=-1;PLANTS.forEach((p,i)=>{if(name.includes(p.n)&&(b<0||p.n.length>PLANTS[b].n.length))b=i});return b};
 V.garden=async()=>{const {items}=await api('plants');
-  return head('Мой огород')+`<details class="card picker" ontoggle="if(this.open)catalogPlants()"><summary>${art(7)}<b>Добавить из каталога</b><span>+</span></summary><input type="search" placeholder="Название растения" aria-label="Поиск растений" oninput="gridSearch(this)"><div class="grid3" id="plantGrid"></div></details><h2>Мои растения</h2>`+(items.length?items.map(p=>{const k=plIdx(p.name);return `<div class="card"><div class="row plant-row">${art(illustration(p.name))}<b>${esc(p.name)}</b><span class="mute">полив каждые ${p.every} дн.</span></div><div class="mute">Последний полив: ${fd(p.last)}</div><div class="dueLine">Следующий полив · ${waterDue(p.last+p.every*864e5)}</div>${waterHistory(p)}<div class="row plantActions" style="margin-top:8px"><button class="btn sm" onclick="plant('plant_water',${p.id},${p.last})">💧 Полил(а)</button>${k>=0?`<button class="btn sm ghost" onclick="go('plantinfo',${k})">Советы</button>`:''}<button class="btn sm ghost" onclick="confirmPlantRemoval(this,${p.id})">Удалить</button></div><details style="margin-top:10px"><summary class="mute">Изменить интервал полива</summary><div class="row" style="margin-top:8px"><input id="pi${p.id}" type="number" min="1" max="60" step="1" inputmode="numeric" value="${p.every}" aria-label="Новый интервал полива в днях"><button class="btn sm" onclick="plantInterval(${p.id})">Сохранить</button></div><div class="mute">Целое число от 1 до 60 дней</div></details></div>`}).join(''):'<div class="card center">Выберите растение в каталоге выше</div>')+`<div class="card"><b>Своё растение</b><input id="pn" maxlength="40" placeholder="Название (до 40 символов)"><input id="pe" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" aria-label="Полив раз в N дней"><div class="mute">Поливать раз в целое число дней: от 1 до 60</div><button class="btn" onclick="addPlant()">Добавить</button></div>`};
+  return head('Мой огород')+`<details class="card picker" ontoggle="if(this.open)catalogPlants()"><summary>${art(7)}<b>Добавить из каталога</b><span>+</span></summary><input type="search" placeholder="Название растения" aria-label="Поиск растений" oninput="gridSearch(this)"><div class="grid3" id="plantGrid"></div></details><h2>Мои растения</h2>`+(items.length?items.map(p=>{const k=plIdx(p.name);return `<div class="card">${plantGrowth(p)}<div class="row plant-row">${art(illustration(p.name))}<b>${esc(p.name)}</b><span class="mute">полив каждые ${p.every} дн.</span></div><div class="mute">Последний полив: ${fd(p.last)}</div><div class="dueLine">Следующий полив · ${waterDue(p.last+p.every*864e5)}</div>${waterHistory(p)}<div class="row plantActions" style="margin-top:8px"><button class="btn sm" onclick="plant('plant_water',${p.id},${p.last})">💧 Полил(а)</button>${k>=0?`<button class="btn sm ghost" onclick="go('plantinfo',${k})">Советы</button>`:''}<button class="btn sm ghost" onclick="confirmPlantRemoval(this,${p.id})">Удалить</button></div><details style="margin-top:10px"><summary class="mute">Изменить интервал полива</summary><div class="row" style="margin-top:8px"><input id="pi${p.id}" type="number" min="1" max="60" step="1" inputmode="numeric" value="${p.every}" aria-label="Новый интервал полива в днях"><button class="btn sm" onclick="plantInterval(${p.id})">Сохранить</button></div><div class="mute">Целое число от 1 до 60 дней</div></details></div>`}).join(''):'<div class="card center">Выберите растение в каталоге выше</div>')+`<div class="card"><b>Своё растение</b><input id="pn" maxlength="40" placeholder="Название (до 40 символов)"><input id="pe" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" aria-label="Полив раз в N дней"><div class="mute">Поливать раз в целое число дней: от 1 до 60</div><button class="btn" onclick="addPlant()">Добавить</button></div>`};
 V.plantinfo=i=>{const p=PLANTS[i];return head(p.n)+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
 const addP=i=>act(async()=>{const p=await encItem('p',i);await api('plant_add',{name:p.e+' '+p.n,every:p.w});await refresh();toast('Добавлено в огород 🌿');back()});
 // ---- v3 ----
 const chips=(k,o)=>`<div class="chips">${o.map(x=>`<button class="chip ${S2[k]===x?'on':''}" onclick="S2.${k}='${x}';draw()">${x}</button>`).join('')}</div>`;
 const S2={pt:'Растения',lv:'Все'};
-const bm=k=>`<button class="back" style="margin-left:auto" aria-label="Закладка" onclick="mark('${k}')">${me.bookmarks.includes(k)?'⭐':'☆'}</button>`;
+const bm=k=>`<button class="back" style="margin-left:auto" aria-label="Избранное" onclick="mark('${k}')">${me.bookmarks.includes(k)?'⭐':'☆'}</button>`;
 const mark=k=>act(async()=>{me.bookmarks=(await api('bookmark',{key:k})).bookmarks;draw('soft')});
 // онбординг
 // главная
@@ -450,23 +480,23 @@ V.lessons=async()=>{const {items}=await api('lessons'),L=['Начинающий'
 let LS=null;const ICO=['🌱','💧','☀️','🛡️','📌'];
 V.lesson=async id=>{if(!LS||LS.l.id!==id)LS={l:await api('lesson',{id}),i:0,a:[]};
   const {l,i}=LS,sl=[...l.sections.map(([h,t],k)=>[h,t]),['🤯 Интересный факт',l.fact],['💡 Совет эксперта',l.tip]],n=sl.length,hd=head('Урок',1,bm('l:'+id));
-  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Повторное прохождение не даёт монет.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
+  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Можно повторить материал.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
   return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2</div>`+l.quiz.map((q,qi)=>`<div class="card"><b>${esc(q.q)}</b>${q.o.map((x,k)=>`<button class="les ${LS.a[qi]===x?'pick':''}" data-question="${qi}" aria-pressed="${LS.a[qi]===x}" onclick="pickA(${qi},${k})">${esc(x)}</button>`).join('')}</div>`).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
 // энциклопедия
 V.plants=()=>{const P=S2.pt==='Растения',src=P?PLANTS:PESTS;let last='';
   return head('Энциклопедия')+chips('pt',['Растения','Болезни и вредители'])+src.map((x,i)=>[x,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n,'ru')).map(([x,i])=>{const L=x.n[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'';return h+`<button class="les" onclick="go('${P?'plantinfo':'pestinfo'}',${i})"><span class="n">${x.e}</span><span>${x.n}<div class="mute">${x.k}</div></span></button>`}).join('')};
 V.plantinfo=i=>{const p=PLANTS[i];return head(p.n,1,bm('p:'+i))+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
 V.pestinfo=i=>{const p=PESTS[i];return head(p.n,1,bm('d:'+i))+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k}</div></div><div class="card"><b>Признаки</b><p>${p.i}</p><b>Как бороться</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div>`};
-// закладки и поиск
+// избранное и поиск
 V.marks=async()=>{const L=(await api('lessons')).items;
   const row=k=>{const [t,i]=k.split(':'),o=t==='l'?L.find(x=>x.id==i):t==='p'?PLANTS[i]:PESTS[i];if(!o)return'';return `<button class="les" onclick="go('${t==='l'?'lesson':t==='p'?'plantinfo':'pestinfo'}',${i})"><span class="n">${t==='l'?'📖':o.e}</span><span>${esc(o.title||o.n)}</span></button>`};
-  return head('Закладки')+(me.bookmarks.length?me.bookmarks.map(row).join(''):'<div class="card center">Нажмите ☆ на уроке, растении или болезни, чтобы сохранить</div>')};
+  return head('Избранное')+(me.bookmarks.length?me.bookmarks.map(row).join(''):'<div class="card center">Нажмите ☆ на уроке, растении или болезни, чтобы сохранить</div>')};
 let SL=[];
 const results=q=>{q=(q||'').toLowerCase().trim();if(!q)return'<div class="center emptySearch">'+art(9)+'<h2>Что хотите найти?</h2><p>Ищите по урокам, растениям, советам и словарю.</p></div>';const o=[];
   SL.filter(x=>x.title.toLowerCase().includes(q)).forEach(x=>o.push([`${x.locked?'🔒':'📖'} ${x.title}`,x.locked?"go('vip')":`go('lesson',${x.id})`]));
   PLANTS.forEach((x,i)=>(x.n+(x.i||'')+(x.c||[]).join()).toLowerCase().includes(q)&&o.push([`${x.e} ${x.n}`,`go('plantinfo',${i})`]));
   PESTS.forEach((x,i)=>(x.n+(x.i||'')+(x.c||[]).join()).toLowerCase().includes(q)&&o.push([`${x.e} ${x.n}`,`go('pestinfo',${i})`]));
-  HACKS.forEach((x,i)=>(x[1]+x[2]).toLowerCase().includes(q)&&o.push([`💡 ${x[1]}`,"go('hacks')"]));DICT.forEach(x=>(x[0]+x[1]).toLowerCase().includes(q)&&o.push([`📖 ${x[0]}: ${x[1].slice(0,40)}…`,"go('dict')"]));
+  HACKS.forEach((x,i)=>(x[1]+x[2]+x[3]).toLowerCase().includes(q)&&o.push([`💡 ${x[1]}`,`go('hacks',${i})`]));DICT.forEach((x,i)=>(x[0]+x[1]).toLowerCase().includes(q)&&o.push([`📖 ${x[0]}: ${x[1].slice(0,40)}…`,`go('dict',${i})`]));
   return o.length?o.slice(0,30).map(([t,a])=>`<button class="les" onclick="${a}">${art(illustration(t,9))}${esc(t)}</button>`).join(''):'<div class="card center">Ничего не найдено</div>'};
 V.search=async q=>{SL=(await api('lessons')).items;return head('Поиск')+`<input value="${esc(q||'')}" oninput="$('#sr').innerHTML=results(this.value)" placeholder="Что ищем?"><div id="sr">${results(q)}</div>`};
 // погода
@@ -478,14 +508,7 @@ V.weather=async()=>{const city=me.profile?.city||'Москва';
 const cityBox=()=>`<div class="card"><b>Сменить город</b><input id="wc" placeholder="Город"><button class="btn" onclick="setCity()">Сохранить</button></div>`;
 const setCity=()=>act(()=>busy(async()=>{const city=($('#wc').value||'').trim();if(!city)return toast('Введите название города',1);await api('onboard',{...me.profile,city});await refresh();draw('scroll');toast('Город сохранён')}));
 // рейтинг
-V.board=async()=>{const {items,you}=await api('lb'),all=[...items,{nick:me.name+' (вы)',score:you,me:1}].sort((a,b)=>b.score-a.score);
-  return head('Рейтинг')+all.slice(0,30).map((x,i)=>`<div class="card row ${x.me?'glow':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span style="flex:3">${esc(x.nick)}</span><b style="text-align:right">${x.score} 💰</b></div>`).join('')};
-const _adm=V.admin;V.admin=async()=>{const b=await _adm(),{items}=await api('lb');window.LBI=items;
-  return b+`<h2>Рейтинг (лидерборд)</h2>`+items.map((x,i)=>`<div class="card row"><span>${esc(x.nick)} — ${x.score}</span><button class="btn sm ghost" onclick="adm('admin_lb_del',{nick:LBI[${i}].nick})">Удалить</button></div>`).join('')+`<div class="card"><b>Добавить / изменить участника</b><input id="ln" maxlength="24" placeholder="Ник"><input id="ls" type="number" placeholder="Рейтинг"><button class="btn" onclick="adm('admin_lb_set',{nick:$('#ln').value,score:$('#ls').value})">Сохранить</button></div>`};
 // PDF
-const FILES=[['cal','📅','Календарь посадок',0],['water','💧','Чек-лист полива',0],['pests','🐛','Шпаргалка: болезни и вредители',1],['plan','🗓️','Годовой план садовода',1]];
-V.files=()=>head('Материалы')+'<div class="mute">PDF придёт вам в чат с ботом</div>'+FILES.map(([id,e,t,v])=>`<button class="les" onclick="${v&&!me.vip?"go('vip')":`getPdf('${id}')`}"><span class="n">${e}</span><span>${t}</span><span class="tag ${v?'v':''}">${v?(me.vip?'VIP':'🔒 VIP'):'Бесплатно'}</span></button>`).join('');
-const getPdf=id=>act(async()=>{await api('pdf',{id});toast('📄 Отправлено в чат с ботом')});
 // поддержка с фото
 let PH='';
 function pickPhoto(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);PH=c.toDataURL('image/jpeg',.8);$('#pv').src=PH;$('#pv').hidden=false};im.src=r.result};r.readAsDataURL(f)}
@@ -496,7 +519,6 @@ V.support=async()=>{if(!me.vip)return head('VIP-эксперт')+`<div class="ca
 function celebrate(icon,title,sub){SND.reward();const o=document.createElement('div');o.className='cele';o.innerHTML=`<div class="cbox"><div class="ci">${icon}</div><h2>${esc(title)}</h2><p>${esc(sub)}</p><button class="btn" onclick="this.closest('.cele').remove()">Отлично</button></div>`;document.body.append(o)}
 function burst(){}
 let OB={place:[]};const PL=['Дача','Теплица','Балкон','Огород во дворе','Подоконник'];
-const tipsFor=()=>{const p=me.profile||{};return `${MON[new Date().getMonth()]} ${[].concat(p.place||[]).map(x=>PLACE[x]||'').join(' ')} ${LEVELT[p.level]||''}`};
 const obq=(k,t,o)=>`<div class="card"><b>${t}</b><div class="chips">${o.map(x=>`<button class="chip ${OB[k]===x?'on':''}" onclick="OB.${k}='${x}';draw()">${x}</button>`).join('')}</div></div>`;
 const togPl=i=>{const x=PL[i];OB.place=OB.place.includes(x)?OB.place.filter(y=>y!==x):[...OB.place,x];draw()};
 V.onboard=()=>`<div class="onboardArt"></div><h1>Добро пожаловать!</h1><div class="mute">Расскажите о вашем участке, чтобы настроить рекомендации.</div><div class="card"><b>1. Где вы выращиваете растения? (можно несколько)</b><div class="chips">${PL.map((x,i)=>`<button class="chip ${OB.place.includes(x)?'on':''}" onclick="togPl(${i})">${x}</button>`).join('')}</div></div>${obq('level','2. Ваш опыт?',['Новичок','Любитель','Опытный'])}<div class="card"><b>3. Ваш город или регион</b><input value="${esc(OB.city||'')}" oninput="OB.city=this.value" placeholder="Например, Краснодар"></div><button class="btn" onclick="saveOB()">Начать</button>`;
@@ -514,7 +536,6 @@ const saveOB = () => act(async () => {
     throw new Error('Не удалось сохранить профиль. Попробуйте еще раз.');
   }
 });
-V.home=()=>`<h1>Привет, ${esc(me.name)}!</h1><input placeholder="🔍 Поиск по урокам, растениям, болезням…" onkeydown="if(event.key==='Enter')go('search',this.value)"><div class="card tipc" style="margin-top:12px">🌤 <b>Совет:</b> ${esc(tipsFor())}</div><div id="homeNews"></div><div class="card row"><span>Монеты</span><span style="text-align:right"><b>${me.coins}</b></span></div><div class="grid" style="margin-top:10px">${[['lessons','📖','Уроки'],['tests','📝','Тесты'],['garden','🌱','Мой огород'],['plants','🌿','Энциклопедия'],['weather','🌦️','Погода'],['faq','❓','Вопросы и ответы'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы'],['vip','👑','VIP-клуб','vip'],['support','🛟','Поддержка'],['calendar','🗓️','Календарь']].map(([v,i,t,c])=>`<button class="tile ${c||''}" onclick="${['lessons','plants'].includes(v)?'tab':'go'}('${v}')"><i>${i}</i>${t}</button>`).join('')}</div>${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Все уроки и поддержка экспертов</small></span></button>`}${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`;
 // исправление: ответы в уроке сбрасывались, а на экране оставались выбранными
 const pickA=(qi,k)=>{
  if(LS.submitting)return;
@@ -522,16 +543,16 @@ const pickA=(qi,k)=>{
  document.querySelectorAll('[data-question="'+qi+'"]').forEach((el,i)=>{
    el.classList.toggle('pick',i===k);el.setAttribute('aria-pressed',i===k);
  });
- if(!LS.l.done)saveSlide(LS,LS.i);
+ if(!LS.l.done)saveSlide(LS,LS.n);
 };
 // тесты
 let TS=null;
 V.tests=async()=>{const {items}=await api('tests');
   const row=(t,i)=>`<button class="les" onclick="startTest(${t.id})">${art(illustration(t.title,t.gen?15:9))}<span>${esc(t.title)}<div class="mute">${t.section} • ${t.n} вопросов${t.best!=null?' • лучший: '+t.best+'/'+t.n:''}</div></span></button>`;
-  return head('Тесты')+'<div class="mute">Тест засчитывается, если верно минимум половина ответов. Монеты начисляются за улучшение результата.</div>'+[['Начинающий','🌱'],['Любитель','🌿'],['Мастер','🌳']].map(([l,e])=>`<h2>${e} ${l}</h2>`+items.filter(t=>t.level===l).map((t,i,a)=>row(t,a.slice(0,i).filter(x=>!x.gen).length)).join('')).join('')};
+  return head('Тесты')+'<div class="mute">Тест засчитывается, если верно минимум половина ответов. Лучший результат сохраняется.</div>'+[['Начинающий','🌱'],['Любитель','🌿'],['Мастер','🌳']].map(([l,e])=>`<h2>${e} ${l}</h2>`+items.filter(t=>t.level===l).map((t,i,a)=>row(t,a.slice(0,i).filter(x=>!x.gen).length)).join('')).join('')};
 const startTest=id=>act(async()=>{TS={t:await api('test',{id}),i:0,a:[],res:null,busy:0};go('testrun')});
 V.testrun=()=>{const {t,i}=TS;
-  if(TS.res){const r=TS.res;return head(t.title)+`<div class="card center"><div class="big">${r.score>=r.total*.8?'🏆':r.score>=r.total/2?'👍':'📚'}</div><h2>${r.score} из ${r.total}</h2><div class="mute">${r.coins?`+${r.coins} 💰`:'Попробуйте улучшить результат'}</div></div>`+(r.review.length?'<h2>Разбор ошибок</h2>'+r.review.map(x=>`<div class="card"><b>${esc(x.q)}</b><p>Ваш ответ: ${esc(x.mine||'—')}</p><p>✅ Верно: ${esc(x.right)}</p></div>`).join(''):'<div class="card center">Без ошибок! 🎉</div>')+'<button class="btn" onclick="back()">К тестам</button>'}
+  if(TS.res){const r=TS.res;return head(t.title)+`<div class="card center"><div class="big">${r.score>=r.total*.8?'🏆':r.score>=r.total/2?'👍':'📚'}</div><h2>${r.score} из ${r.total}</h2><div class="mute">${r.improved?'Новый личный рекорд!':'Попробуйте улучшить результат'}</div></div>`+(r.review.length?'<h2>Разбор ошибок</h2>'+r.review.map(x=>`<div class="card"><b>${esc(x.q)}</b><p>Ваш ответ: ${esc(x.mine||'—')}</p><p>✅ Верно: ${esc(x.right)}</p></div>`).join(''):'<div class="card center">Без ошибок! 🎉</div>')+'<button class="btn" onclick="back()">К тестам</button>'}
   const q=t.questions[i];return head(t.title)+`<div class="mute">Вопрос ${i+1} из ${t.questions.length}</div><div class="bar"><div style="width:${i/t.questions.length*100}%"></div></div><div class="card"><b style="font-size:18px">${esc(q.q)}</b></div>`+q.o.map((x,k)=>`<button class="les" onclick="ansT(${k})">${esc(x)}</button>`).join('')};
 const ansT=k=>act(async()=>{if(TS.busy)return;TS.busy=1;
   try{const n=TS.t.questions.length,a=[...TS.a];a[TS.i]=TS.t.questions[TS.i].o[k];
@@ -540,7 +561,7 @@ const ansT=k=>act(async()=>{if(TS.busy)return;TS.busy=1;
   finally{TS.busy=0}
   draw()});
 // вопросы и ответы
-const FAQ=[['Как пройти урок?','Откройте «Уроки», выберите урок и листайте слайды кнопкой «Далее». В конце ответьте верно минимум на 2 из 3 вопросов — тогда урок засчитается.'],['Как заработать монеты?','За каждый новый засчитанный урок начисляются монеты, а в тестах — за улучшение результата. Повторное прохождение монет не даёт.'],['Как получить VIP?','«VIP-клуб» → «Купить VIP» или введите промокод в «Профиль» → «Ввести промокод».'],['Что даёт VIP?','Все уроки ({n} и новые по мере выхода), всю энциклопедию, поддержку экспертов с фото, эксклюзивные PDF и золотой значок.'],['Как активировать промокод?','Профиль → «Ввести промокод» или команда /promo КОД в боте. Каждый код можно использовать один раз.'],['Как работают тесты?','Раздел «Тесты»: 16 тематических и 3 общих (лёгкий, средний, сложный). После теста вы увидите разбор ошибок.'],['Как задать вопрос эксперту?','Раздел «Поддержка» (только VIP). К сообщению можно приложить фото растения.'],['Как добавить растение в огород?','«Энциклопедия» → растение → «Добавить в мой огород». Мы напомним о поливе.'],['Как работает поиск?','Нажмите 🔍 вверху любого экрана и введите название урока, растения или болезни.'],['Что такое закладки?','Нажмите ☆ на уроке, растении или болезни — они сохранятся в разделе «Закладки».']];
+const FAQ=[['Как пройти урок?','Откройте «Уроки», выберите урок и листайте слайды кнопкой «Далее». В конце ответьте верно минимум на 2 из 3 вопросов — тогда урок засчитается.'],['Как устроен рейтинг?','Каждый пройденный урок учитывается один раз. При одинаковом результате место общее.'],['Как получить VIP?','«VIP-клуб» → «Купить VIP» или введите промокод в «Профиль» → «Ввести промокод».'],['Что даёт VIP?','Все уроки ({n} и новые по мере выхода), всю энциклопедию, поддержку экспертов с фото, эксклюзивные PDF и золотой значок.'],['Как активировать промокод?','Профиль → «Ввести промокод» или команда /promo КОД в боте. Каждый код можно использовать один раз.'],['Как работают тесты?','Раздел «Тесты»: 16 тематических и 3 общих (лёгкий, средний, сложный). После теста вы увидите разбор ошибок.'],['Как задать вопрос эксперту?','Раздел «Поддержка» (только VIP). К сообщению можно приложить фото растения.'],['Как добавить растение в огород?','«Энциклопедия» → растение → «Добавить в мой огород». Мы напомним о поливе.'],['Как работает поиск?','Нажмите 🔍 вверху любого экрана и введите название урока, растения или болезни.'],['Что такое избранное?','Нажмите ☆ на уроке, растении или болезни — они сохранятся в разделе «Избранное».']];
 V.faq=()=>head('Вопросы и ответы')+`<button class="btn" onclick="tab('home');setTimeout(startTour,300)">🐞 Экскурсия с божьей коровкой</button>`+FAQ.map(([q,a])=>`<details class="card"><summary><b>${q}</b></summary><p>${a.replace('{n}',me.total)}</p></details>`).join('');
 // ---- v5 ----
 const rv=r=>r.review.map((x,i)=>`<div class="card ${x.ok?'okc':'badc'}"><b>${i+1}. ${esc(x.q)}</b><p>${x.ok?'✅ Верно':'❌ Ваш ответ'}: ${esc(x.mine||'—')}</p>${x.ok?'':`<p>✅ Правильный ответ: ${esc(x.right)}</p>`}</div>`).join('');
@@ -549,7 +570,7 @@ V.lesson=async id=>{if(!LS||LS.l.id!==id)LS={l:await api('lesson',{id}),i:0,a:[]
   const {l,i}=LS,sl=[...l.sections.map(([h,t],k)=>[h,t]),['🤯 Интересный факт',l.fact],['💡 Совет эксперта',l.tip]],n=sl.length,hd=head('Урок',1,bm('l:'+id));
   if(i<n)return hd+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
   return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2 из 3. Иначе урок не засчитывается и его нужно пройти заново.</div>`+l.quiz.map((q,qi)=>`<div class="qbox"><small>ВОПРОС ${qi+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans ${LS.a[qi]===x?'pick':''}" data-question="${qi}" aria-pressed="${LS.a[qi]===x}" onclick="pickA(${qi},${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
-const lessonRes=()=>{const r=LS.res;return head('Результат урока')+`<div class="card center ${r.passed?'glow':''}"><div class="big">${r.passed?'✅':'❌'}</div><h2>${r.passed?'Урок засчитан':'Урок не засчитан'}</h2>${r.repeat?'<p class="mute">Вы уже проходили этот урок: монеты за повторное прохождение не начисляются.</p>':''}<div class="mute">Верно ${r.score} из ${r.total}. Нужно минимум 2.${r.gain?` Награда: +${r.gain} 💰`:''}</div>${r.passed?'':'<p><b>Перечитайте слайды и пройдите урок заново.</b></p>'}</div><h2>Разбор ответов</h2>`+rv(r)+(r.passed?'<button class="btn" onclick="LS=null;back()">К урокам</button>':'<button class="btn" onclick="LS=null;draw()">🔁 Перепройти урок</button>')};
+const lessonRes=()=>{const r=LS.res;return head('Результат урока')+`<div class="card center ${r.passed?'glow':''}"><div class="big">${r.passed?'✅':'❌'}</div><h2>${r.passed?'Урок засчитан':'Урок не засчитан'}</h2>${r.repeat?'<p class="mute">Материал успешно повторён.</p>':''}<div class="mute">Верно ${r.score} из ${r.total}. Нужно минимум 2.</div>${r.passed?'':'<p><b>Перечитайте слайды и пройдите урок заново.</b></p>'}</div><h2>Разбор ответов</h2>`+rv(r)+(r.passed?'<button class="btn" onclick="LS=null;back()">К урокам</button>':'<button class="btn" onclick="LS=null;draw()">🔁 Перепройти урок</button>')};
 const submitL=()=>act(async()=>{if(![0,1,2].every(i=>LS.a[i]))throw new Error('Ответьте на все три вопроса');
   const lesson=LS;
   if(lesson.submitting)return;
@@ -559,28 +580,26 @@ const submitL=()=>act(async()=>{if(![0,1,2].every(i=>LS.a[i]))throw new Error('�
   if(LS!==lesson||cur!=='lesson')return;
   SND[LS.res.passed?'ok':'bad']();await refresh();draw()});
 V.testrun=()=>{const {t,i}=TS;
-  if(TS.res){const r=TS.res;return head(t.title)+`<div class="card center"><div class="big">${r.score>=r.total*.8?'🏆':r.score>=r.total/2?'👍':'📚'}</div><h2>${r.score} из ${r.total}</h2><div class="mute">${r.coins?`+${r.coins} 💰`:'Попробуйте улучшить результат'}</div></div><h2>Разбор ответов</h2>`+rv(r)+'<button class="btn" onclick="back()">К тестам</button>'}
+  if(TS.res){const r=TS.res;return head(t.title)+`<div class="card center"><div class="big">${r.score>=r.total*.8?'🏆':r.score>=r.total/2?'👍':'📚'}</div><h2>${r.score} из ${r.total}</h2><div class="mute">${r.improved?'Новый личный рекорд!':'Попробуйте улучшить результат'}</div></div><h2>Разбор ответов</h2>`+rv(r)+'<button class="btn" onclick="back()">К тестам</button>'}
   const q=t.questions[i];return head(t.title)+`<div class="mute">Вопрос ${i+1} из ${t.questions.length}</div><div class="bar"><div style="width:${i/t.questions.length*100}%"></div></div><div class="qbox"><small>ВОПРОС ${i+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans" onclick="ansT(${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')};
 // энциклопедия: растения / болезни / вредители
 V.plants=()=>{const P=S2.pt==='Растения',src=(P?PLANTS:PESTS).map((x,i)=>[x,i]).filter(([x])=>P||(S2.pt==='Болезни'?x.k==='Болезнь':x.k==='Вредитель'));let last='';
   return head('Энциклопедия')+chips('pt',['Растения','Болезни','Вредители'])+`<div class="mute">Записей: ${src.length}</div>`+src.sort((a,b)=>a[0].n.localeCompare(b[0].n,'ru')).map(([x,i])=>{const L=x.n[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'';return h+`<button class="les" onclick="go('${P?'plantinfo':'pestinfo'}',${i})"><span class="n">${x.e}</span><span>${x.n}<div class="mute">${x.k}</div></span></button>`}).join('')};
 // PDF
-V.files=async()=>{const {items}=await api('files'),row=f=>`<button class="les" onclick="${f.vip&&!me.vip?"go('vip')":`getPdf('${f.id}')`}">${art(illustration(f.title,9))}<span>${esc(f.title)}</span><span class="tag ${f.vip?'v':''}">${f.vip?(me.vip?'VIP':'🔒 VIP'):'Бесплатно'}</span></button>`;
-  return head('Материалы')+'<div class="mute">PDF приходит вам в чат с ботом</div><h2>Бесплатно</h2>'+items.filter(f=>!f.vip).map(row).join('')+`<h2>Для VIP (${items.filter(f=>f.vip).length})</h2>`+items.filter(f=>f.vip).map(row).join('')};
 // погода
 const WC={0:['☀️','Ясно'],1:['🌤','Преимущественно ясно'],2:['⛅','Переменная облачность'],3:['☁️','Пасмурно'],45:['🌫','Туман'],48:['🌫','Изморозевый туман'],51:['🌦','Лёгкая морось'],53:['🌦','Морось'],55:['🌧','Сильная морось'],56:['🌧','Ледяная морось'],57:['🌧','Ледяная морось'],61:['🌧','Небольшой дождь'],63:['🌧','Дождь'],65:['🌧','Сильный дождь'],66:['🌧','Ледяной дождь'],67:['🌧','Ледяной дождь'],71:['🌨','Небольшой снег'],73:['❄️','Снег'],75:['❄️','Сильный снег'],77:['❄️','Снежные зёрна'],80:['🌦','Ливень'],81:['🌧','Сильный ливень'],82:['⛈','Очень сильный ливень'],85:['🌨','Снегопад'],86:['🌨','Сильный снегопад'],95:['⛈','Гроза'],96:['⛈','Гроза с градом'],99:['⛈','Сильная гроза с градом']};
 const wc=c=>WC[c]||['🌡','Переменная погода'],R=x=>Math.round(x??0),dt=(t,o)=>new Date(t+'T12:00:00').toLocaleDateString('ru-RU',o);
 let WX=null;
-async function loadWX(){const city=me.profile?.city||'Москва';
+async function loadWX(){const city=me.profile?.city||'Москва';if(WX?.city===city&&WX.until>Date.now())return WX;
   const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(city))).json();if(!g.results)return WX=null;
   const {latitude:la,longitude:lo,name}=g.results[0],w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=auto&forecast_days=7&wind_speed_unit=ms&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset,uv_index_max,sunshine_duration&hourly=temperature_2m,precipitation_probability`)).json();
-  return WX={name,d:w.daily,h:w.hourly}}
+  return WX={name,d:w.daily,h:w.hourly,city,until:Date.now()+600000}}
 const dayTips=(mn,mx,p,pp,wind,uv)=>{const t=[];if(mn<=1)t.push('❄️ Ожидается заморозок: укройте рассаду и всходы агроволокном, с вечера полейте почву тёплой водой.');if(mx>=28)t.push('🔥 Жара: поливайте утром или вечером, притените рассаду, замульчируйте грядки.');if(p>=3||pp>=70)t.push('🌧 Вероятны осадки: полив не нужен, отложите опрыскивание и подкормки.');if(wind>=10)t.push('💨 Сильный ветер: подвяжите высокие растения, не опрыскивайте.');if(uv>=6)t.push('😎 Высокий УФ-индекс: притените молодую рассаду в полдень.');if(!t.length)t.push('✅ Хороший день для работ: пересадка, прополка, подкормка, плановый полив.');return t};
 V.weather=async()=>{const w=await loadWX();if(!w)return head('Погода')+`<div class="card center">Город «${esc(me.profile?.city||'')}» не найден.</div>${cityBox()}`;const d=w.d;
   return head('Погода для огорода')+`<div class="mute">📍 ${esc(w.name)} • нажмите на день, чтобы увидеть подробности</div>`+d.time.map((t,i)=>{const [e,txt]=wc(d.weather_code[i]);return `<button class="card wday" onclick="go('wday',${i})">${weatherArt(d.weather_code[i])}<div class="row"><b> ${dt(t,{weekday:'short',day:'numeric',month:'short'})}</b><span style="text-align:right">${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C</span></div><div class="mute">${txt} • осадки ${d.precipitation_sum[i]} мм ›</div></button>`}).join('')+cityBox()};
 V.wday=async i=>{if(!WX&&!await loadWX())return head('Погода')+'<div class="card center">Нет данных</div>';const {d,h,name}=WX,[e,txt]=wc(d.weather_code[i]),S=(l,v)=>`<div class="stat2"><small>${l}</small><b>${v}</b></div>`;
   const hrs=[0,3,6,9,12,15,18,21].map(k=>`<div class="hr"><b>${String(k).padStart(2,'0')}:00</b><div>${R(h.temperature_2m[i*24+k])}°</div><div class="mute">💧${h.precipitation_probability[i*24+k]??0}%</div></div>`).join('');
-  return head(dt(d.time[i],{weekday:'long',day:'numeric',month:'long'}))+`<div class="card glow center"><div class="skyArt">${weatherArt(d.weather_code[i])}</div><h2 style="margin:0">${txt}</h2><div class="mute">📍 ${esc(name)}</div></div><div class="stats">${S('Температура',`${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C`)}${S('Ощущается как',`${R(d.apparent_temperature_min[i])}…${R(d.apparent_temperature_max[i])} °C`)}${S('Осадки',`${d.precipitation_sum[i]} мм`)}${S('Вероятность осадков',`${d.precipitation_probability_max[i]??0}%`)}${S('Ветер',`${R(d.wind_speed_10m_max[i])} м/с`)}${S('Порывы',`${R(d.wind_gusts_10m_max[i])} м/с`)}${S('Восход',d.sunrise[i].slice(11,16))}${S('Закат',d.sunset[i].slice(11,16))}${S('Солнце',`${(d.sunshine_duration[i]/3600).toFixed(1)} ч`)}${S('УФ-индекс',R(d.uv_index_max[i]))}</div><h2>По часам</h2><div class="hrs">${hrs}</div><h2>Что делать в огороде</h2>`+dayTips(d.temperature_2m_min[i],d.temperature_2m_max[i],d.precipitation_sum[i],d.precipitation_probability_max[i]??0,d.wind_speed_10m_max[i],d.uv_index_max[i]??0).map(x=>`<div class="card">${x}</div>`).join('')};
+  return head(dt(d.time[i],{weekday:'long',day:'numeric',month:'long'}))+`<div class="dailyDetail">${weatherHero(d.weather_code[i],name,txt,R(d.temperature_2m_min[i])+'…'+R(d.temperature_2m_max[i])+'°')}</div><div class="stats">${S('Температура',`${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C`)}${S('Ощущается как',`${R(d.apparent_temperature_min[i])}…${R(d.apparent_temperature_max[i])} °C`)}${S('Осадки',`${d.precipitation_sum[i]} мм`)}${S('Вероятность осадков',`${d.precipitation_probability_max[i]??0}%`)}${S('Ветер',`${R(d.wind_speed_10m_max[i])} м/с`)}${S('Порывы',`${R(d.wind_gusts_10m_max[i])} м/с`)}${S('Восход',d.sunrise[i].slice(11,16))}${S('Закат',d.sunset[i].slice(11,16))}${S('Солнце',`${(d.sunshine_duration[i]/3600).toFixed(1)} ч`)}${S('УФ-индекс',R(d.uv_index_max[i]))}</div><h2>По часам</h2><div class="hrs">${hrs}</div><h2>Что делать в огороде</h2>`+dayTips(d.temperature_2m_min[i],d.temperature_2m_max[i],d.precipitation_sum[i],d.precipitation_probability_max[i]??0,d.wind_speed_10m_max[i],d.uv_index_max[i]??0).map(x=>`<div class="card">${x}</div>`).join('')};
 
 // ---- v6: главный экран по макету, «Ещё», уроки ----
 const root2=['home','garden','calendar','lessons','more'];
@@ -603,7 +622,7 @@ async function homeWeather(slot){
 V.home=async()=>{const {items}=await api('plants'),now=Date.now(),end=new Date().setHours(23,59,59,999);
   const tasks=items.map(p=>({p,nx:p.last+p.every*864e5})).filter(x=>x.nx<=end+864e5).sort((a,b)=>a.nx-b.nx).slice(0,3);
   return `<header class="gardenTop">
-${art(4)}
+${seasonMark()}
 <strong>СадоВест</strong>
 <button class="ib" aria-label="Настройки" onclick="go('settings')">${glyph('settings')}</button><button class="ib" aria-label="Поиск" onclick="go('search','')"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button class="ib" aria-label="Профиль" onclick="go('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></button></header>
@@ -612,11 +631,11 @@ ${art(4)}
 <div class="sh"><h2>Ближайшие дела</h2><button class="lnk" onclick="tab('calendar')">Все задачи →</button></div>
 ${tasks.length?tasks.map(({p,nx})=>`<div class="tk">${art(illustration(p.name))}<button class="chk" aria-label="Отметить полив · ${esc(p.name)}" onclick="plant('plant_water',${p.id},${p.last})"></button><div><b>${esc(p.name)}</b><span class="mute">Полив · ${waterDue(nx)}</span></div></div>`).join(''):'<div class="card center mute">Добавьте растения в «Мои грядки», и задачи по поливу появятся здесь</div>'}
 <div id="forecast"></div>
+<div id="fieldDay" data-date="${dayIndex()}">${quoteToday()}</div>
 <h2 class="quickTitle">Быстрый доступ</h2><div class="qt"><button aria-label="Мои культуры" onclick="tab('garden')">${art(7)}<span>Мои культуры</span></button><button aria-label="Календарь работ" onclick="tab('calendar')">${art(10)}<span>Календарь работ</span></button><button aria-label="Болезни и вредители" onclick="S2.pt='Болезни';go('plants')">${art(6)}<span>Болезни и вредители</span></button><button aria-label="Уроки и советы" onclick="tab('lessons')">${art(9)}<span>Уроки и советы</span></button></div>
 ${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Расширенные уроки и поддержка экспертов</small></span></button>`}
-<div id="homeNews"></div><div class="card row"><span>Монеты</span><span style="text-align:right"><b>${me.coins}</b></span></div>
-<div class="card tipc">${art(4)} <b>Совет дня</b><br> ${esc(tipsFor())}</div>`};
-V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['faq','❓','Вопросы и ответы'],...(me.admin?[['admin','⚙️','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="go('${v}')"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
+${schoolLinks()}<div id="homeNews"></div>
+<div id="fieldTip">${dailyHint()}</div>`};
 // Для каждого аккаунта храним позиции, без текстов VIP-уроков.
 function readSlides(){
   try{
@@ -632,16 +651,16 @@ function forgetSlide(id){writeSlides(readSlides().filter(r=>r.id!==id))}
 function saveSlide(lesson,n){
   const {l,i,a}=lesson;
   const rows=readSlides().filter(r=>r.id!==l.id);
-  rows.unshift({id:l.id,i,n,answers:a.slice(0,3)});
+  rows.unshift({id:l.id,i,n,answers:a.slice(0,3),v:41,game:lesson.game});
   writeSlides(rows);
 }
-function restartSlides(){LS.i=0;LS.a=[];forgetSlide(LS.l.id);draw()}
+function restartSlides(){if(LS.submitting)return;LS.i=0;LS.game=[];LS.a=[];forgetSlide(LS.l.id);draw()}
 let courseItems=[],courseQuery='',courseStatus='Все';
 function courseResults(){
   const levels=['Начинающий','Любитель','Мастер'];
   const normalize=t=>t.toLowerCase().replace(/ё/g,'е').trim();
   const q=normalize(courseQuery).replace(/^№\s*/,'');
-  const list=(courseStatus==='Новые'?courseItems.slice(-20).reverse():courseItems).filter(l=>
+  const list=(courseStatus==='По сезону'?courseItems.filter(l=>l.id===217+seasonIndex*2||l.id===218+seasonIndex*2||Math.floor((l.id-225)/3)===seasonIndex):courseStatus==='Новые'?courseItems.slice(-20).reverse():courseItems).filter(l=>
     (!q||normalize(l.title).includes(q)||String(l.id)===q)&&
     (courseStatus!=='Доступные'||!l.locked)&&(courseStatus!=='Пройденные'||l.done)&&
     (courseStatus!=='Не пройдены'||!l.done)&&(S2.lv==='Все'||S2.lv===l.level));
@@ -674,9 +693,10 @@ V.lessons=async()=>{
   const saved=readSlides().find(r=>items.some(l=>l.id===r.id&&!l.locked&&!l.done));
   const next=saved&&items.find(l=>l.id===saved.id);
   return head('Уроки',0)+`<div class="study"><strong>Мой прогресс</strong><span>${count} из ${items.length}</span><progress value="${count}" max="${items.length}"></progress>
-    ${next?`<button class="resume" onclick="go('lesson',${next.id})"><small>Продолжить · ${saved.i>=saved.n?'Вопросы':'Слайд '+(saved.i+1)+' из '+saved.n}</small><strong>${esc(next.title)}&nbsp;→</strong></button>`:''}</div>
+    ${next?`<button class="resume" onclick="go('lesson',${next.id})"><small>Продолжить · ${saved.i>=saved.n?'Вопросы':'Шаг '+(saved.i+1)+' из '+saved.n}</small><strong>${esc(next.title)}&nbsp;→</strong></button>`:''}</div>
+    ${schoolLinks()}${diplomaEntry()}${journalEntries(items)}
     <input type="search" id="courseSearch" placeholder="Поиск по названию или номеру" aria-label="Поиск уроков" value="${esc(courseQuery)}" oninput="queueCourseSearch(this)">
-    <div class="chips courseFilters">${['Все','Новые','Доступные','Пройденные','Не пройдены'].map(t=>`<button class="chip ${t===courseStatus?'on':''}" aria-pressed="${t===courseStatus}" data-course="${t}" onclick="filterCourses(this.dataset.course)">${t}</button>`).join('')}
+    <div class="chips courseFilters">${['Все','По сезону','Новые','Доступные','Пройденные','Не пройдены'].map(t=>`<button class="chip ${t===courseStatus?'on':''}" aria-pressed="${t===courseStatus}" data-course="${t}" onclick="filterCourses(this.dataset.course)">${t}</button>`).join('')}
     <select id="courseLevel" aria-label="Уровень" onchange="filterCourses()">${['Все','Начинающий','Любитель','Мастер'].map(t=>`<option value="${t}" ${t===S2.lv?'selected':''}>${t==='Все'?'Все уровни':t}</option>`).join('')}</select></div>
     <div id="courseList" class="catalog">${courseResults()}</div>`};
 // ---- v7: настройки, звук, тема, календарь, лайфхаки, словарь ----
@@ -699,9 +719,8 @@ let CM=new Date().getMonth();
 V.calendar=async()=>{const {items}=await api('plants');
   return head('Календарь огородника')+`<div class="hrs mchips">${MN.map((m,i)=>`<button class="chip ${i===CM?'on':''}" onclick="CM=${i};draw()">${m}</button>`).join('')}</div>`
   +`<button class="btn" onclick="go('moon')">🌙 Лунный календарь</button>`+(items.length?`<div class="card glow"><b>💧 Мои растения: когда полить</b>${items.map(p=>{const nx=p.last+p.every*864e5;return `<div class="row" style="margin-top:6px"><span>${esc(p.name)}</span><span style="text-align:right;color:${nx<Date.now()?'var(--red)':'inherit'}">${waterDue(nx)}</span></div>`}).join('')}</div>`:'')
-  +CATS.map(([e,t,d],k)=>`<div class="card sec" style="--d:${k*.04}s">${art([7,4,8,0,14,6,11][k]??7)}<b>${t}</b><div class="mute">${d}</div><p>${esc(CAL[CM][k])}</p></div>`).join('')};
+  +CATS.map(([e,t,d],k)=>`<div class="card sec" style="--d:${k*.04}s">${art([7,9,8,0,14,6,11][k]??7)}<b>${t}</b><div class="mute">${d}</div><p>${esc(CAL[CM][k])}</p></div>`).join('')};
 // лайфхаки
-V.hacks=()=>head('Лайфхаки')+chips('hc',['Все',...HCATS])+HACKS.map((h,i)=>[h,i]).filter(([h])=>S2.hc==='Все'||h[0]===S2.hc).map(([h,i])=>`<div class="card hk"><small>${h[0]}</small><div class="row"><b style="flex:5">💡 ${esc(h[1])}</b>${bm('h:'+i)}</div><p style="margin:6px 0 0">${esc(h[2])}</p></div>`).join('');
 S2.hc='Все';
 // словарь огородника
 V.dict=()=>head('Словарь огородника')+'<div class="mute">Термины простыми словами</div><input placeholder="Найти термин…" oninput="$(\'#dl\').innerHTML=dictList(this.value)"><div id="dl">'+dictList('')+'</div>';
@@ -724,11 +743,10 @@ V.settings=()=>head('Настройки')+`<div class="card"><div class="sw"><sp
 <div class="card"><b>📍 Город: ${esc(me.profile?.city||'не указан')}</b><input id="wc" placeholder="Новый город"><button class="btn sm" style="margin-top:8px" onclick="setCity()">Сохранить город</button></div>
 <button class="btn" onclick="tab('home');setTimeout(startTour,300)">🐞 Экскурсия с божьей коровкой</button><button class="btn ghost" onclick="Object.assign(SET,{sound:true,vibe:true,theme:'light',fs:'m',motion:true});saveSet();applySet();draw('soft')">Сбросить настройки</button><div class="mute center" style="margin-top:12px">СадоВест • настройки хранятся на этом устройстве</div>`;
 // «Ещё»
-V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['moon','🌙','Лунный календарь'],['hacks','💡','Лайфхаки'],['dict','📖','Словарь огородника'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['settings','⚙️','Настройки'],['faq','❓','Вопросы и ответы'],...(me.admin?[['admin','🛠','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="go('${v}')"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
-// закладки (уроки, растения, болезни, лайфхаки)
+// избранное (уроки, растения, болезни, лайфхаки)
 V.marks=async()=>{const L=(await api('lessons')).items;
-  const row=k=>{const [t,i]=k.split(':'),o=t==='l'?L.find(x=>x.id==i):t==='p'?PLANTS[i]:t==='d'?PESTS[i]:HACKS[i];if(!o)return'';const go_=t==='l'?(o.locked?"go('vip')":`go('lesson',${i})`):t==='p'?`go('plantinfo',${i})`:t==='d'?`go('pestinfo',${i})`:"go('hacks')";return `<button class="les" onclick="${go_}"><span class="n">${t==='l'?'📖':t==='h'?'💡':o.e}</span><span>${esc(t==='l'?o.title:t==='h'?o[1]:o.n)}</span></button>`};
-  return head('Закладки')+(me.bookmarks.length?me.bookmarks.map(row).join(''):'<div class="card center">Нажмите ☆ на уроке, растении, болезни или лайфхаке, чтобы сохранить</div>')};
+  const row=k=>{const [t,i]=k.split(':'),o=t==='l'?L.find(x=>x.id==i):t==='p'?PLANTS[i]:t==='d'?PESTS[i]:HACKS[i];if(!o)return'';const go_=t==='l'?(o.locked?"go('vip')":`go('lesson',${i})`):t==='p'?`go('plantinfo',${i})`:t==='d'?`go('pestinfo',${i})`:`go('hacks',${i})`;return `<button class="les" onclick="${go_}">${t==='l'?menuIcon('lessons'):t==='h'?menuIcon('hacks'):t==='p'?pimg(o.n):pestArt(o.k)}<span>${esc(t==='l'?o.title:t==='h'?o[1]:o.n)}</span></button>`};
+  return head('Избранное')+(me.bookmarks.length?me.bookmarks.map(row).join(''):'<div class="card center">Нажмите ☆ на уроке, растении, болезни или лайфхаке, чтобы сохранить</div>')};
 // ---- v8: бесплатные/VIP записи энциклопедии, лайфхаки подробно, лунный календарь, новые слова ----
 const FREE_ENC=(()=>{const s=new Set();PLANTS.forEach((x,i)=>{if(!x.lock)s.add('p'+i)});PESTS.forEach((x,i)=>{if(!x.lock)s.add('d'+i)});return s})();
 const encOk=k=>me.vip||FREE_ENC.has(k);
@@ -738,22 +756,6 @@ const _pi=V.plantinfo,_di=V.pestinfo;
 V.plantinfo=i=>encOk('p'+i)?_pi(i):V.vip();
 V.pestinfo=i=>encOk('d'+i)?_di(i):V.vip();
 // лайфхаки: нажмите на карточку, чтобы раскрыть подробности
-V.hacks=()=>head('Лайфхаки')+'<div class="mute">Нажмите на лайфхак, чтобы прочитать подробно</div>'+chips('hc',['Все',...HCATS])+chunk('tips',HACKS.map((h,i)=>[h,i]).filter(([h])=>S2.hc==='Все'||h[0]===S2.hc),([h,i])=>`<details class="card hk lh"><summary>${art(illustration(h[1],8))}<small>${h[0]}</small><div><b>${esc(h[1])}</b></div><div class="mute">${esc(h[2])}</div></summary><div class="wd"><b>Подробно:</b><p style="margin:6px 0 0">${esc(h[3]||'')}</p></div>${bm('h:'+i)}</details>`);
-// слайд «Новые слова» в уроке
-V.lesson=async id=>{
-  if(!LS||LS.l.id!==id){
-    const l=await api('lesson',{id});
-    if(cur!=='lesson'||curArg!==id)return '';
-    const saved=!l.done&&readSlides().find(r=>r.id===l.id);
-    LS={l,i:saved?saved.i:0,a:l.quiz.map((q,k)=>q.o.includes(saved?.answers?.[k])?saved.answers[k]:null),res:null};
-  }
-  if(LS.res)return lessonRes();
-  const {l,i}=LS,W=(l.words||[]).map(w=>[w,(DICT.find(d=>d[0]===w)||[])[1]]).filter(x=>x[1]),
-  sl=[...l.sections.map(([h,t],k)=>[h,esc(t)]),['🤯 Интересный факт',esc(l.fact)],['💡 Совет эксперта',esc(l.tip)],...(W.length?[['📚 Новые слова из урока',W.map(([w,d])=>`<div class="wd"><b>${esc(w)}</b> — ${esc(d)}</div>`).join('')]]:[])],n=sl.length,hd=head('Урок',1,bm('l:'+id))+(i?'<button class="lnk restart" onclick="restartSlides()">С начала</button>':'');
-  if(i>n){LS.i=0;LS.a=[];forgetSlide(l.id);return V.lesson(id)}
-  if(!l.done){if(i)saveSlide(LS,n);else forgetSlide(l.id)}
-  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Повторное прохождение не даёт монет.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><div style="font-size:17px;margin-top:6px">${sl[i][1]}</div></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
-  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2 из 3. Иначе урок не засчитывается и его нужно пройти заново.</div>`+l.quiz.map((q,qi)=>`<div class="qbox"><small>ВОПРОС ${qi+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans ${LS.a[qi]===x?'pick':''}" data-question="${qi}" aria-pressed="${LS.a[qi]===x}" onclick="pickA(${qi},${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
 // лунный календарь
 const SYN=29.530588853,NEW0=Date.UTC(2000,0,6,18,14),SIGNS=['Овен','Телец','Близнецы','Рак','Лев','Дева','Весы','Скорпион','Стрелец','Козерог','Водолей','Рыбы'],MOONS=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
 const mAge=ms=>{const t=((ms-NEW0)/864e5)%SYN;return t<0?t+SYN:t};
@@ -781,25 +783,6 @@ V.plantinfo=async i=>{if(!encOk('p'+i))return V.vip();const p=await encItem('p',
   return head(p.n,1,bm('p:'+i))+`<div class="card glow center plantCover">${im}<h2 style="margin:6px 0 0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
 V.pestinfo=async i=>{if(!encOk('d'+i))return V.vip();const p=await encItem('d',i);return head(p.n,1,bm('d:'+i))+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k}</div></div><div class="card"><b>Признаки</b><p>${p.i}</p><b>Как бороться</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div>`};
 // экскурсия с божьей коровкой
-const TOUR=[
- {x:'Привет! Я божья коровка. Покажу, где что находится в СадоВесте — это займёт меньше минуты.'},
- {s:'.hbtn',x:'Вот тут твои грядки: добавляй растения, и я напомню, когда их поливать.'},
- {s:'nav button:nth-child(4)',x:'Здесь ты будешь проходить уроки. Первые 10 бесплатные, после каждого — небольшой тест.'},
- {s:'.banner:not(.nw)',opt:1,x:'А здесь покупается VIP-доступ: все уроки, вся энциклопедия, PDF-шпаргалки и помощь экспертов.'},
- {s:'nav button:nth-child(3)',x:'Календарь огородника: что и когда сеять, поливать и подкармливать. Там же лунный календарь.'},
- {s:'nav button:nth-child(5)',x:'В «Ещё» спрятано много полезного: тесты, лайфхаки, словарь, энциклопедия, погода, VIP и настройки.'},
- {s:'.ib[aria-label="Поиск"]',x:'А это поиск: он найдёт урок, растение, болезнь или лайфхак.'},
- {x:'Вот и всё! Начни с первого бесплатного урока. Экскурсию можно повторить в «Ещё» → Настройки.'}];
-let TI=0,TSL=[];
-function startTour(n=0){if(cur!=='home')return;if(!document.querySelector('.hbtn')&&n<25)return setTimeout(()=>startTour(n+1),150);TSL=TOUR.filter(s=>!s.opt||document.querySelector(s.s));TI=0;let o=document.getElementById('tour');if(!o){o=document.createElement('div');o.id='tour';document.body.append(o)}tourShow()}
-function tourShow(){const o=document.getElementById('tour'),s=TSL[TI];if(!o)return;if(!s)return tourEnd();
-  const el=s.s&&document.querySelector(s.s);
-  if(el&&!(el.closest&&el.closest('nav')))el.scrollIntoView({block:'center'});else if(!el)window.scrollTo(0,0);
-  const r=el?el.getBoundingClientRect():null,H=innerHeight,up=r&&r.top>H/2,pos=r?(up?`bottom:${Math.max(12,Math.min(H-170,H-r.top+16))}px`:`top:${Math.max(70,Math.min(H-200,r.bottom+16))}px`):'top:28%';
-  o.innerHTML=(r?`<div class="spot" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>`:'<div class="dim"></div>')+`<button class="x" onclick="tourEnd()">✕ Закрыть</button><div class="tb" style="${pos}">${art(6,'mole')}<div class="bub"><div>${s.x}</div><div class="tr"><button class="btn sm ghost" onclick="tourEnd()">Пропустить</button><span class="mute">${TI+1}/${TSL.length}</span><button class="btn sm" onclick="TI++;tourShow()">${TI===TSL.length-1?'Готово':'Дальше'}</button></div></div></div>`}
-function tourEnd(){const o=document.getElementById('tour');if(o)o.remove();SET.toured=true;saveSet();try{window.scrollTo(0,0)}catch{}}
-function maybeTour(){if(SET.toured||!me||!me.profile||cur!=='home'||document.getElementById('tour'))return;startTour()}
-V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['moon','🌙','Лунный календарь'],['hacks','💡','Лайфхаки'],['dict','📖','Словарь огородника'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['settings','⚙️','Настройки'],['faq','❓','Вопросы и ответы'],['tour','🐞','Экскурсия с божьей коровкой'],...(me.admin?[['admin','🛠','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="${v==='tour'?"tab('home');setTimeout(startTour,300)":`go('${v}')`}"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
 // ---- v10: компактная админ-панель по вкладкам ----
 S2.at='Обзор';S2.bt='Все';let AUQ='',BT='',ARM=false;
 const dd=t=>t?new Date(t).toLocaleDateString('ru-RU'):'—';
@@ -809,16 +792,14 @@ const ADM={
   +(o.top.length?`<div class="card"><b>🔥 Популярные уроки</b>${o.top.map((x,i)=>`<div class="row" style="margin-top:6px"><span style="flex:4">${i+1}. ${esc(x.title)}</span><b style="text-align:right">${x.n}</b></div>`).join('')}</div>`:'')
   +`<div class="card mute">Промокодов: ${o.promos}.</div>`},
  async 'Промокоды'(){const {items}=await api('admin_promos');
-  return `<details class="card"><summary><b>➕ Создать промокод</b></summary><input id="ac" placeholder="КОД (A–Z, 0–9)"><select id="at"><option value="vip">VIP (дни)</option><option value="coins">Монеты</option><option value="discount">Скидка %</option></select><input id="av" type="number" placeholder="Значение"><input id="al" type="number" placeholder="Лимит активаций (0 — без лимита)"><input id="ad" type="number" placeholder="Срок, дней (0 — бессрочно)"><button class="btn" onclick="newPromo()">Создать</button></details>`
-  +(items.length?items.map(x=>`<div class="card row"><div style="flex:3"><b>${esc(x.code)}</b> <span class="mute">${{vip:'VIP '+x.value+' дн.',coins:x.value+' монет',discount:'скидка '+x.value+'%'}[x.type]}</span><div class="mute">Использовано ${x.used}${x.limit?' из '+x.limit:''} • ${x.expires?'до '+fd(x.expires):'бессрочно'} • ${x.active?'активен':'выключен'}</div></div><button class="btn sm ghost" style="flex:none" onclick="adm('admin_promo_toggle',{code:'${esc(x.code)}'})">${x.active?'Выкл':'Вкл'}</button><button class="btn sm ghost" style="flex:none" onclick="if(confirm('Удалить промокод?'))adm('admin_promo_del',{code:'${esc(x.code)}'})">✕</button></div>`).join(''):'<div class="card center mute">Промокодов пока нет</div>')},
+  return `<details class="card"><summary><b>➕ Создать промокод</b></summary><input id="ac" placeholder="КОД (A–Z, 0–9)"><select id="at"><option value="vip">VIP (дни)</option><option value="discount">Скидка %</option></select><input id="av" type="number" placeholder="Значение"><input id="al" type="number" placeholder="Лимит активаций (0 — без лимита)"><input id="ad" type="number" placeholder="Срок, дней (0 — бессрочно)"><button class="btn" onclick="newPromo()">Создать</button></details>`
+  +(items.length?items.map(x=>`<div class="card row"><div style="flex:3"><b>${esc(x.code)}</b> <span class="mute">${{vip:'VIP '+x.value+' дн.',discount:'скидка '+x.value+'%'}[x.type]}</span><div class="mute">Использовано ${x.used}${x.limit?' из '+x.limit:''} • ${x.expires?'до '+fd(x.expires):'бессрочно'} • ${x.active?'активен':'выключен'}</div></div><button class="btn sm ghost" style="flex:none" onclick="adm('admin_promo_toggle',{code:'${esc(x.code)}'})">${x.active?'Выкл':'Вкл'}</button><button class="btn sm ghost" style="flex:none" onclick="if(confirm('Удалить промокод?'))adm('admin_promo_del',{code:'${esc(x.code)}'})">✕</button></div>`).join(''):'<div class="card center mute">Промокодов пока нет</div>')},
  async 'Люди'(){const {items,total}=await api('admin_users',{q:AUQ}),now=Date.now();
   return `<div class="card"><div class="row"><input id="uq" value="${esc(AUQ)}" placeholder="Telegram ID или имя" onkeydown="if(event.key==='Enter')findU()"><button class="btn sm" style="flex:none" onclick="findU()">Найти</button></div><div class="mute">Всего пользователей: ${total}. ${AUQ?'Результаты поиска.':'Показаны последние новые.'}</div></div>`
-  +(items.length?items.map(u=>`<div class="card"><div class="row"><b style="flex:3">${esc(u.name)} <span class="mute">#${u.id}</span></b><span class="tag ${u.vip_until>now?'v':''}" style="flex:none">${u.vip_until>now?'VIP до '+dd(u.vip_until):'без VIP'}</span></div><div class="mute">Монет ${u.coins} • уроков ${u.done} • с ${dd(u.joined)}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="uAct('${u.id}','vip+',30)">+30 дн.</button><button class="btn sm ghost" onclick="uAct('${u.id}','vip+',365)">+1 год</button><button class="btn sm ghost" onclick="uAct('${u.id}','vip-',0)">Снять VIP</button><button class="btn sm ghost" onclick="uAct('${u.id}','coins',100)">+100 💰</button></div></div>`).join(''):'<div class="card center mute">Никого не найдено</div>')},
+  +(items.length?items.map(u=>`<div class="card"><div class="row"><b style="flex:3">${esc(u.name)} <span class="mute">#${u.id}</span></b><span class="tag ${u.vip_until>now?'v':''}" style="flex:none">${u.vip_until>now?'VIP до '+dd(u.vip_until):'без VIP'}</span></div><div class="mute">Уроков ${u.done} • с ${dd(u.joined)}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="uAct('${u.id}','vip+',30)">+30 дн.</button><button class="btn sm ghost" onclick="uAct('${u.id}','vip+',365)">+1 год</button><button class="btn sm ghost" onclick="uAct('${u.id}','vip-',0)">Снять VIP</button></div></div>`).join(''):'<div class="card center mute">Никого не найдено</div>')},
  async 'Тикеты'(){const {items}=await api('admin_tickets'),op=items.filter(x=>x.status==='open'),cl=items.filter(x=>x.status!=='open'),card=x=>`<div class="card"><b>#${x.id} ${esc(x.name)}</b> <span class="mute">${dd(x.created)}${x.photo?' • 📷 фото':''}</span><p style="margin:6px 0">${esc(x.text)}</p>${x.reply?`<div class="msg ex">${esc(x.reply)}</div>`:`<input id="r${x.id}" placeholder="Ответ"><button class="btn sm" style="margin-top:8px" onclick="reply(${x.id})">Ответить</button>`}</div>`;
   return (op.length?op.map(card).join(''):'<div class="card center mute">Открытых тикетов нет</div>')+(cl.length?`<details class="card"><summary><b>Закрытые (${cl.length})</b></summary>${cl.map(card).join('')}</details>`:'')},
- async 'Рейтинг'(){const {items}=await api('lb');window.LBI=items;
-  return `<details class="card"><summary><b>➕ Добавить или изменить участника</b></summary><input id="ln" maxlength="24" placeholder="Ник"><input id="ls" type="number" placeholder="Рейтинг"><button class="btn" onclick="adm('admin_lb_set',{nick:$('#ln').value,score:$('#ls').value})">Сохранить</button></details>`
-  +(items.length?items.map((x,i)=>`<div class="card row"><span style="flex:3">${i+1}. ${esc(x.nick)}</span><b style="flex:none">${x.score}</b><button class="btn sm ghost" style="flex:none" onclick="adm('admin_lb_del',{nick:LBI[${i}].nick})">✕</button></div>`).join(''):'<div class="card center mute">Список пуст</div>')},
+ async 'Рейтинг'(){return rankingContent(await api('lb'))},
  async 'Рассылка'(){const o=await api('admin_overview'),n={'Все':o.users,'VIP':o.vip,'Без VIP':o.users-o.vip}[S2.bt];
   return `<div class="card"><b>📣 Рассылка через бота</b><textarea id="bt" rows="4" maxlength="1000" oninput="BT=this.value" placeholder="Текст сообщения">${esc(BT)}</textarea><div class="mute">Кому отправить:</div><div class="chips">${['Все','VIP','Без VIP'].map(x=>`<button class="chip ${S2.bt===x?'on':''}" onclick="S2.bt='${x}';ARM=false;draw('soft')">${x}</button>`).join('')}</div>`
   +(ARM?`<div class="card tipc">Отправить сообщение ${n} получателям?<div class="row" style="margin-top:8px"><button class="btn sm" onclick="sendBc()">Да, отправить</button><button class="btn sm ghost" onclick="ARM=false;draw('soft')">Отмена</button></div></div>`:`<button class="btn" onclick="armBc()">Отправить (${n})</button>`)
@@ -851,18 +832,19 @@ ADM['Новости']=async()=>{const {items}=await api('admin_news');NWI=items;
 const nwSave=()=>act(()=>busy(async()=>{await api('admin_news_save',{id:NW.id,title:NW.title,emoji:NW.emoji,text:NW.text,pin:NW.pin});toast(NW.id?'Новость обновлена':'Новость опубликована');nwReset();draw('scroll')}));
 const nwEdit=i=>{const n=NWI[i];NW={id:n.id,title:n.title,emoji:n.emoji||'📰',text:n.text,pin:!!n.pin};draw('scroll');window.scrollTo(0,0)};
 const nwDel=i=>{if(confirm('Удалить новость?'))adm('admin_news_del',{id:NWI[i].id})};
-const APP_VER='3.0';try{console.log('СадоВест',APP_VER)}catch{}
+const APP_VER='6.0';try{console.log('СадоВест',APP_VER)}catch{}
 const _pfv=V.profile;V.profile=async(...a)=>(await _pfv(...a))+`<p class="mute center" style="margin:18px 0 4px;font-size:12px">Версия ${APP_VER}</p>`;
 </script>
-<script src="/extras.js?v=3.0"></script>
+<script src="/extras.js?v=4"></script>
+<script src="/seasons.js?v=5"></script>
+<script src="/course.js?v=60"></script>
+<script src="/academy.js?v=5"></script>
+<script src="/guides.js?v=60"></script>
+<script src="/living.js?v=60"></script>
 <script>
-const splash=document.getElementById('splash');
-const slowStart=setTimeout(()=>{splash.querySelector('small').textContent='Ждём ответа сервера…'},3500);
-init().finally(()=>{
-  clearTimeout(slowStart);
-  splash.remove();
-  if(!SET.toured)setTimeout(maybeTour,350);
-});
+const splashTip=document.getElementById('spTip');
+if(splashTip)splashTip.innerHTML='<b>Совет дня</b> '+esc(HACKS[dayIndex()%HACKS.length][3]);
+init().finally(()=>{startReady=true;closeIntro()});
 </script>
 </body>
 </html>

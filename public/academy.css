@@ -1,0 +1,49 @@
+@font-face{font-family:Caveat;src:url(/fonts/Caveat.ttf) format('truetype');font-display:swap}
+#app :where(.fieldHint,.dayInk,.skillTabs button,.waypoint button,.schoolLinks button,.filmLink){font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer}
+#app .dayInk{width:92%;display:block;margin:12px 0 15px auto;text-align:right;background:none;border:0;border-right:3px solid var(--g1);border-radius:0;padding:4px 14px}
+.dayInk span,.journalInk p{font:400 25px/1.05 Caveat,cursive;color:var(--g2)}
+.dayInk small,.fieldHint small,.filmLink small,.trick small{display:block;color:var(--mute);font:800 12px Nunito;margin:4px 0}
+#app .journalInk a{display:block;color:var(--g1);margin-top:5px}
+#app .fieldHint{width:100%;line-height:1.55}
+.fieldHint b,.trick b{display:block;font-size:18px;margin:6px 0}
+.skillTabs,.schoolLinks{display:flex;gap:7px;margin:14px 0}
+#app .skillTabs button{flex:1;padding:10px 0;border-radius:13px;font-size:14px;text-align:center;font-weight:850}
+#app .skillTabs button[aria-pressed=true],#app .waypoint button[aria-pressed=true]{background:var(--primary);color:var(--onPrimary)}
+#app .trick summary,.transcript summary{cursor:pointer;list-style:inside;color:var(--ink)}
+.trick summary::marker{font-size:0}
+.trick summary:after{content:"Показать приём  ↓";display:block;color:var(--g1);font-weight:850;font-size:14px;margin-top:8px}
+.trick[open] summary:after{content:"Свернуть  ↑"}
+.trick p{padding:12px;border-radius:15px;background:var(--soft)}
+#app .pathTop,#app .schoolLinks button{display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:linear-gradient(0deg,#062a26f7,#0b232f08),url(/film/5.webp) center/cover;padding:17px;border-radius:23px}
+#app .schoolLinks button{flex:1;min-width:0;min-height:110px;padding:12px;font-size:clamp(15px,4.2vw,19px);font-weight:900;border:0;align-items:flex-start;background-image:linear-gradient(0deg,#082b24 0%,#062d20a6 55%,transparent),url(/film/5.webp)}
+#app .schoolLinks button+button{background-image:linear-gradient(0deg,#12213b 0%,#0b2132a6 55%,transparent),url(/film/2.webp)}
+.schoolLinks span{font-size:13px;color:#fbedb5}
+#app .pathTop{min-height:198px;line-height:1.4;background-image:linear-gradient(0deg,#072926 2%,#092622ad 67%,transparent),url(/film/5.webp)}
+.pathTop strong{font-size:24px;line-height:1.1;margin:7px 0}
+.pathTop progress{accent-color:#cafa92;width:100%;height:9px;margin-top:15px}
+.waypoint{position:relative;padding-left:44px;margin:0 0 16px}
+.waypoint>span,.waypoint i{display:grid;place-items:center;position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--soft);font-weight:900;color:var(--g1)}
+.waypoint i{font:26px system-ui;top:auto;bottom:0;background:none}
+.waypoint:before{content:'';position:absolute;left:16px;inset-block:40px 32px;border-left:2px dashed var(--g1);opacity:.4}
+.waypoint article{background:var(--card);padding:16px;border-radius:21px;border:1px solid var(--line)}
+#app .waypoint h2{margin:0;font-size:18px}
+.waypoint article div{display:flex;gap:6px;flex-wrap:wrap}
+#app .waypoint button{padding:9px 10px;font-weight:850;color:var(--g1);background:var(--soft);font-size:14px;border:none;border-radius:12px}
+#app .filmLink{background:var(--card);display:flex;gap:14px;align-items:center;width:100%;margin:12px 0;font-weight:850;color:var(--g1)}
+.filmLink img{width:74px;border-radius:14px}
+.filmLink span{flex:1;color:var(--ink)}
+#app .compactFilm{justify-content:center;background:var(--soft)}
+#filmPlayer{display:block;width:100%;max-height:68vh;aspect-ratio:5/6;object-fit:contain;background:#0e2e29;border-radius:20px;margin-bottom:12px}
+#filmNote{font-size:14px}
+@keyframes followArrow{0%{opacity:0;transform:translateY(-16px)}60%{opacity:1}100%{transform:translateY(3px)}}
+@keyframes openTrail{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) body:not(.nomo) #app .view:not(.soft) .waypoint{animation:openTrail .35s var(--lag) backwards!important}
+ html:not(.lite) body:not(.nomo) #app .view:not(.soft) .waypoint i{animation:followArrow 1.3s var(--lag) ease-in-out 3 backwards!important}
+ html:not(.lite) body:not(.nomo) #app .view .trick[open] p{animation:openTrail .26s ease-out!important}
+}
+.fieldTool{border:1px solid var(--line);border-radius:16px;min-width:0;margin:10px 0;padding:14px}
+.fieldTool legend,.fieldTool output{color:var(--g1);font-weight:850}
+.fieldTool label{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px}
+#app .fieldTool input{width:37%;min-width:65px;margin:4px 0;padding:9px}
+.fieldTool output{display:block;font-size:15px}

@@ -1,3 +1,6 @@
+import {certificates,makeCertificate} from '../lib/certificates.js';
+import {readPages} from '../lib/documents.js';
+import {leaderboard} from '../lib/ranking.js';
 import { updateWatering } from '../lib/watering.js';
 import { watch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -15,21 +18,20 @@ const DAY = 864e5;
 const pdfs = JSON.parse(await readFile(resolve(root, 'lib/pdf/index.json'), 'utf8'));
 const events = new Set();
 const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
-const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', lb: 'board', tickets: 'support', ticket_new: 'support' };
+const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
 const closedModes = () => Object.fromEntries(Object.entries(demo.modes).filter(([, x]) => x.off).map(([k, x]) => [k, { off: true, msg: x.msg || 'Технические работы. Скоро вернёмся!' }]));
 const demo = {
   modes: {},
   id: 100000001,
   name: 'Демо-садовод',
   profile: { place: ['Дача'], level: 'Любитель', city: 'Москва' },
-  progress: new Set([1, 2]),
+  progress: new Set([1, 2, 3, 4, 5]),diplomas:{},
   plants: [
-    { id: 1, name: 'Томат', every: 3, last: Date.now() - 3 * DAY },
-    { id: 2, name: 'Огурец', every: 2, last: Date.now() - 2 * DAY },
+    { id: 1, added: Date.now()-24*DAY, name: 'Томат', every: 3, last: Date.now() - 3 * DAY },
+    { id: 2, added: Date.now()-8*DAY, name: 'Огурец', every: 2, last: Date.now() - 2 * DAY },
   ],
   tests: {},
   bookmarks: [],
-  coins: 24,
   notify: true,
   tickets: [],
   newsSeen: 0,
@@ -67,10 +69,9 @@ function me(req) {
     bookmarks: demo.bookmarks,
     profile: demo.profile,
     vip_until: vip ? Date.now() + 30 * DAY : 0,
-    done: demo.progress.size,
+    done: demo.progress.size,certificates:certificates(demo),
     total: LESSONS.length,
-    coins: demo.coins,
-    ach: [...(demo.progress.size ? ['first'] : []), ...(demo.plants.length >= 3 ? ['garden'] : [])],
+    ach: [...(demo.progress.size ? ['first'] : []),...(demo.progress.size>=5?['five']:[]), ...(demo.plants.length >= 3 ? ['garden'] : [])],
     notify: demo.notify,
     admin: req.headers['x-preview-admin'] === '1',
     discount: null,
@@ -113,7 +114,7 @@ async function api(req, body) {
         throw Object.assign(new Error('Интервал полива: целое число от 1 до 60 дней'), { status: 400 });
       }
       if (demo.plants.length >= 30) throw Object.assign(new Error('Максимум 30 растений'), { status: 400 });
-      demo.plants.push({ id: Date.now(), name, every, last: Date.now() });
+      demo.plants.push({ id: Date.now(), name, every, added: Date.now(), last: Date.now() });
       return { items: demo.plants };
     }
     case 'plant_interval': {
@@ -165,9 +166,8 @@ async function api(req, body) {
       const first = score >= 2 && !demo.progress.has(lesson.id);
       if (first) {
         demo.progress.add(lesson.id);
-        demo.coins += 2;
       }
-      return { passed: score >= 2, score, total: review.length, review, gain: first ? 2 : 0, repeat: !first };
+      return { passed: score >= 2, score, total: review.length, review, repeat: !first };
     }
     case 'tests':
       return { items: TESTS.map(test => ({ id: test.id, num: test.num || null, gen: !!test.gen, title: test.title, level: test.level, section: test.section, n: testSize(test), best: demo.tests[test.id] ?? null })) };
@@ -184,11 +184,9 @@ async function api(req, body) {
       const review = demo.run.keys.map(([q, right], i) => ({ q, right, mine: answers[i], ok: answers[i] === right }));
       const score = review.filter(item => item.ok).length;
       const old = demo.tests[demo.run.id] || 0;
-      const coins = Math.floor(Math.max(0, score - old) / 3);
       demo.tests[demo.run.id] = Math.max(old, score);
-      demo.coins += coins;
       demo.run = null;
-      return { score, total: review.length, review, coins };
+      return { score, total: review.length, review, improved:score>old };
     }
     case 'enc_get': {
       const type = body.t === 'd' ? 'd' : 'p';
@@ -198,7 +196,18 @@ async function api(req, body) {
       return { item: ENC[type][index] };
     }
     case 'files': return { items: pdfs };
-    case 'pdf': return { ok: 1 };
+    case 'pdf_pages': return readPages(body.id,vip);
+    case 'certificate': {
+      const cert=makeCertificate(demo,body.id,body.name,Date.now(),true);
+      demo.diplomas[body.id]={date:cert.date};
+      return {demoPDF:cert.pdf.toString('base64'),date:cert.date,serial:cert.serial}
+    }
+    case 'pdf': {
+      const file=pdfs.find(f=>f.id===body.id);
+      if(!file || (file.vip&&!vip))throw Object.assign(new Error('Материал недоступен'),{status:403});
+      const data=await readFile(resolve(root,'lib/pdf',file.id+'.pdf'));
+      return {demoPDF:data.toString('base64')};
+    }
     case 'tickets': return { items: demo.tickets };
     case 'ticket_new': {
       const ticket = { id: demo.tickets.length + 1, uid: demo.id, name: demo.name, text: String(body.text || ''), created: Date.now(), status: 'open', reply: '', photo: !!body.photo };
@@ -211,7 +220,7 @@ async function api(req, body) {
       demo.bookmarks = demo.bookmarks.includes(key) ? demo.bookmarks.filter(item => item !== key) : [...demo.bookmarks, key].slice(-100);
       return { bookmarks: demo.bookmarks };
     }
-    case 'lb': return { items: [{ nick: 'Зелёный сад', score: 42 }, { nick: 'Росток', score: 31 }], you: demo.coins };
+    case 'lb': return leaderboard(['Северный сад','Росток','Мята','Лесная поляна','Груша'].map((nick,i)=>({nick,id:String(i),score:[42,31,24,12,1][i]})),{id:demo.id,progress:[...demo.progress]});
     case 'news': {
       const items = [...demo.news].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.created - a.created).map(n => ({ ...n, fresh: n.created > demo.newsSeen }));
       const unread = items.filter(n => n.fresh).length;
@@ -242,7 +251,7 @@ async function api(req, body) {
     case 'admin_news_del': demo.news = demo.news.filter(x => x.id !== Number(body.id)); return { items: demo.news };
     case 'admin_stats': return { users: 1, vip: vip ? 1 : 0, tickets: demo.tickets.length, promos: demo.promos.length };
     case 'admin_overview': return { users: 1, vip: vip ? 1 : 0, tickets: demo.tickets.length, promos: demo.promos.length, active: 1, active7: 1, new7: 1, lessonsDone: demo.progress.size, testsDone: Object.keys(demo.tests).length, top: [] };
-    case 'admin_users': return { total: 1, items: [{ id: demo.id, name: demo.name, vip_until: vip ? Date.now() + 30 * DAY : 0, coins: demo.coins, done: demo.progress.size, joined: Date.now() }] };
+    case 'admin_users': return { total: 1, items: [{ id: demo.id, name: demo.name, vip_until: vip ? Date.now() + 30 * DAY : 0, done: demo.progress.size,certificates:certificates(demo), joined: Date.now() }] };
     case 'admin_promos': return { items: demo.promos };
     case 'admin_promo_new': {
       const promo = { ...body, used: 0, active: true, created: Date.now(), expires: 0 };
@@ -265,8 +274,6 @@ async function api(req, body) {
     }
     case 'admin_grant':
     case 'admin_user_act':
-    case 'admin_lb_set':
-    case 'admin_lb_del':
     case 'admin_broadcast':
       return body.action === 'admin_broadcast' ? { sent: 1, failed: 0, total: 1, next: null } : { ok: 1 };
     case 'admin_modes_get':
@@ -313,14 +320,14 @@ window.fetch = (input, init = {}) => {
   if (url.hostname === 'api.open-meteo.com') {
     const dates = Array.from({ length: 7 }, (_, i) => new Date(Date.now() + i * 86400000).toISOString().slice(0, 10));
     const daily = {
-      time: dates, weather_code: [1, 2, 3, 61, 2, 1, 3], temperature_2m_max: [20, 19, 17, 15, 18, 21, 20],
-      temperature_2m_min: [11, 10, 9, 8, 10, 12, 11], apparent_temperature_max: [20, 18, 16, 14, 18, 21, 20],
-      apparent_temperature_min: [10, 9, 8, 7, 9, 11, 10], precipitation_sum: [0, 0, 1.2, 4, 0, 0, 0],
-      precipitation_probability_max: [5, 10, 25, 70, 20, 5, 5], wind_speed_10m_max: [3, 4, 5, 6, 3, 2, 3],
+      time: dates, weather_code: [1, 3, 45, 61, 71, 95, 2], temperature_2m_max: [20, 19, 17, 15, 1, 12, 20],
+      temperature_2m_min: [11, 10, 9, 8, -4, 2, 11], apparent_temperature_max: [20, 18, 16, 14, 0, 10, 20],
+      apparent_temperature_min: [10, 9, 8, 7, -6, 1, 10], precipitation_sum: [0, 0, 1.2, 4, 2, 8, 0],
+      precipitation_probability_max: [5, 10, 25, 70, 80, 90, 5], wind_speed_10m_max: [3, 4, 5, 6, 3, 2, 3],
       wind_gusts_10m_max: [7, 8, 9, 12, 7, 5, 6], sunrise: dates.map(d => d + 'T04:30'), sunset: dates.map(d => d + 'T20:30'),
       sunshine_duration: [36000, 32400, 28800, 18000, 28800, 36000, 32400], uv_index_max: [4, 4, 3, 2, 3, 5, 4]
     };
-    const hourly = { temperature_2m: Array.from({ length: 168 }, (_, i) => 12 + Math.round(7 * Math.sin((i % 24 - 6) * Math.PI / 12))), precipitation_probability: Array(168).fill(10) };
+    const hourly = { temperature_2m: Array.from({ length: 168 }, (_, i) => Math.round(daily.temperature_2m_min[Math.floor(i/24)] + (daily.temperature_2m_max[Math.floor(i/24)]-daily.temperature_2m_min[Math.floor(i/24)])*(1+Math.sin((i % 24 - 8)*Math.PI/12))/2)), precipitation_probability: Array.from({length:168},(_,i)=>daily.precipitation_probability_max[Math.floor(i/24)]) };
     const value = url.searchParams.has('current')
       ? { current: { temperature_2m: 18, relative_humidity_2m: 58, wind_speed_10m: 3, weather_code: 1 } }
       : { daily, hourly };
@@ -334,6 +341,7 @@ new EventSource('/__events').addEventListener('message', () => location.reload()
 
 function contentType(file) {
   return ({
+    '.mp4':'video/mp4', '.ttf':'font/ttf',
     '.woff2': 'font/woff2',
     '.css': 'text/css; charset=utf-8',
     '.html': 'text/html; charset=utf-8',
@@ -388,6 +396,13 @@ const server = createServer(async (req, res) => {
       const marker = '<script>\nconst tg=';
       if (!html.includes(marker)) return json(res, 500, { error: 'Не удалось установить локальный preview-режим в index.html' });
       data = Buffer.from(html.replace(marker, `${devScripts()}\n<script>\nconst tg=`));
+    }
+    if(file.endsWith('.mp4')){
+      const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+      const from=m?Number(m[1]):0,to=m&&m[2]?Math.min(+m[2],data.length-1):data.length-1;
+      if(from>to){res.writeHead(416,{'content-range':'bytes */'+data.length});return res.end()}
+      res.writeHead(m?206:200,{'content-type':'video/mp4','accept-ranges':'bytes','content-length':to-from+1,...(m?{'content-range':'bytes '+from+'-'+to+'/'+data.length}:{})});
+      return res.end(req.method==='HEAD'?undefined:data.subarray(from,to+1))
     }
     res.writeHead(200, { 'content-type': contentType(file), 'cache-control': 'no-cache' });
     if (req.method === 'HEAD') return res.end();

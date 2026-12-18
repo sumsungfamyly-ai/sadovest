@@ -1,0 +1,78 @@
+/* Смена освещения по локальному времени */
+:root{--lightCast:linear-gradient(110deg,#ffcf7426,transparent);--sun:#ffda8b52}
+html[data-light=dawn]{--lightCast:linear-gradient(15deg,#ffba7170,#ef8c9726);--sun:#ffd8849c}
+html[data-light=dusk]{--lightCast:linear-gradient(4deg,#a84c4077,#43294a36);--sun:#ff774999}
+html[data-light=night]{--lightCast:linear-gradient(20deg,#08143573,#0b1957a6);--sun:#d2edff45}
+.worldLayer,.worldFar,.sunVeil{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.worldLayer{z-index:-1;background:#173435}
+.worldFar{inset:-4%;background:var(--picture,var(--panorama)) 72% 54%/cover}
+.sunVeil{background:linear-gradient(95deg,#071d29d1,transparent 90%),radial-gradient(circle at 78% 12%,var(--sun),transparent 40%),var(--lightCast)}
+[data-light=night] .sunVeil:after{content:'';position:absolute;left:77%;top:12%;width:2px;height:2px;background:#fff;border-radius:100%;box-shadow:28px 8px white,-37px 20px white,-73px -6px white,51px 4px white,18px 37px white,-106px 18px white,-24px 12px white,-8px -15px white}
+.worldNear{position:absolute;width:37%;max-width:185px;bottom:-6%;right:-6%;opacity:.8;transform-origin:100% 100%}
+.worldLayer i{position:absolute;width:11px;height:6px;border-radius:90% 4%;background:var(--tone);opacity:.88}
+html[data-season=summer] .worldLayer i{width:4px;height:4px;border-radius:50%;background:#ffef91;box-shadow:0 0 7px 3px #ffd548a3}
+.profileScape{isolation:isolate;position:relative;background:var(--picture) center/cover;border-radius:22px;height:175px}
+.profileScape .sunVeil{background:linear-gradient(#0f20178c,transparent 60%),var(--lightCast)}
+.profilePicks{display:flex;justify-content:center;gap:4px;padding-top:12px}
+#app .profilePicks button{font:800 clamp(11px,3vw,14px) Nunito;padding:9px clamp(6px,1.9vw,13px);border:0;border-radius:20px;background:#091c24ba;color:white}
+#app .profilePicks button[aria-pressed=true]{color:#17342e;background:#fff6da}
+#app .ownProfile{position:relative;margin-top:-42px}
+#app .ownProfile .ava{border:4px solid var(--bg)}
+#app .trophies button{display:flex;flex-direction:column;align-items:center;gap:8px;font:800 14px Nunito}
+#app .myAwards{display:flex;width:100%;gap:13px;border:1px solid var(--line);border-radius:18px;background:var(--goldbg);color:var(--goldInk);padding:14px;text-align:left;align-items:center;margin:15px 0;font:700 16px Nunito}
+.myAwards span:nth-child(2){flex:1}
+.myAwards small,.myAwards b{display:block}
+.myAwards small{font-size:13px;line-height:1.35;margin-top:3px}
+.paperSample{border-radius:14px;background:#fff5da url(/art/diploma.webp) center/100% 100%;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 19%;color:#183e31;aspect-ratio:1.414;margin:12px 0 20px}
+.paperSample strong{font:700 clamp(25px,7vw,37px) Georgia,serif;margin:8px 0 0}
+.paperSample small{font-size:11px;letter-spacing:2px}
+.paperSample span{font-size:13px}
+.paperSample em{font:clamp(23px,6.8vw,33px)/1.05 Caveat,cursive;margin-top:10px;overflow-wrap:anywhere;width:100%}
+#app .awardTrack h2{margin:4px 0}
+.awardTrack progress{width:100%;height:9px;accent-color:var(--g1)}
+.awardTrack small{font-weight:850;color:var(--g1)}
+.awardDialog{border:1px solid var(--line);text-align:center;width:min(345px,90vw);border-radius:30px;background:var(--card);color:var(--ink);padding:24px}
+.awardDialog::backdrop{background:#091526ad}
+.awardDialog h2{color:inherit;margin:12px 0}
+.awardDialog .btn{background:var(--primary);color:var(--onPrimary)}
+.awardDialog .btn.ghost{background:var(--soft);color:var(--ink)}
+.laurel{position:relative;display:grid;place-items:center;width:130px;height:130px;margin:auto}
+.laurel .art{--size:78px;border:3px solid #eabb62;outline:1px solid #bd8f3f;outline-offset:5px;border-radius:50%}
+.laurel i{position:absolute;transform:rotate(var(--spin)) translateY(-59px);color:#c8922e;font-style:normal}
+.plotSprout{border-radius:15px;display:flex;align-items:center;gap:8px;background:var(--soft);color:var(--g1);padding:6px 6px 6px 0;margin-bottom:12px}
+.plotSprout svg{width:39%;max-width:130px}
+.plotSprout b,.plotSprout small{display:block;font-weight:800}
+.plotLeaf{transform-origin:0 0}
+#app .book{display:flex;align-items:stretch}
+#app .book button{border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;display:flex;align-items:center;cursor:pointer}
+#app .book .sendBook{gap:10px;flex:1;min-width:0;padding:12px}
+#app .sendBook small{display:block;color:var(--mute);font:750 12px Nunito}
+#app .sendBook strong{display:block;font:850 16px/1.2 Nunito;margin:4px 0}
+#app .sendBook .sendLabel{color:var(--g1)}
+#app .book .readBook{padding:9px;border-left:1px solid var(--line);color:var(--g1);font:850 13px Nunito;justify-content:center;flex-direction:column;gap:6px}
+.openVolume{background:#faf4e9;border-radius:9px;overflow:hidden;box-shadow:0 4px 12px #11201314;touch-action:pan-y pinch-zoom}
+.openVolume img{display:block;width:100%;transform-origin:left center}
+.openVolume img[hidden]{display:none}
+.openVolume.large{overflow:auto;max-height:58vh;touch-action:auto}
+.openVolume.large img{width:190%;max-width:none}
+.pageTools{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:15px 0;gap:6px}
+#app .pageTools button{background:var(--soft);color:var(--g1);font:850 15px Nunito;border-radius:12px;padding:12px;border:0;min-width:44px}
+.pageTools button:disabled{opacity:.4}
+#app[aria-busy=true]::after{content:'Загружаем…';top:12px;bottom:auto;z-index:80;pointer-events:none;background:var(--card);color:var(--g1);box-shadow:0 6px 20px #0001;border:1px solid var(--line)}
+@keyframes glideScene{to{transform:translateX(-2.2%) scale(1.02)}}
+@keyframes waveTwig{to{transform:rotate(6deg) translate(-7px,3px)}}
+@keyframes tinyWind{0%{transform:translate(12px,-64px) rotate(0);opacity:0}20%,75%{opacity:.85}100%{transform:translate(-36px,124px) rotate(270deg);opacity:0}}
+@keyframes shootLeaf{from{transform:scale(.06) rotate(45deg)}70%{transform:scale(1.07) rotate(-6deg)}}
+@keyframes soaringStar{from{opacity:0;transform:rotate(var(--spin)) translateY(-12px)}to{opacity:1;transform:rotate(var(--spin)) translateY(-59px)}}
+@keyframes earnPrize{0%{opacity:.3;transform:translateY(12px) scale(.8)}67%{transform:scale(1.06)}}
+@keyframes showBusy{from{opacity:.2;transform:translate(-50%,-6px)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) body:not(.nomo) #app .view .worldFar{animation:glideScene 14s ease-in-out infinite alternate!important}
+ html:not(.lite) body:not(.nomo) #app .view .worldNear{animation:waveTwig 5s ease-in-out infinite alternate!important}
+ html:not(.lite) body:not(.nomo) #app .view .worldLayer i{animation:tinyWind 11s linear var(--lag) infinite!important}
+ html:not(.lite) body:not(.nomo) #app .view:not(.soft) .plotLeaf{animation:shootLeaf .5s ease-out var(--lag) backwards!important}
+ html:not(.lite) body:not(.nomo) .awardDialog[open] .laurel .art{animation:earnPrize .55s ease-out both}
+ html:not(.lite) body:not(.nomo) .awardDialog[open] .laurel i{animation:soaringStar .65s .15s ease-out backwards}
+ html:not(.lite) body:not(.nomo) #app[aria-busy=true]::after{animation:showBusy .18s ease-out}
+}
+html.lite .profileScape{height:105px;background:var(--brand)}

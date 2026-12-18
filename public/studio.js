@@ -21,7 +21,7 @@ function art(i,cls=''){
  return '<span aria-hidden="true" class="art '+sheet+cls+'" style="background-position:'+(cell%size*100/(size-1))+'% '+(Math.floor(cell/size)*100/(size-1))+'%"></span>';
 }
 const subjects=[
- [12,/карт[аы] солнца/],[0,/томат|помидор/],[1,/огур|корниш/],[2,/клубник|земляник/],[3,/морков/],[4,/подсолн|цветы|цветник|клумб/],[5,/ябло/],
+ [12,/карт[аы] солнца/],[0,/томат|помидор/],[1,/огур|корниш/],[2,/клубник|земляник/],[3,/морков/],[49,/подсолн|цветы|цветник|клумб/],[5,/ябло/],
  [6,/насеком|вредител|болезн|парш|защит|тля|мучнист|клещ/],[8,/полив|вод[аыу]|дожд/],[10,/календар|срок|планир/],
  [12,/погод|жар[ау]|засух/],[13,/лунн|ночн/],[16,/карто/],[17,/капуст/],[18,/лук/],[19,/чеснок/],[20,/перец|перца/],[21,/баклажан/],
  [22,/св[её]кл/],[23,/кабач/],[24,/редис/],[25,/тыкв/],[26,/груш/],[27,/вишн|черешн/],[28,/виноград/],[29,/малин/],[30,/голубик|черник/],
@@ -61,7 +61,7 @@ function sectionHeader(title,back,x){
    '<b>'+title+'</b>'+x+(cur==='search'?'':'<button class="back" aria-label="Поиск" onclick="go(\'search\',\'\')">'+glyph('search')+'</button>')+'</div>';
  if(main)return '<header class="wideHead">'+tools+'</header>';
  const key=cur==='plantinfo'?illustration(title):icons[cur]??7;
- return '<header class="subHead">'+art(key)+tools+'</header>';
+ return '<header class="subHead">'+(cur==='plantinfo'?art(key):menuIcon(cur))+tools+'</header>';
 }
 // Рисуем только видимую порцию. Кнопка открывает следующие записи без запроса к серверу.
 const batches=new Map();
@@ -92,12 +92,12 @@ function gridSearch(input){
 function renderExtras(){
  const groups=[
  ['Сад и погода',[['plants','Энциклопедия'],['weather','Погода'],['moon','Лунный календарь'],['hacks','Лайфхаки']]],
- ['Обучение',[['tests','Тесты'],['dict','Словарь'],['marks','Закладки'],['files','Материалы PDF'],['board','Рейтинг'],['news','Новости']]],
+ ['Обучение',[['paths','С чего начать'],['films','Видеоуроки'],['quotes','Цитаты'],['tests','Тесты'],['dict','Словарь'],['marks','Избранное'],['files','Материалы PDF'],['board','Рейтинг'],['news','Новости']]],
  ['Аккаунт',[['profile','Профиль'],['settings','Настройки'],['vip','VIP-клуб'],['support','Поддержка'],['faq','Вопросы и ответы'],['tour','Экскурсия'],...(me.admin?[['admin','Панель администратора']]:[])]]
  ];
  return head('Ещё',0)+groups.map(([label,links])=>'<h2>'+label+'</h2><div class="menuGrid">'+links.map(([key,name])=>{
    const action=key==='tour'?"tab('home');setTimeout(startTour,300)":"go('"+key+"')";
-   return '<button class="menuItem" onclick="'+action+'">'+art(icons[key])+'<span>'+name+'</span>'+(key==='news'?'<small id="unread"></small>':'')+'</button>';
+   return '<button class="menuItem" onclick="'+action+'">'+menuIcon(key)+'<span>'+name+'</span>'+(key==='news'?'<small id="unread"></small>':'')+'</button>';
  }).join('')+'</div>').join('');
 }
 async function fillNews(slot){
@@ -105,7 +105,7 @@ async function fillNews(slot){
  if(!slot.isConnected)return;
  if(slot.id==='unread'){slot.textContent=nb.unread||'';return}
  const item=nb.latest;
- if(item)slot.innerHTML='<button class="banner nw" onclick="go(\'news\')">'+art(5)+'<span><small>'+(nb.unread?'Новые публикации':'Новости')+' · '+fd(item.created)+'</small>'+esc(item.title)+'</span>'+glyph('next')+'</button>';
+ if(item)slot.innerHTML='<button class="banner nw" onclick="go(\'news\')">'+menuIcon('news')+'<span><small>'+(nb.unread?'Новые публикации':'Новости')+' · '+fd(item.created)+'</small>'+esc(item.title)+'</span>'+glyph('next')+'</button>';
 }
 let searchFrame;
 function queueCourseSearch(field){

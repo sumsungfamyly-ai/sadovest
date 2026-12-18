@@ -1,0 +1,139 @@
+/* Сезонные палитры. Тема пользователя и режим экономии независимы от сезона. */
+html[data-season=winter]{--panorama:url(/art/season0.webp);--pale:#edf4fc;--brand:#205278;--tint:#dcecff;--night:#0d1622;--panel:#172436;--bright:#aad9ff;--edge:#293e57;--softNight:#203951;--inkNight:#eef6ff}
+html[data-season=spring]{--panorama:url(/art/season1.webp);--pale:#fff6fa;--brand:#934960;--tint:#ffe4eb;--night:#20151e;--panel:#30202d;--bright:#ffbdd0;--edge:#523445;--softNight:#452334;--inkNight:#fff2f8}
+html[data-season=summer]{--panorama:url(/art/season2.webp);--pale:#f1f8ef;--brand:#146348;--tint:#dff4e3;--night:#0c1916;--panel:#162a23;--bright:#b2e8a4;--edge:#294235;--softNight:#234735;--inkNight:#f4fff4}
+html[data-season=autumn]{--panorama:url(/art/season3.webp);--pale:#fff6e9;--brand:#934421;--tint:#ffe5c7;--night:#1e1612;--panel:#30231d;--bright:#ffcc8a;--edge:#513a2b;--softNight:#503520;--inkNight:#fff6ee}
+html:root[data-theme=light][data-season]{--bg:var(--pale);--primary:var(--brand);--soft:var(--tint);--g1:var(--brand);--g2:var(--brand);--ink:#172b3b;--mute:#536474;--line:#142e4119;--hint:var(--tint);--accent:#fff}
+html:root[data-theme=dark][data-season]{--bg:var(--night);--card:var(--panel);--cs:var(--panel);--primary:var(--bright);--accent:var(--bright);--soft:var(--softNight);--g1:var(--bright);--g2:var(--bright);--line:var(--edge);--hint:var(--softNight);--ink:var(--inkNight);--mute:#b5c3d1;--onPrimary:#101c26}
+html[data-season] #app :is(.hero,.wideHead,.onboardArt){--scene:var(--panorama);background-position:0 0,74% 50%}
+html[data-season] #app .hero{min-height:180px}
+html[data-season=winter] #app .hero{background-image:linear-gradient(90deg,#071d42bf,transparent 83%),var(--panorama)}
+#app .seasonMark{width:41px;height:41px;display:grid;place-items:center;border-radius:15px;color:var(--onPrimary);background:var(--primary);font-size:26px;line-height:1;font-family:system-ui}
+#app .art.menuArt{background-image:url(/art/menu.webp);background-size:400% 400%;border-radius:24%}
+#app .menuItem{padding:12px 9px;min-height:84px;gap:10px;font-size:15px}
+#app .menuItem .menuArt{--size:clamp(43px,12vw,57px)}
+#app .menuItem span:last-child{min-width:0}
+#app .newsMini,.seasonPhoto{background:var(--panorama) 74% center/cover}
+#app .story{margin:0 0 20px;background:var(--card);border-radius:24px;overflow:hidden;border:1px solid var(--line);scroll-margin-top:12px}
+.articlePhoto{width:100%;max-height:350px;display:block;object-fit:cover}
+.seasonPhoto{height:138px}
+.storyHeader{position:relative}
+.storyTitle{padding:20px 20px 0}
+#app .storyTitle h2{margin:7px 0 0;font-size:25px;line-height:1.16}
+.byline{font-size:13px;font-weight:800;color:var(--g2)}
+.storyBody{font-size:17px;font-weight:560;line-height:1.65;padding:0 20px;margin-top:12px}
+.storyBody p{margin:0 0 .85em;white-space:pre-line}
+.storyBody p:last-child{margin-bottom:0}
+.storyBody.shortStory{max-height:9.9em;overflow:hidden;mask-image:linear-gradient(black 65%,transparent)}
+.story footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin:18px 20px 0;padding:14px 0}
+.story.backPhoto .articlePhoto{position:absolute;height:100%;inset:0}
+.story.backPhoto .storyTitle:has(~img){color:white}
+.story.backPhoto .articlePhoto+.storyTitle{position:relative;background:linear-gradient(#0000,#000b);padding:92px 20px 20px}
+#app .story.backPhoto .articlePhoto+.storyTitle :is(h2,.byline){color:white}
+.story[data-tone=gold]{--g2:var(--goldInk)}
+.story[data-tone=night] .storyTitle,.story[data-tone=ocean] .storyTitle{background:#113755;padding-bottom:18px}
+#app .story:is([data-tone=night],[data-tone=ocean]) .storyTitle :is(h2,.byline){color:white}
+.alpha{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+.alpha button,.forecastDay,.guidePanel button{font:800 15px Nunito,system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.alpha button{border-radius:11px;min-width:34px;padding:8px}
+.alpha button[aria-pressed=true]{background:var(--primary);color:var(--onPrimary)}
+.definition summary span:last-child{margin-left:auto;font-size:22px;color:var(--g2)}
+.definition[open] summary span:last-child{transform:rotate(45deg)}
+#app #dl .definition{padding:12px 14px;margin:8px 0}
+#app .definition p{font-size:17px;border-top:1px solid var(--line);padding-top:12px}
+.leaderIntro,.vipScene,.weatherHero{position:relative;isolation:isolate;border-radius:25px;padding:22px;color:#fff;overflow:hidden;background:#16294a}
+.leaderIntro{background:linear-gradient(100deg,#071832e8,#142b4bb0),var(--panorama) center/cover}
+.leaderIntro small,.vipScene small,.guideMeta span{font-size:12px;letter-spacing:.13em;font-weight:900}
+.leaderIntro strong,.vipScene strong{display:block;font-size:28px;line-height:1.16;letter-spacing:-.03em;margin:8px 0}
+.leaderIntro progress{display:block;margin-top:16px;width:100%;height:8px;accent-color:#fed171}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:30px 0 18px}
+.podium>div{flex:1;min-width:0;max-width:180px;position:relative;border-radius:20px;background:var(--soft);text-align:center;padding:35px 5px 13px;border:1px solid var(--line)}
+.podium>div:first-child{order:2;padding-top:62px;background:var(--goldbg);color:var(--goldInk)}
+.podium>div:nth-child(2){order:1;padding-top:45px}
+.podium>div:nth-child(3){order:3}
+.podium b{display:block;font-size:13px;line-height:1.2}
+.podium strong{display:block;font-size:24px}
+.medal{position:absolute;top:-23px;left:50%;margin-left:-23px;display:grid;place-items:center;border-radius:50%;height:46px;width:46px;background:linear-gradient(135deg,#fff3ac,#e9a629);color:#4b2b02;font-size:21px;font-weight:1000;border:3px solid #fff9}
+.podium>div:nth-child(2) .medal{background:linear-gradient(135deg,#fff,#a2b8cc)}
+.podium>div:nth-child(3) .medal{background:linear-gradient(135deg,#ffe4b9,#be7750)}
+.rankRow,.vipDetails>div{display:flex;align-items:center;gap:12px;margin:7px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.rankRow span{min-width:26px;color:var(--mute)}
+.rankRow strong{margin-left:auto}
+.yourRow{background:var(--soft);border-color:var(--g1)}
+.vipScene{text-align:center;padding:32px 12px 28px;background:radial-gradient(ellipse at 50% 25%,#785127aa,transparent 52%),linear-gradient(135deg,#101d39,#211a33 65%,#0e1936);border:1px solid #c9944b}
+#app .vipScene .menuArt{--size:96px;display:block;margin:10px auto 28px;border-radius:50%;box-shadow:0 0 0 5px #edc3703d,0 0 36px #fbc0548c;background-blend-mode:normal}
+.vipScene small,.vipScene strong,.vipScene i{color:#ffdc91}
+.vipScene i{position:absolute;font-size:18px;font-style:normal}
+.orbit{position:absolute;width:136px;height:136px;top:22px;left:50%;margin-left:-68px;border:1px dashed #ffd38a94;border-radius:50%;z-index:-1}
+#app .vipDetails>div{padding:10px 0;margin:0;border:0;border-radius:0}
+.vipDetails small,.forecastDay small{display:block;color:var(--mute);font-size:13px}
+#app .view .btn.vipBuy{background:linear-gradient(115deg,#f1b85c,#ffebaa,#f2c168);color:#3f2a13}
+.weatherHero{min-height:223px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(20deg,#06162ae8,#071d4230 82%),var(--sky) center/cover}
+.weatherHero small{font-weight:800;font-size:17px}
+.weatherHero strong{font-size:56px;letter-spacing:-.055em;font-weight:700;line-height:1.15}
+.weatherHero b{font-size:18px}
+.climate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.climate div{display:grid;gap:3px;padding:12px;background:var(--card);border-radius:16px;border:1px solid var(--line)}
+.climate small{font-size:12px;color:var(--mute)}
+.climate b{font-size:17px}
+.forecastDay{display:flex;gap:10px;width:100%;margin-bottom:8px;text-align:left;align-items:center;padding:10px;border-radius:18px}
+.forecastDay span{flex:1}
+.forecastDay img{width:66px;height:58px;border-radius:12px;object-fit:cover}
+.forecastDay .glyph{width:15px}
+.weatherFx{position:absolute;inset:-170px -30px -20px;pointer-events:none;z-index:-1}
+.rain .weatherFx,.storm .weatherFx{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='150'%3E%3Cpath d='M13 0 10 14M57 80l-4 18M90 45l-3 15M38 31l-2 10M22 116l-3 14M77 130l-3 11' stroke='white' opacity='.46' stroke-linecap='round'/%3E%3C/svg%3E")}
+.snow .weatherFx{background:url(/img/flurry.svg) repeat;background-size:177px 150px}
+@keyframes shower{to{transform:translateY(150px)}}
+@keyframes lift{from{transform:translateY(20px);opacity:0}}
+@keyframes sparkle{50%{transform:scale(.45) rotate(25deg);opacity:.28}}
+@keyframes royal{0%{opacity:0;transform:scale(.6) rotate(-12deg)}68%{transform:scale(1.09) rotate(4deg)}}
+@keyframes spinning{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html body:not(.nomo) #app .view .podium>div{animation:lift .48s ease-out var(--d) backwards!important}
+ html body:not(.nomo) #app .view .medal{animation:royal .72s ease-out var(--d) backwards!important}
+ html body:not(.nomo) #app .view .vipScene .art{animation:royal .85s ease-out both!important}
+ html body:not(.nomo) #app .view .vipScene i{animation:sparkle 2s ease-in-out 5!important}
+ html body:not(.nomo) #app .view .orbit{animation:spinning 22s linear 2!important}
+ html body:not(.nomo) #app .view :is(.rain,.storm) .weatherFx{animation:shower .85s linear infinite!important}
+ html body:not(.nomo) #app .view .snow .weatherFx{animation:shower 6s linear infinite!important}
+ html body:not(.nomo) #app .view .sunny .weatherFx{background:radial-gradient(circle at 30% 45%,#fff5b980,transparent 32%);animation:sparkle 9s ease-in-out 2!important}
+}
+html.walking,html.walking body{overflow:hidden!important;overscroll-behavior:none;touch-action:none;scroll-behavior:auto}
+#tour{touch-action:none;overscroll-behavior:none;z-index:90}
+#tour .spot{box-shadow:0 0 0 4000px #06182cc2,0 0 0 3px #fff6ae}
+#tour .dim{background:#06182cb3}
+.guidePanel{position:fixed;left:50%;transform:translateX(-50%);width:min(545px,calc(100% - 24px));display:flex;align-items:flex-end;gap:0;z-index:3}
+.guidePanel img{width:37%;height:auto;max-height:40vh;object-fit:contain;object-position:bottom;flex:none;margin-right:-3%;position:relative;z-index:1;filter:drop-shadow(0 6px 6px #0003);pointer-events:none}
+.guideCard{background:var(--card);color:var(--ink);border-radius:22px;padding:16px;flex:1;min-width:0;box-shadow:0 8px 26px #0002}
+.guideCard strong{font-size:20px;line-height:1.18;display:block;margin-top:9px}
+.guideCard p{margin:6px 0 12px;font-size:15px;line-height:1.36}
+.guideMeta,.guideActions{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.guideMeta span{font-size:11px;letter-spacing:.025em;color:var(--g2)}
+.guidePanel button{padding:9px 13px;border-radius:13px;font-size:14px}
+.guidePanel .guideMeta button{background:transparent;color:var(--mute);border:0;padding:4px 0;font-size:13px}
+#guideNext{flex:1;background:var(--primary);color:var(--onPrimary)}
+.guidePanel.compact img{width:26%}
+.guidePanel.compact .guideCard{padding:10px}
+.guidePanel.short img{width:19%}
+.guidePanel.short .guideCard p{font-size:13px;margin:4px 0}
+.guidePanel.short .guideCard strong{margin-top:0;font-size:16px}
+.guidePanel.short button{padding:5px 8px}
+@media(max-width:395px){
+ #app .menuItem{flex-direction:column;justify-content:center;text-align:center;padding:14px 6px}
+ #app .menuItem .menuArt{--size:65px}
+ .guidePanel img{width:34%}.guideCard{padding:12px}
+ .guidePanel button{padding:9px;font-size:13px}
+ .guidePanel .guideMeta button,.guideMeta span{font-size:11px}
+ .guideCard strong{font-size:18px}.guideCard p{font-size:14px}
+ .forecastDay img{width:52px}.climate div{padding:9px}
+}
+@media(max-width:350px){.guidePanel img{width:30%}.guidePanel button{padding:8px}.guideCard p{font-size:13px}.guideCard{padding:10px}.guidePanel .guideMeta button{font-size:11px}.forecastDay .glyph{display:none}.forecastDay{font-size:13px}}
+html.lite #app :is(.hero,.wideHead,.onboardArt,.leaderIntro,.seasonPhoto){background:var(--brand);min-height:0}
+html.lite .weatherFx{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) body:not(.nomo):has(#app .weatherHero:is(.rain,.storm))::after{
+  display:block;opacity:1;content:"";position:fixed;inset:-150px 0 0;pointer-events:none;z-index:5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cpath d='M13 0 10 14M57 80l-4 18M90 45l-3 15M132 118l-2 10' stroke='%2379b8de' opacity='.29' stroke-linecap='round'/%3E%3C/svg%3E");
+  animation:shower .74s linear infinite
+ }
+}

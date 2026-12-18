@@ -6,14 +6,16 @@ import path from 'path';
 import { SOON } from '../lib/lessons.js';
 import { TESTS, pickQs, testSize, shuffle } from '../lib/tests.js';
 import { ENC, FREE } from '../lib/enc.js';
-import { botCfg, greet, say, sendFile, verify, getUser, save, isVip, activate, achieve, LESSONS, admins, newPromo, listPromos, stats, newTicket, replyTicket, grantVip, loadUsers, withLock } from '../lib/core.js';
+import { certificates } from '../lib/certificates.js';
+import {sendGuide,readPages,issueCertificate} from '../lib/documents.js';
+import { tg, botCfg, greet, say, sendFile, verify, getUser, save, isVip, activate, achieve, LESSONS, admins, newPromo, listPromos, stats, newTicket, replyTicket, grantVip, loadUsers, withLock } from '../lib/core.js';
 
 const NEWS_STYLES = ['plain', 'emerald', 'gold', 'rainbow', 'sunset', 'ocean', 'night'];
 const USER_CAP = 20000; // сколько пользователей максимум загружаем для сводки и поиска
 
 // ---- Режимы: админ может закрыть раздел (или всё приложение) с сообщением, например «Технические работы» ----
 const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
-const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', lb: 'board', tickets: 'support', ticket_new: 'support' };
+const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
 const DEFAULT_MODE_MSG = 'Технические работы. Скоро вернёмся!';
 let modesCache = { at: 0, v: {} };
 async function getModes(fresh = false) {
@@ -26,7 +28,23 @@ const deny = (m = 'Нет доступа', code = 403) => { const e = new Error(
 const needAdmin = a => { if (!a) deny(); };
 
 const pdfs = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'lib', 'pdf', 'index.json'), 'utf8'));
-const board = async () => { const a = (await r('HGETALL', 'lb')) || [], o = []; for (let i = 0; i < a.length; i += 2) o.push({ nick: a[i], score: Number(a[i + 1]) }); return o.sort((x, y) => y.score - x.score).slice(0, 50); };
+import {participant,leaderboard} from '../lib/ranking.js';
+let rankCache;
+async function board(u){
+  if(!rankCache||rankCache.until<Date.now()){
+    const entry={until:Date.now()+60000};
+    entry.rows=(async()=>{
+      const ids=await r('SMEMBERS','users')||[], rows=[];
+      for(let i=0;i<ids.length;i+=400){
+        const users=await loadUsers(ids.slice(i,i+400));
+        rows.push(...users.map(participant).filter(x=>x.score));
+      }
+      return rows;
+    })().catch(e=>{if(rankCache===entry)rankCache=null;throw e});
+    rankCache=entry;
+  }
+  return leaderboard(await rankCache.rows,u);
+}
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 // Рассылка без parse_mode: текст уходит как есть (раньше он ошибочно экранировался и пользователи видели &amp;)
 async function sendPlain(chat_id, text, tries = 2) {
@@ -38,7 +56,7 @@ async function sendPlain(chat_id, text, tries = 2) {
 }
 const H = {
   async me({ u, admin }) {
-    return { plants: u.plants, id: u.id, name: u.name, vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, coins: u.coins, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
+    return { plants: u.plants, id: u.id, name: u.name, certificates:certificates(u), vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
       cfg: { buy: process.env.BUY_URL || '' } };
   },
   async lessons({ u }) {
@@ -61,8 +79,8 @@ const H = {
     const review = l.quiz.map(([q, right], i) => ({ q, right, mine: a[i], ok: a[i] === right })), score = review.filter(x => x.ok).length;
     u.reading = null;
     if (score < 2) { await save(u); return { passed: false, score, total: review.length, review }; }
-    const first = !u.progress.includes(l.id); if (first) { u.progress.push(l.id); u.coins += 2; }
-    achieve(u); await save(u); return { passed: true, score, total: review.length, review, gain: first ? 2 : 0, repeat: !first };
+    const first = !u.progress.includes(l.id); if (first) { u.progress.push(l.id); }
+    achieve(u); await save(u); return { passed: true, score, total: review.length, review, repeat: !first };
   },
   async promo({ u, b }) { return { msg: await activate(u, b.code) }; },
   async tickets({ u }) {
@@ -78,7 +96,7 @@ const H = {
     if (name.length > 40) deny('Название растения: максимум 40 символов', 400);
     if (!/^\d{1,2}$/.test(rawEvery) || !Number.isInteger(every) || every < 1 || every > 60) deny('Интервал полива: целое число от 1 до 60 дней', 400);
     if (u.plants.length >= 30) deny('Максимум 30 растений', 400);
-    u.plants.push({ id: Date.now(), name, every, last: Date.now() }); achieve(u); await save(u); return { items: u.plants };
+    u.plants.push({ id: Date.now(), name, every, added: Date.now(), last: Date.now() }); achieve(u); await save(u); return { items: u.plants };
   },
   async plant_interval({ u, b }) {
     const plant = u.plants.find(x => x.id === Number(b.id));
@@ -113,7 +131,7 @@ const H = {
     let list;
     if (/^\d+$/.test(q)) { const u = await getJ('user:' + q); list = u ? [u] : []; }
     else { const us = await loadUsers(ids.slice(0, USER_CAP)); list = q ? us.filter(u => String(u.name).toLowerCase().includes(q)) : us.sort((a, c) => (c.joined || 0) - (a.joined || 0)); }
-    return { total: ids.length, items: list.slice(0, 15).map(u => ({ id: u.id, name: u.name, vip_until: u.vip_until || 0, coins: u.coins || 0, done: (u.progress || []).length, joined: u.joined || 0 })) };
+    return { total: ids.length, items: list.slice(0, 15).map(u => ({ id: u.id, name: u.name, vip_until: u.vip_until || 0, done: (u.progress || []).length, joined: u.joined || 0 })) };
   },
   async admin_user_act({ admin, b }) {
     needAdmin(admin);
@@ -122,7 +140,6 @@ const H = {
     await withLock(id, async () => {
       const u = await getJ('user:' + id); if (!u) deny('Пользователь не найден', 404);
       if (b.act === 'vip-') { u.vip_until = 0; await save(u); }
-      else if (b.act === 'coins') { u.coins = Math.max(0, (u.coins || 0) + Math.round(Number(b.value) || 0)); await save(u); }
       else deny('Неизвестное действие', 400);
     });
     return { ok: 1 };
@@ -237,12 +254,12 @@ const H = {
     if (!u.run) deny('Начните тест заново', 400);
     const a = Array.isArray(b.answers) ? b.answers : [], keys = u.run.keys, id = u.run.id;
     const review = keys.map(([q, right], i) => ({ q, right, mine: a[i], ok: a[i] === right })), score = review.filter(x => x.ok).length;
-    u.tests = u.tests || {}; const old = u.tests[id] || 0, coins = Math.floor(Math.max(0, score - old) / 3);
+    u.tests = u.tests || {}; const old = u.tests[id] || 0;
     const need = Math.ceil(keys.length / 2);
-    if (score > old) u.tests[id] = score; u.coins += coins; u.run = null; await save(u);
-    return { score, total: keys.length, review, coins };
+    if (score > old) u.tests[id] = score; u.run = null; await save(u);
+    return { score, total: keys.length, review, improved:score>old };
   },
-  async lb({ u }) { return { items: await board(), you: u.coins }; },
+  async lb({ u }) { return board(u); },
   async enc_get({ u, b }) {
     const t = b.t === 'd' ? 'd' : 'p', i = Number(b.i), list = ENC[t];
     if (!Number.isInteger(i) || i < 0 || i >= list.length) deny('Запись не найдена', 404);
@@ -250,20 +267,9 @@ const H = {
     return { item: list[i] };
   },
   async files() { return { items: pdfs() }; },
-  async pdf({ u, b }) {
-    const f = pdfs().find(x => x.id === b.id); if (!f) deny('Файл не найден', 404);
-    if (f.vip && !isVip(u)) deny('Материал только для VIP');
-    const buf = fs.readFileSync(path.join(process.cwd(), 'lib', 'pdf', f.id + '.pdf'));
-    const j = await sendFile('sendDocument', u.id, 'document', buf, f.title + '.pdf', 'application/pdf', '📄 ' + f.title);
-    if (!j || !j.ok) deny('Не удалось отправить файл в чат. Откройте диалог с ботом и нажмите «Start», затем повторите', 502);
-    return { ok: 1 };
-  },
-  async admin_lb_set({ admin, b }) {
-    needAdmin(admin); const n = String(b.nick || '').trim().slice(0, 24), sc = Number(b.score);
-    if (!n || !Number.isFinite(sc)) deny('Введите ник и рейтинг', 400);
-    await r('HSET', 'lb', n, String(Math.round(sc))); return { items: await board() };
-  },
-  async admin_lb_del({ admin, b }) { needAdmin(admin); await r('HDEL', 'lb', String(b.nick)); return { items: await board() }; },
+  async pdf({u,b}) { return sendGuide(u,b.id); },
+  async pdf_pages({u,b}) { return readPages(b.id,isVip(u)); },
+  async certificate({u,b}) { return issueCertificate(u,b); },
   async admin_stats({ admin }) { needAdmin(admin); return await stats(); },
   async admin_promos({ admin }) { needAdmin(admin); return { items: await listPromos() }; },
   async admin_promo_new({ admin, b }) { needAdmin(admin); await newPromo(b); return { items: await listPromos() }; },

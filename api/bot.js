@@ -1,28 +1,42 @@
+import {menu,pages} from '../lib/menu.js';
 import { listNews } from '../lib/news.js';
-import { botCfg, greet, getUser, isVip, fmt, say, esc, admins, activate, newPromo, stats, newTicket, replyTicket, grantVip, withLock, LESSONS } from '../lib/core.js';
+import { botCfg, tg, getUser, say, esc, admins, activate, newPromo, stats, newTicket, replyTicket, grantVip, withLock, LESSONS } from '../lib/core.js';
 
 export default async function handler(req, res) {
   if (!process.env.WEBHOOK_SECRET || req.headers['x-telegram-bot-api-secret-token'] !== process.env.WEBHOOK_SECRET) return res.status(401).end();
+  const cb=req.body?.callback_query;
+  if(cb){
+    const chat=cb.message?.chat,page=String(cb.data||'').slice(3);
+    await tg('answerCallbackQuery',{callback_query_id:cb.id}).catch(()=>{});
+    if(chat?.type==='private'&&chat.id===cb.from.id&&cb.data?.startsWith('sv:')&&pages.includes(page)){
+      try{
+        const host=req.headers['x-forwarded-host']||req.headers.host;
+        const [u,cfg,items]=await Promise.all([withLock(cb.from.id,()=>getUser(cb.from)),botCfg(),page==='news'?listNews():[]]);
+        const payload=menu(page,u,cfg,host,items,admins().includes(String(u.id)));
+        const result=await tg('editMessageText',{chat_id:chat.id,message_id:cb.message.message_id,parse_mode:'HTML',...payload});
+        if(!result.ok&&!/not modified/.test(result.description||'')){
+          if(/can't be edited|message to edit not found/i.test(result.description||''))await say(chat.id,payload.text,{reply_markup:payload.reply_markup});
+          else console.error(result.description);
+        }
+      }catch(e){console.error(e)}
+    }
+    return res.json({ok:1});
+  }
   const m = req.body?.message;
   try {
     if (m?.text && m.from) {
       await withLock(m.from.id, async () => {
         const host = req.headers['x-forwarded-host'] || req.headers.host;
         const cfg = await botCfg();
-        // кнопка web_app работает только в личном чате с ботом
-        const openBtn = m.chat.type === 'private' ? { reply_markup: { inline_keyboard: [[{ text: cfg.button, web_app: { url: `https://${host}` } }]] } } : {};
         const [cmd0, ...rest] = m.text.trim().split(/\s+/);
         const cmd = cmd0.split('@')[0].toLowerCase(), arg = rest.join(' ');
         const u = await getUser(m.from), chat = m.chat.id, adm = admins().includes(String(u.id));
         try {
-          if (cmd === '/start') await say(chat, greet(cfg.greeting, u.name), openBtn);
-          else if (cmd === '/help') await say(chat, '/start — запуск\n/news — последние новости\n/profile — профиль\n/vip — VIP-клуб\n/promo КОД — активировать промокод\n/support вопрос — тикет (VIP)' + (adm ? '\n\nАдмин:\n/grant ID дни\n/newpromo КОД тип значение лимит дни\n/stats\n/reply ID текст' : ''));
-          else if (cmd === '/news') {
-            const items = (await listNews()).slice(0, 5);
-            await say(chat, items.length ? '📰 <b>Новости Садовеста</b>\n\n' + items.map(n => `${esc(n.emoji || '📰')} <b>${esc(n.title)}</b>\n${esc(n.text.length > 300 ? n.text.slice(0, 300) + '…' : n.text)}\n<i>${fmt(n.created)}</i>`).join('\n\n') : 'Новостей пока нет.', openBtn);
+          const page=cmd==='/support'&&!arg?'contact':cmd.slice(1);
+          if(cmd.startsWith('/')&&pages.includes(page)){
+            const payload=menu(page,u,cfg,host,page==='news'?await listNews():[],adm);
+            await say(chat,payload.text,m.chat.type==='private'?{reply_markup:payload.reply_markup}:{});
           }
-          else if (cmd === '/profile') await say(chat, `👤 <b>${esc(u.name)}</b>\nСтатус: ${isVip(u) ? '👑 VIP до ' + fmt(u.vip_until) : 'обычный'}\nУроков: ${u.progress.length} из ${LESSONS.length}\nМонеты: ${u.coins}`, openBtn);
-          else if (cmd === '/vip') await say(chat, isVip(u) ? `👑 VIP активен до ${fmt(u.vip_until)}` : '👑 VIP-клуб: расширенные VIP-уроки, поддержка экспертов, эксклюзивные материалы и золотой значок. Откройте приложение, чтобы купить VIP или ввести промокод.', openBtn);
           else if (cmd === '/promo') { if (!arg) await say(chat, 'Использование: /promo КОД'); else await activate(u, arg); }
           else if (cmd === '/support') { await newTicket(u, arg); await say(chat, '✅ Тикет создан. Ответ в течение 1–2 часов.'); }
           else if (adm && cmd === '/grant') {
