@@ -38,7 +38,7 @@ async function sendPlain(chat_id, text, tries = 2) {
 }
 const H = {
   async me({ u, admin }) {
-    return { id: u.id, name: u.name, vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, coins: u.coins, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
+    return { plants: u.plants, id: u.id, name: u.name, vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, coins: u.coins, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
       cfg: { buy: process.env.BUY_URL || '' } };
   },
   async lessons({ u }) {
