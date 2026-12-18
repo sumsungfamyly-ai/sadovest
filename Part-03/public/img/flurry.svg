@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="377" height="320" viewBox="0 0 377 320">
+<defs>
+<radialGradient id="dust"><stop stop-color="white"/><stop offset=".45" stop-color="#f8fdff" stop-opacity=".88"/><stop offset="1" stop-color="#c0e5ff" stop-opacity="0"/></radialGradient>
+<path id="arm" d="M0 0V-6M-2 -4L0 -2L2 -4"/>
+</defs>
+<g fill="url(#dust)">
+<circle cx="27" cy="78" r="3"/><circle cx="105" cy="146" r="4"/><circle cx="78" cy="294" r="6"/><circle cx="322" cy="86" r="5"/><circle cx="250" cy="274" r="3"/><circle cx="143" cy="37" r="3"/><circle cx="226" cy="163" r="6"/><circle cx="360" cy="224" r="3"/><circle cx="51" cy="209" r="4"/><circle cx="176" cy="235" r="3"/>
+</g>
+<g transform="translate(262 51) rotate(14)" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round">
+<use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+</g></svg>
