@@ -6,8 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Садовест</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-cyrillic-wght-normal.woff2" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>window.winterStart=(new URLSearchParams(location.search).get('season')||([11,0,1].includes(new Date().getMonth())?'winter':''))==='winter'</script>
 <style>
@@ -153,7 +152,7 @@ html[data-theme=dark] .badc{background:rgba(120,30,25,.28)}
 
 /* ---- главная ---- */
 .hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px}.hdr .logo{font-size:38px}.brand{font:800 26px Nunito,system-ui,sans-serif;line-height:1}.hdr>div:nth-child(2){flex:1}
-.hero{position:relative;margin:-12px -14px 0;border-radius:0 0 32px 32px;padding:12px 18px 20px;min-height:236px;color:#fff;overflow:hidden;box-shadow:0 22px 40px -18px rgba(4,80,56,.7);background:linear-gradient(100deg,rgba(3,70,48,.94) 0%,rgba(6,111,77,.68) 46%,rgba(13,148,136,.1) 100%),url(/img/hero.jpg) center 35%/cover,linear-gradient(135deg,#066f4d,#14b8a6)}
+.hero{position:relative;margin:-12px -14px 0;border-radius:0 0 32px 32px;padding:12px 18px 20px;min-height:236px;color:#fff;overflow:hidden;box-shadow:0 22px 40px -18px rgba(4,80,56,.7);background:linear-gradient(100deg,rgba(3,70,48,.94) 0%,rgba(6,111,77,.68) 46%,rgba(13,148,136,.1) 100%),url(/art/scene1.webp) center 35%/cover,linear-gradient(135deg,#066f4d,#14b8a6)}
 .hero>*{position:relative;z-index:1}
 .hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;z-index:2;background:var(--irid);background-size:300% 100%;animation:shine 6s linear infinite;box-shadow:0 0 18px rgba(163,230,53,.8)}
 .hero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.2) 44%,rgba(190,242,100,.22) 52%,rgba(94,234,212,.16) 60%,transparent 74%);background-size:260% 100%;animation:sheen 8s ease-in-out infinite;pointer-events:none}
@@ -192,144 +191,23 @@ html[data-theme=dark] .wcard{background:linear-gradient(135deg,rgba(40,100,140,.
 #tour .tr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}#tour .tr .mute{color:#47685a}
 #tour .x{position:fixed;top:12px;right:12px;z-index:72;border:0;border-radius:18px;padding:8px 14px;font:800 14px Nunito,system-ui,sans-serif;color:#0b2a1f;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 
-/* ---- заставка: картина с живой анимацией ---- */
-#splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:#07351f;transition:opacity .6s ease,transform .7s cubic-bezier(.4,0,.2,1)}
-#splash.hide{opacity:0;transform:scale(1.07);pointer-events:none}
-.sp-bg{position:absolute;inset:-3%;background:#0b3d26 url(/img/splash/bg.webp?v=26) center/100% 100%;filter:saturate(1.35) brightness(.95)}
-.sp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,30,18,.35),rgba(2,30,18,0) 22%,rgba(2,30,18,0) 74%,rgba(2,24,14,.5))}
-.sp-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;--aw:min(147vw,98vh);--u:calc(var(--aw)/100)}
-.sp-art{position:relative;flex:none;width:var(--aw);height:var(--aw);opacity:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.45) 6%,#000 17%,#000 93%,rgba(0,0,0,.4) 97%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.45) 6%,#000 17%,#000 93%,rgba(0,0,0,.4) 97%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
-.sp-art.ready{opacity:1;animation:spIn 1.1s cubic-bezier(.2,.8,.2,1) both,spKen 16s ease-in-out 1.1s infinite alternate}
-.sp-art>*{position:absolute}.sp-img{inset:0;width:100%;height:100%;display:block}
-@keyframes spIn{from{opacity:0;transform:scale(1.14);filter:blur(14px) saturate(1.4)}to{opacity:1;transform:none;filter:none}}
-@keyframes spKen{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.055) translate3d(-.8%,-.6%,0)}}
-/* солнце и лучи */
-.sp-sun{left:-8%;top:-8%;width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,252,215,.95) 0,rgba(255,226,130,.5) 26%,rgba(255,200,90,.12) 52%,transparent 68%);mix-blend-mode:screen;animation:spSun 3.6s ease-in-out infinite}
-@keyframes spSun{50%{transform:scale(1.22);opacity:.78}}
-.sp-rays{left:-6%;top:-6%;width:80%;height:80%;background:repeating-conic-gradient(from 105deg at 12% 12%,rgba(255,244,180,0) 0 5deg,rgba(255,244,180,.34) 8deg,rgba(255,244,180,0) 12deg 17deg);-webkit-mask-image:radial-gradient(circle at 12% 12%,#000 0,transparent 68%);mask-image:radial-gradient(circle at 12% 12%,#000 0,transparent 68%);mix-blend-mode:screen;transform-origin:12% 12%;animation:spRays 9s ease-in-out infinite alternate}
-@keyframes spRays{from{transform:rotate(-7deg);opacity:.55}to{transform:rotate(7deg);opacity:1}}
-/* вывеска: сияние логотипа и бегущий блик */
-.sp-logo{left:41%;top:7.8%;width:18%;aspect-ratio:1.1;border-radius:50%;background:radial-gradient(ellipse,rgba(205,255,125,.75),rgba(120,230,60,.25) 45%,transparent 70%);mix-blend-mode:screen;animation:spGlow 2.4s ease-in-out infinite}
-@keyframes spGlow{50%{transform:scale(1.2);opacity:.6}}
-.sp-sign{inset:0;mix-blend-mode:soft-light;overflow:hidden}
-.sp-sign::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:spSign 3.8s ease-in-out infinite}
-@keyframes spSign{0%,30%{background-position:130% 0}100%{background-position:-60% 0}}
-/* бабочки: крылья машут, сами летают */
-.sp-bf{will-change:transform;transform-origin:50% 55%}
-.sp-bf img{display:block;width:100%;transform-origin:50% 60%;animation:spFlap .42s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
-@keyframes spFlap{0%,100%{transform:scale(1,1)}50%{transform:scale(.5,1.06)}}
-.sp-bf.b1{animation:spFly1 13s ease-in-out infinite}
-.sp-bf.b2{animation:spFly2 16s ease-in-out -4s infinite}
-.sp-bf.b3{animation:spFly3 12s linear 1.5s infinite;opacity:0}.sp-bf.b3 img{animation-duration:.34s}
-@keyframes spFly1{0%,100%{transform:translate(0,0) rotate(-8deg)}20%{transform:translate(calc(var(--u)*-9),calc(var(--u)*-3)) rotate(-18deg)}40%{transform:translate(calc(var(--u)*-14),calc(var(--u)*6)) rotate(8deg)}60%{transform:translate(calc(var(--u)*-4),calc(var(--u)*11)) rotate(14deg)}80%{transform:translate(calc(var(--u)*6),calc(var(--u)*3)) rotate(-4deg)}}
-@keyframes spFly2{0%,100%{transform:translate(0,0) rotate(6deg)}25%{transform:translate(calc(var(--u)*-13),calc(var(--u)*-7)) rotate(-12deg)}50%{transform:translate(calc(var(--u)*-26),calc(var(--u)*2)) rotate(10deg)}75%{transform:translate(calc(var(--u)*-12),calc(var(--u)*13)) rotate(-6deg)}}
-@keyframes spFly3{0%{transform:translate(calc(var(--u)*-84),calc(var(--u)*20)) scale(.55) rotate(18deg);opacity:0}8%{opacity:.95}35%{transform:translate(calc(var(--u)*-52),calc(var(--u)*4)) scale(.55) rotate(-8deg)}65%{transform:translate(calc(var(--u)*-16),calc(var(--u)*-10)) scale(.55) rotate(12deg)}92%{opacity:.95}100%{transform:translate(calc(var(--u)*14),calc(var(--u)*-34)) scale(.55) rotate(-10deg);opacity:0}}
-/* блики на плодах и капли из лейки */
-.sp-spark{aspect-ratio:1;opacity:0;transform:scale(0);filter:drop-shadow(0 0 5px #fff);animation:spTw 3.2s ease-in-out infinite}
-.sp-spark::before{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%)}
-.sp-spark::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 70%)}
-@keyframes spTw{0%,100%{opacity:0;transform:scale(0) rotate(0)}12%{opacity:1;transform:scale(1) rotate(45deg)}30%{opacity:0;transform:scale(.25) rotate(90deg)}}
-.sp-drop{width:.9%;height:1.9%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(125,211,252,.9));opacity:0;animation:spDrop 2.7s cubic-bezier(.5,0,1,.6) infinite}
-@keyframes spDrop{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:.95}85%{opacity:.85}100%{transform:translate(calc(var(--u)*1.4),calc(var(--u)*9));opacity:0}}
-/* полоса загрузки: наша, живая, ровно поверх нарисованной */
-.sp-pb{left:22.73%;top:83.97%;width:54.07%;height:8.13%;border-radius:999px;padding:calc(var(--u)*.55);background:linear-gradient(180deg,#d6ff6a,#6fcf1d 38%,#3f9a10 70%,#7bd22a);box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(0,0,0,.55),0 0 calc(var(--u)*3) rgba(150,255,60,.45),inset 0 1px 0 rgba(255,255,255,.7)}
-.sp-pt{height:100%;border-radius:999px;padding:calc(var(--u)*.7);overflow:hidden;background:linear-gradient(180deg,#0b0f08,#1b2315 55%,#070a05);box-shadow:inset 0 calc(var(--u)*.4) calc(var(--u)*1.2) rgba(0,0,0,.85)}
-.sp-pf{position:relative;height:100%;width:0;min-width:calc(var(--u)*5);border-radius:999px;background:repeating-linear-gradient(-58deg,rgba(255,255,255,.2) 0 calc(var(--u)*2.2),rgba(255,255,255,0) calc(var(--u)*2.2) calc(var(--u)*4.4)),linear-gradient(180deg,#d4ff7a,#86e22a 38%,#4eb913 62%,#74d21f);background-size:calc(var(--u)*8.8) 100%,100% 100%;animation:spStripe .9s linear infinite;box-shadow:0 0 calc(var(--u)*2.5) rgba(160,255,70,.8)}
-@keyframes spStripe{to{background-position:calc(var(--u)*8.8) 0,0 0}}
-.sp-pf::after{content:"";position:absolute;left:4%;right:4%;top:11%;height:34%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.08))}
-.sp-pf::before{content:"";position:absolute;right:calc(var(--u)*-1.4);top:50%;width:calc(var(--u)*5);height:calc(var(--u)*5);transform:translateY(-50%);background:radial-gradient(circle,#fff 0,rgba(205,255,120,.9) 30%,rgba(150,255,60,0) 70%);animation:spTip 1s ease-in-out infinite}
-@keyframes spTip{50%{transform:translateY(-50%) scale(1.25);opacity:.8}}
-/* пыльца и падающие листья по всему экрану */
-.sp-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.sp-pol i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff8c8,rgba(255,230,120,0) 70%);opacity:0;animation:spPol var(--d) ease-in-out var(--w) infinite}
-@keyframes spPol{0%{transform:translate(0,0);opacity:0}15%{opacity:.95}85%{opacity:.6}100%{transform:translate(var(--x),-22vh);opacity:0}}
-.sp-lv span{position:absolute;top:-8%;width:22px;height:22px;opacity:0;animation:spLeaf var(--d) linear var(--w) infinite}.sp-lv svg{display:block;width:100%;height:100%}
-@keyframes spLeaf{0%{transform:translate(0,-10vh) rotate(var(--r));opacity:0}8%{opacity:.9}50%{transform:translate(30px,48vh) rotate(calc(var(--r) + 160deg))}100%{transform:translate(-20px,112vh) rotate(calc(var(--r) + 330deg));opacity:.5}}
-/* ---- переливающаяся рамка у карточек (маска, фон остаётся прозрачным) ---- */
-.card,.les,.tk,.pl,.stat2,.hr,.wcard,.md{position:relative}
-.card::before,.les::before,.tk::before,.pl::before,.stat2::before,.hr::before,.wcard::before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;background:var(--irid);background-size:300% 100%;opacity:.55;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.card.glow::before{display:none}
-.tile:hover::before,.les:active::before,.card:active::before{opacity:1}
-.card,.tk,.stat2,.hr{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(236,253,245,.8))}
-html[data-theme=dark] :is(.card,.tk,.stat2,.hr){background:linear-gradient(135deg,rgba(16,52,38,.88),rgba(10,36,26,.82))}
-html[data-theme=dark] :is(.card,.les,.tk,.pl,.stat2,.hr,.wcard)::before{opacity:.7}
-.card.tipc,.card.okc,.card.badc{background:var(--goldbg)}
-.card.okc{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(220,252,231,.85))}html[data-theme=dark] .card.okc{background:rgba(16,70,45,.7)}
-.card.badc{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(254,226,226,.85))}
-
-
-
-/* ---- варианты заставки: утро, день, вечер, ночь, дождь ---- */
-.sp-tint,.sp-mist,.sp-lamp,.sp-stars,.sp-moon,.sp-fly,.sp-rain{display:none}
-.sp-tint{inset:0;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(180deg,#000 0,#000 58%,transparent 76%)}
-.sp-img{transition:filter .6s}
-.sp-fx>div{position:absolute;inset:0;pointer-events:none}
-/* утро: тёплый золотой свет и лёгкий туман */
-#splash.v-morning .sp-img{filter:saturate(1.1) brightness(1.04) sepia(.1)}
-#splash.v-morning .sp-tint{display:block;mix-blend-mode:soft-light;background:linear-gradient(125deg,rgba(255,206,120,.7),rgba(255,235,190,.26) 48%,rgba(150,205,255,0))}
-#splash.v-morning .sp-sun{left:-14%;top:-14%;width:60%}
-#splash.v-morning .sp-mist{display:block;left:-10%;right:-10%;top:50%;height:32%;background:radial-gradient(60% 55% at 30% 60%,rgba(255,255,255,.55),transparent 70%),radial-gradient(55% 50% at 75% 50%,rgba(255,255,255,.4),transparent 70%);filter:blur(6px);animation:spMist 14s ease-in-out infinite alternate}
-@keyframes spMist{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
-/* вечер: закат, тёплые тона, светлячки */
-#splash.v-evening .sp-img{filter:sepia(.3) saturate(1.28) hue-rotate(-14deg) brightness(.92) contrast(1.06)}
-#splash.v-evening .sp-tint{display:block;mix-blend-mode:overlay;background:linear-gradient(200deg,rgba(255,130,60,.66),rgba(255,70,110,.36) 55%,rgba(70,50,140,.42))}
-#splash.v-evening .sp-sun{background:radial-gradient(circle,rgba(255,215,150,.95) 0,rgba(255,150,70,.5) 26%,rgba(255,110,50,.14) 52%,transparent 68%)}
-#splash.v-evening .sp-rays{filter:hue-rotate(-28deg) saturate(1.6)}
-#splash.v-evening .sp-bg{filter:sepia(.35) saturate(1.3) hue-rotate(-14deg) brightness(.8)}
-#splash.v-evening .sp-lamp,#splash.v-evening .sp-fly{display:block}
-#splash.v-evening .sp-fly i:nth-child(n+9){display:none}
-/* ночь: луна, звёзды, светлячки, вывеска горит */
-#splash.v-night{background:#03101f}
-#splash.v-night .sp-img{filter:saturate(.8) hue-rotate(20deg) contrast(1.08)}
-#splash.v-night .sp-tint{display:block;mix-blend-mode:multiply;background:linear-gradient(180deg,rgba(6,16,70,.88),rgba(10,32,84,.7))}
-#splash.v-night .sp-sun,#splash.v-night .sp-rays,#splash.v-night .sp-bf{display:none}
-#splash.v-night .sp-bg{filter:brightness(.32) saturate(.8) hue-rotate(24deg)}
-#splash.v-night .sp-lamp,#splash.v-night .sp-fly,#splash.v-night .sp-stars,#splash.v-night .sp-moon{display:block}
-#splash.v-night .sp-pb{box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(0,0,0,.55),0 0 calc(var(--u)*6) rgba(160,255,80,.85),inset 0 1px 0 rgba(255,255,255,.7)}
-/* дождь: серо-голубая гамма, струи и туман */
-#splash.v-rain .sp-img{filter:saturate(.72) contrast(1.07) hue-rotate(8deg)}
-#splash.v-rain .sp-tint{display:block;mix-blend-mode:multiply;background:linear-gradient(180deg,rgba(60,82,112,.72),rgba(86,108,130,.46))}
-#splash.v-rain .sp-sun,#splash.v-rain .sp-rays,#splash.v-rain .sp-bf{display:none}
-#splash.v-rain .sp-bg{filter:saturate(.7) brightness(.72) hue-rotate(10deg)}
-#splash.v-rain .sp-rain{display:block}
-#splash.v-rain .sp-mist{display:block;left:-10%;right:-10%;top:42%;height:34%;background:radial-gradient(60% 55% at 30% 60%,rgba(220,230,240,.4),transparent 70%),radial-gradient(55% 50% at 75% 50%,rgba(220,230,240,.3),transparent 70%);filter:blur(8px);animation:spMist 11s ease-in-out infinite alternate}
-.sp-rain i{position:absolute;left:0;right:0;top:-160px;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cline x1='38.1' y1='-72.9' x2='31.1' y2='-50.5' stroke='white' stroke-opacity='0.56' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='38.1' y1='87.1' x2='31.1' y2='109.5' stroke='white' stroke-opacity='0.56' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='38.1' y1='247.1' x2='31.1' y2='269.5' stroke='white' stroke-opacity='0.56' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='100.1' y1='-149.5' x2='93.1' y2='-131.4' stroke='white' stroke-opacity='0.64' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='100.1' y1='10.5' x2='93.1' y2='28.6' stroke='white' stroke-opacity='0.64' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='100.1' y1='170.5' x2='93.1' y2='188.6' stroke='white' stroke-opacity='0.64' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='41.5' y1='-122.5' x2='34.5' y2='-92.6' stroke='white' stroke-opacity='0.51' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='41.5' y1='37.5' x2='34.5' y2='67.4' stroke='white' stroke-opacity='0.51' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='41.5' y1='197.5' x2='34.5' y2='227.4' stroke='white' stroke-opacity='0.51' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='133.8' y1='-83.8' x2='126.8' y2='-58.1' stroke='white' stroke-opacity='0.40' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='133.8' y1='76.2' x2='126.8' y2='101.9' stroke='white' stroke-opacity='0.40' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='133.8' y1='236.2' x2='126.8' y2='261.9' stroke='white' stroke-opacity='0.40' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='101.6' y1='-21.1' x2='94.6' y2='3.2' stroke='white' stroke-opacity='0.61' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='101.6' y1='138.9' x2='94.6' y2='163.2' stroke='white' stroke-opacity='0.61' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='101.6' y1='298.9' x2='94.6' y2='323.2' stroke='white' stroke-opacity='0.61' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='107.4' y1='-149.8' x2='100.4' y2='-122.7' stroke='white' stroke-opacity='0.56' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='107.4' y1='10.2' x2='100.4' y2='37.3' stroke='white' stroke-opacity='0.56' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='107.4' y1='170.2' x2='100.4' y2='197.3' stroke='white' stroke-opacity='0.56' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='48.2' y1='-155.0' x2='41.2' y2='-126.7' stroke='white' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='48.2' y1='5.0' x2='41.2' y2='33.3' stroke='white' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='48.2' y1='165.0' x2='41.2' y2='193.3' stroke='white' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='-19.4' x2='108.0' y2='7.2' stroke='white' stroke-opacity='0.67' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='140.6' x2='108.0' y2='167.2' stroke='white' stroke-opacity='0.67' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='115.0' y1='300.6' x2='108.0' y2='327.2' stroke='white' stroke-opacity='0.67' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='63.2' y1='-31.9' x2='56.2' y2='-8.5' stroke='white' stroke-opacity='0.68' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='63.2' y1='128.1' x2='56.2' y2='151.5' stroke='white' stroke-opacity='0.68' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='63.2' y1='288.1' x2='56.2' y2='311.5' stroke='white' stroke-opacity='0.68' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='140.6' y1='-144.4' x2='133.6' y2='-124.8' stroke='white' stroke-opacity='0.43' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='140.6' y1='15.6' x2='133.6' y2='35.2' stroke='white' stroke-opacity='0.43' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='140.6' y1='175.6' x2='133.6' y2='195.2' stroke='white' stroke-opacity='0.43' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='154.5' y1='-90.2' x2='147.5' y2='-64.7' stroke='white' stroke-opacity='0.46' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='154.5' y1='69.8' x2='147.5' y2='95.3' stroke='white' stroke-opacity='0.46' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='154.5' y1='229.8' x2='147.5' y2='255.3' stroke='white' stroke-opacity='0.46' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='81.2' y1='-98.3' x2='74.2' y2='-76.1' stroke='white' stroke-opacity='0.55' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='81.2' y1='61.7' x2='74.2' y2='83.9' stroke='white' stroke-opacity='0.55' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='81.2' y1='221.7' x2='74.2' y2='243.9' stroke='white' stroke-opacity='0.55' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='93.5' y1='-15.3' x2='86.5' y2='10.9' stroke='white' stroke-opacity='0.68' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='93.5' y1='144.7' x2='86.5' y2='170.9' stroke='white' stroke-opacity='0.68' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='93.5' y1='304.7' x2='86.5' y2='330.9' stroke='white' stroke-opacity='0.68' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='137.0' y1='-1.4' x2='130.0' y2='24.6' stroke='white' stroke-opacity='0.41' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='137.0' y1='158.6' x2='130.0' y2='184.6' stroke='white' stroke-opacity='0.41' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='137.0' y1='318.6' x2='130.0' y2='344.6' stroke='white' stroke-opacity='0.41' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='137.7' y1='-5.7' x2='130.7' y2='23.2' stroke='white' stroke-opacity='0.55' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='137.7' y1='154.3' x2='130.7' y2='183.2' stroke='white' stroke-opacity='0.55' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='137.7' y1='314.3' x2='130.7' y2='343.2' stroke='white' stroke-opacity='0.55' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");animation:spRain .6s linear infinite}
-.sp-rain i:nth-child(2){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cline x1='36.3' y1='-6.0' x2='31.3' y2='9.0' stroke='white' stroke-opacity='0.43' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='36.3' y1='154.0' x2='31.3' y2='169.0' stroke='white' stroke-opacity='0.43' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='36.3' y1='314.0' x2='31.3' y2='329.0' stroke='white' stroke-opacity='0.43' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='13.6' y1='-120.4' x2='8.6' y2='-98.4' stroke='white' stroke-opacity='0.30' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='13.6' y1='39.6' x2='8.6' y2='61.6' stroke='white' stroke-opacity='0.30' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='13.6' y1='199.6' x2='8.6' y2='221.6' stroke='white' stroke-opacity='0.30' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='102.7' y1='-86.5' x2='97.7' y2='-68.9' stroke='white' stroke-opacity='0.37' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='102.7' y1='73.5' x2='97.7' y2='91.1' stroke='white' stroke-opacity='0.37' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='102.7' y1='233.5' x2='97.7' y2='251.1' stroke='white' stroke-opacity='0.37' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='30.8' y1='-27.1' x2='25.8' y2='-12.4' stroke='white' stroke-opacity='0.31' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='30.8' y1='132.9' x2='25.8' y2='147.6' stroke='white' stroke-opacity='0.31' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='30.8' y1='292.9' x2='25.8' y2='307.6' stroke='white' stroke-opacity='0.31' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='3.2' y1='-117.3' x2='-1.8' y2='-100.1' stroke='white' stroke-opacity='0.48' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='3.2' y1='42.7' x2='-1.8' y2='59.9' stroke='white' stroke-opacity='0.48' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='3.2' y1='202.7' x2='-1.8' y2='219.9' stroke='white' stroke-opacity='0.48' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='60.7' y1='-141.8' x2='55.7' y2='-125.7' stroke='white' stroke-opacity='0.50' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='60.7' y1='18.2' x2='55.7' y2='34.3' stroke='white' stroke-opacity='0.50' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='60.7' y1='178.2' x2='55.7' y2='194.3' stroke='white' stroke-opacity='0.50' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='10.1' y1='-60.8' x2='5.1' y2='-43.8' stroke='white' stroke-opacity='0.42' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='10.1' y1='99.2' x2='5.1' y2='116.2' stroke='white' stroke-opacity='0.42' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='10.1' y1='259.2' x2='5.1' y2='276.2' stroke='white' stroke-opacity='0.42' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='54.2' y1='-49.4' x2='49.2' y2='-31.4' stroke='white' stroke-opacity='0.41' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='54.2' y1='110.6' x2='49.2' y2='128.6' stroke='white' stroke-opacity='0.41' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='54.2' y1='270.6' x2='49.2' y2='288.6' stroke='white' stroke-opacity='0.41' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='144.2' y1='-67.0' x2='139.2' y2='-51.8' stroke='white' stroke-opacity='0.27' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='144.2' y1='93.0' x2='139.2' y2='108.2' stroke='white' stroke-opacity='0.27' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='144.2' y1='253.0' x2='139.2' y2='268.2' stroke='white' stroke-opacity='0.27' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");background-size:120px 120px;opacity:.75;animation-duration:.85s}
-@keyframes spRain{to{background-position:0 160px}}
-/* свет фонаря на вывеске (вечер и ночь) */
-.sp-lamp{left:15%;top:3%;width:70%;height:35%;background:radial-gradient(ellipse closest-side at 50% 55%,rgba(255,205,120,.6) 0,rgba(255,170,80,.22) 55%,rgba(255,170,80,0) 100%);mix-blend-mode:screen;animation:spLamp 3.2s ease-in-out infinite}
-@keyframes spLamp{50%{opacity:.7}}
-/* звёзды, луна, светлячки */
-.sp-stars i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;animation:spStar var(--d) ease-in-out var(--w) infinite}
-@keyframes spStar{0%,100%{opacity:.15}50%{opacity:1}}
-.sp-fx>.sp-moon{inset:auto;left:auto;bottom:auto;top:calc(env(safe-area-inset-top) + 5vh);right:11vw;width:min(16vw,78px);height:auto;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#f5efc9 55%,#e6dcae);box-shadow:0 0 38px 12px rgba(255,248,200,.35),0 0 90px 30px rgba(190,220,255,.18);animation:spMoon 6s ease-in-out infinite}
-@keyframes spMoon{50%{box-shadow:0 0 46px 16px rgba(255,248,200,.45),0 0 100px 36px rgba(190,220,255,.24)}}
-.sp-fly i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fffbb8 0,rgba(210,255,110,.65) 40%,rgba(210,255,110,0) 72%);box-shadow:0 0 12px 3px rgba(220,255,120,.5);opacity:0;animation:spFly var(--d) ease-in-out var(--w) infinite}
-@keyframes spFly{0%{transform:translate(0,0);opacity:0}12%{opacity:1}30%{opacity:.35}45%{transform:translate(calc(var(--x)*.6),calc(var(--y)*.5));opacity:1}60%{opacity:.3}78%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
-/* совет внизу экрана */
-.sp-tip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 3.2vh);transform:translateX(-50%);width:min(90%,440px);padding:10px 14px;border-radius:16px;background:rgba(3,40,26,.55);border:1px solid rgba(190,255,200,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#effff5;text-align:center;font:600 13.5px/1.38 Nunito,system-ui,sans-serif;opacity:0;animation:spTipIn .6s ease 1.2s forwards;transition:opacity .35s;z-index:3}
-.sp-tip b{color:#c7f58a;font-weight:800}.sp-tip.out{opacity:0!important}
-@keyframes spTipIn{to{opacity:1}}
-
 /* ---- настройки доступности ---- */
 .nomo *,.nomo body::before,.nomo::before{animation:none!important;transition:none!important}body.nomo::before,body.nomo::after{animation:none!important}
 body.fs-s #app{zoom:.92}body.fs-l #app{zoom:1.12}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
-<link rel="stylesheet" href="/garden.css?v=2">
+<link rel="stylesheet" href="/garden.css?v=3">
+<link rel="stylesheet" href="/studio.css?v=3">
 </head>
 <body>
-<template id="defaultSplash"><div id="splash"><div class="sp-bg"></div><div class="sp-stage"><div class="sp-art" id="spArt"><img class="sp-img" src="/img/splash/art.webp?v=26" alt="" decoding="async" fetchpriority="high" onload="this.parentNode.classList.add('ready')"><div class="sp-tint"></div><div class="sp-mist"></div><div class="sp-sun"></div><div class="sp-rays"></div><div class="sp-logo"></div><div class="sp-lamp"></div><div class="sp-sign" style="clip-path:polygon(23.92% 11.96%,33.49% 8.61%,67.78% 8.93%,75.76% 11.16%,77.75% 15.95%,76.56% 26.32%,71.77% 31.50%,39.87% 33.33%,30.30% 33.09%,23.92% 28.71%,21.93% 20.73%)"></div><div class="sp-bf b1" style="left:69.777%;top:1.595%;width:12.041%"><img src="/img/splash/bf1.webp?v=26" alt=""></div><div class="sp-bf b2" style="left:66.826%;top:33.174%;width:10.526%"><img src="/img/splash/bf2.webp?v=26" alt=""></div><div class="sp-bf b3" style="left:66.826%;top:33.174%;width:10.526%"><img src="/img/splash/bf2.webp?v=26" alt=""></div><i class="sp-spark" style="left:46.013%;top:46.013%;width:5.582%;animation-delay:0s"></i><i class="sp-spark" style="left:51.037%;top:51.037%;width:4.466%;animation-delay:0.9s"></i><i class="sp-spark" style="left:18.501%;top:60.606%;width:4.785%;animation-delay:0.4s"></i><i class="sp-spark" style="left:26.077%;top:65.630%;width:3.987%;animation-delay:1.5s"></i><i class="sp-spark" style="left:65.311%;top:51.754%;width:3.668%;animation-delay:2.1s"></i><i class="sp-spark" style="left:88.198%;top:55.662%;width:5.104%;animation-delay:1.2s"></i><i class="sp-spark" style="left:91.228%;top:67.305%;width:4.466%;animation-delay:0.2s"></i><i class="sp-spark" style="left:43.062%;top:70.574%;width:3.190%;animation-delay:1.9s"></i><i class="sp-spark" style="left:31.738%;top:49.282%;width:3.509%;animation-delay:0.7s"></i><i class="sp-drop" style="left:89.952%;top:66.667%;animation-delay:0s"></i><i class="sp-drop" style="left:91.069%;top:67.145%;animation-delay:0.45s"></i><i class="sp-drop" style="left:89.155%;top:67.464%;animation-delay:0.9s"></i><i class="sp-drop" style="left:90.590%;top:67.783%;animation-delay:1.35s"></i><i class="sp-drop" style="left:91.707%;top:66.826%;animation-delay:1.8s"></i><i class="sp-drop" style="left:89.633%;top:66.986%;animation-delay:2.25s"></i><div class="sp-pb"><div class="sp-pt"><div class="sp-pf" id="spFill"></div></div></div></div></div><div class="sp-fx"><div class="sp-stars"><i style="left:61.8%;top:22.5%;--s:3px;--w:0.1s;--d:3.2s"></i><i style="left:92.6%;top:19.8%;--s:2px;--w:0.5s;--d:3.2s"></i><i style="left:25.7%;top:16.8%;--s:3px;--w:1.0s;--d:3.8s"></i><i style="left:41.2%;top:6.3%;--s:2.5px;--w:0.6s;--d:4.0s"></i><i style="left:15.3%;top:18.9%;--s:2px;--w:0.5s;--d:4.4s"></i><i style="left:2.5%;top:23.4%;--s:2px;--w:3.5s;--d:2.7s"></i><i style="left:94.3%;top:16.6%;--s:2px;--w:0.7s;--d:4.4s"></i><i style="left:20.9%;top:29.0%;--s:2.5px;--w:1.2s;--d:2.9s"></i><i style="left:17.9%;top:5.2%;--s:1.5px;--w:1.3s;--d:4.0s"></i><i style="left:58.3%;top:18.3%;--s:2px;--w:0.3s;--d:2.9s"></i><i style="left:31.4%;top:21.2%;--s:2px;--w:1.9s;--d:3.8s"></i><i style="left:7.5%;top:29.3%;--s:1.5px;--w:3.8s;--d:2.9s"></i><i style="left:40.8%;top:16.9%;--s:2.5px;--w:1.5s;--d:3.4s"></i><i style="left:2.9%;top:2.4%;--s:2px;--w:2.5s;--d:4.4s"></i><i style="left:13.4%;top:8.1%;--s:2.5px;--w:1.4s;--d:2.9s"></i><i style="left:52.4%;top:23.5%;--s:1.5px;--w:2.4s;--d:4.0s"></i><i style="left:37.3%;top:9.6%;--s:2.5px;--w:3.8s;--d:2.2s"></i><i style="left:34.7%;top:18.7%;--s:2px;--w:1.4s;--d:4.3s"></i><i style="left:54.3%;top:10.1%;--s:2px;--w:1.2s;--d:4.0s"></i><i style="left:62.2%;top:21.9%;--s:2px;--w:4.0s;--d:2.4s"></i><i style="left:6.7%;top:29.6%;--s:3px;--w:3.7s;--d:2.1s"></i><i style="left:73.1%;top:11.0%;--s:2px;--w:1.8s;--d:3.1s"></i><i style="left:7.3%;top:27.6%;--s:1.5px;--w:3.2s;--d:2.8s"></i><i style="left:21.9%;top:29.5%;--s:3px;--w:3.8s;--d:3.6s"></i><i style="left:77.6%;top:4.1%;--s:2.5px;--w:1.5s;--d:2.1s"></i><i style="left:42.4%;top:5.1%;--s:3px;--w:3.4s;--d:4.4s"></i><i style="left:45.5%;top:15.2%;--s:2px;--w:1.9s;--d:2.7s"></i><i style="left:40.8%;top:5.2%;--s:2.5px;--w:3.3s;--d:3.3s"></i><i style="left:19.2%;top:28.2%;--s:2px;--w:0.7s;--d:3.2s"></i><i style="left:51.5%;top:16.9%;--s:3px;--w:1.4s;--d:4.0s"></i><i style="left:76.4%;top:21.1%;--s:1.5px;--w:3.0s;--d:2.9s"></i><i style="left:69.6%;top:9.1%;--s:2.5px;--w:1.1s;--d:4.5s"></i><i style="left:70.7%;top:28.7%;--s:2px;--w:2.6s;--d:3.5s"></i><i style="left:3.1%;top:16.9%;--s:2px;--w:1.3s;--d:2.7s"></i><i style="left:29.7%;top:15.5%;--s:2px;--w:1.4s;--d:3.6s"></i><i style="left:72.8%;top:25.0%;--s:2px;--w:3.7s;--d:2.4s"></i><i style="left:85.2%;top:14.0%;--s:2px;--w:3.8s;--d:3.3s"></i><i style="left:52.8%;top:5.8%;--s:2px;--w:3.7s;--d:3.2s"></i><i style="left:68.4%;top:21.9%;--s:2.5px;--w:0.7s;--d:4.0s"></i><i style="left:57.8%;top:20.3%;--s:2.5px;--w:1.2s;--d:3.4s"></i><i style="left:85.2%;top:8.9%;--s:1.5px;--w:0.8s;--d:3.5s"></i><i style="left:61.9%;top:6.2%;--s:2px;--w:2.5s;--d:2.1s"></i><i style="left:47.3%;top:7.6%;--s:1.5px;--w:3.6s;--d:2.3s"></i><i style="left:94.9%;top:15.0%;--s:3px;--w:0.1s;--d:3.2s"></i><i style="left:38.5%;top:18.7%;--s:3px;--w:0.8s;--d:3.8s"></i><i style="left:37.9%;top:11.2%;--s:2px;--w:3.4s;--d:4.2s"></i></div><div class="sp-moon"></div><div class="sp-fly"><i style="left:66.0%;top:69.4%;--s:5px;--d:9.7s;--w:1.5s;--x:-23px;--y:-1px"></i><i style="left:50.1%;top:89.6%;--s:7px;--d:11.8s;--w:4.1s;--x:-7px;--y:-18px"></i><i style="left:77.2%;top:74.1%;--s:7px;--d:9.3s;--w:0.8s;--x:-12px;--y:2px"></i><i style="left:46.9%;top:52.0%;--s:6px;--d:10.0s;--w:1.8s;--x:54px;--y:14px"></i><i style="left:4.1%;top:47.4%;--s:6px;--d:8.6s;--w:4.4s;--x:12px;--y:-22px"></i><i style="left:42.6%;top:90.8%;--s:8px;--d:8.5s;--w:4.9s;--x:-12px;--y:-21px"></i><i style="left:90.5%;top:87.7%;--s:7px;--d:10.7s;--w:1.5s;--x:-28px;--y:-17px"></i><i style="left:5.8%;top:89.3%;--s:7px;--d:9.5s;--w:1.4s;--x:1px;--y:-67px"></i><i style="left:15.0%;top:73.1%;--s:8px;--d:8.2s;--w:0.2s;--x:-43px;--y:-20px"></i><i style="left:5.2%;top:68.6%;--s:7px;--d:8.2s;--w:2.4s;--x:-56px;--y:-39px"></i><i style="left:48.1%;top:84.2%;--s:7px;--d:8.5s;--w:3.0s;--x:0px;--y:-4px"></i><i style="left:62.0%;top:72.2%;--s:5px;--d:7.1s;--w:0.6s;--x:-24px;--y:-2px"></i><i style="left:67.7%;top:72.7%;--s:5px;--d:9.3s;--w:1.8s;--x:35px;--y:5px"></i><i style="left:15.9%;top:42.1%;--s:8px;--d:10.4s;--w:0.5s;--x:27px;--y:-1px"></i><i style="left:21.2%;top:63.5%;--s:8px;--d:10.0s;--w:3.4s;--x:20px;--y:13px"></i><i style="left:47.4%;top:87.6%;--s:8px;--d:9.4s;--w:3.4s;--x:32px;--y:-45px"></i></div><div class="sp-rain"><i></i><i></i></div><div class="sp-pol"><i style="left:44%;top:54%;--s:7px;--d:11s;--w:0.3s;--x:28px"></i><i style="left:15%;top:81%;--s:4px;--d:10s;--w:1.3s;--x:-29px"></i><i style="left:58%;top:88%;--s:4px;--d:7s;--w:0.5s;--x:14px"></i><i style="left:10%;top:50%;--s:5px;--d:11s;--w:3.8s;--x:-33px"></i><i style="left:76%;top:85%;--s:4px;--d:7s;--w:0.3s;--x:-23px"></i><i style="left:40%;top:88%;--s:5px;--d:10s;--w:0.7s;--x:-1px"></i><i style="left:74%;top:58%;--s:4px;--d:10s;--w:3.4s;--x:-16px"></i><i style="left:50%;top:47%;--s:4px;--d:10s;--w:0.4s;--x:-14px"></i><i style="left:66%;top:89%;--s:6px;--d:9s;--w:3.5s;--x:18px"></i><i style="left:49%;top:73%;--s:5px;--d:12s;--w:1.1s;--x:-9px"></i><i style="left:13%;top:73%;--s:7px;--d:8s;--w:4.4s;--x:-4px"></i><i style="left:80%;top:44%;--s:4px;--d:10s;--w:2.5s;--x:3px"></i><i style="left:22%;top:97%;--s:7px;--d:6s;--w:5.8s;--x:-31px"></i><i style="left:74%;top:75%;--s:6px;--d:11s;--w:2.1s;--x:23px"></i><i style="left:77%;top:93%;--s:4px;--d:12s;--w:0.6s;--x:-6px"></i><i style="left:63%;top:43%;--s:4px;--d:11s;--w:4.2s;--x:33px"></i><i style="left:90%;top:92%;--s:6px;--d:11s;--w:2.3s;--x:4px"></i><i style="left:5%;top:94%;--s:6px;--d:7s;--w:3.7s;--x:23px"></i><i style="left:10%;top:62%;--s:6px;--d:7s;--w:4.4s;--x:10px"></i><i style="left:53%;top:98%;--s:4px;--d:7s;--w:2.7s;--x:30px"></i><i style="left:38%;top:52%;--s:7px;--d:12s;--w:3.3s;--x:13px"></i><i style="left:48%;top:83%;--s:5px;--d:7s;--w:0.5s;--x:-21px"></i></div><div class="sp-lv"><span style="left:8%;--d:11s;--w:0s;--r:40deg;color:#7bd34a"><svg viewBox="0 0 24 24"><path d="M3 21C3 11 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M3 21C9 14 13 10 21 3" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></svg></span><span style="left:30%;--d:13s;--w:2.5s;--r:-30deg;color:#a3e635"><svg viewBox="0 0 24 24"><path d="M3 21C3 11 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M3 21C9 14 13 10 21 3" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></svg></span><span style="left:55%;--d:12s;--w:5s;--r:60deg;color:#4cc26a"><svg viewBox="0 0 24 24"><path d="M3 21C3 11 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M3 21C9 14 13 10 21 3" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></svg></span><span style="left:74%;--d:14s;--w:1.2s;--r:-50deg;color:#8fdc3a"><svg viewBox="0 0 24 24"><path d="M3 21C3 11 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M3 21C9 14 13 10 21 3" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></svg></span><span style="left:90%;--d:10.5s;--w:6.5s;--r:25deg;color:#5ecb55"><svg viewBox="0 0 24 24"><path d="M3 21C3 11 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M3 21C9 14 13 10 21 3" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></svg></span></div></div><div class="sp-tip" id="spTip"></div></div>
-</template><script>const tpl=document.getElementById("defaultSplash");if(winterStart)tpl.insertAdjacentHTML("afterend",'<div id="splash"></div>');else tpl.after(tpl.content);tpl.remove()</script>
-<script>(function(){var s=document.getElementById('splash');if(!s)return;var V=['morning','day','evening','night','rain'],h=new Date().getHours(),q=/[?&]splash=(\w+)/.exec(location.search),v=h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night',r=Math.random(),last='',o;
-if(r<.18)v='rain';else if(r<.38){o=V.filter(function(x){return x!==v});v=o[Math.floor(Math.random()*o.length)]}
-try{last=localStorage.getItem('sv_splash')||''}catch(e){}
-if(q&&V.indexOf(q[1])>-1)v=q[1];else if(v===last){o=V.filter(function(x){return x!==last});v=o[Math.floor(Math.random()*o.length)]}
-try{localStorage.setItem('sv_splash',v)}catch(e){}
-s.classList.add('v-'+v);s.setAttribute('data-v',v)})();</script>
-<script src="/season-splash.js?v=3"></script>
-<div id="app"><div class="load"><span class="sprout" style="display:inline-block">🌱</span></div></div>
+<script>
+try{const prefs=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(prefs.theme==='dark'||(prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch{}
+document.documentElement.classList.toggle('winter',winterStart);
+</script>
+<div id="splash" role="status"><div><span class="art" style="background-position:100% 33.333%"></span><strong>СадоВест</strong><small>Открываем ваш сад…</small></div></div>
+<div id="app"></div>
 <nav id="nav" hidden></nav>
+<script src="/studio.js?v=3"></script>
 <script src="/enc.js?v=26"></script>
 <script src="/data.js?v=26"></script>
 <script src="/data2.js?v=26"></script>
@@ -342,18 +220,48 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fd=t=>new Date(t).toLocaleDateString('ru-RU');
 let me=null,stack=[],cur='home';
 const ACH={first:['🌱','Первый урок'],five:['📚','5 уроков'],garden:['🌱','Свой огород'],promo:['🏷️','Промокод'],vip:['👑','VIP-садовод']};
-async function api(action,data={}){
-  const r=await fetch('/api/rpc',{method:'POST',headers:{'content-type':'application/json','x-init':tg?.initData||''},body:JSON.stringify({action,...data})});
+// Короткий кэш только в памяти этой вкладки. Изменения сразу обновляют соответствующий список.
+const viewCache=new Map(), lifetimes={plants:25000,news_badge:30000,lessons:45000,tests:30000,files:60000};
+function remember(key,result){
+  viewCache.set(key,{until:Date.now()+lifetimes[key],promise:Promise.resolve(result)});
+}
+function api(action,data={}){
+  const hit=viewCache.get(action);
+  if(hit&&hit.until>Date.now())return hit.promise;
+  const request=rpc(action,data).then(result=>{
+    if(action==='me'||action==='promo'||action.startsWith('admin_'))viewCache.clear();
+    if(action==='me'&&result.plants)remember('plants',{items:result.plants});
+    if(action.startsWith('plant_')&&result.items)remember('plants',{items:result.items});
+    if(action==='done')viewCache.delete('lessons');
+    if(action==='test_done')viewCache.delete('tests');
+    if(action==='news')viewCache.delete('news_badge');
+    return result;
+  }).catch(error=>{if(viewCache.get(action)?.promise===request)viewCache.delete(action);throw error});
+  if(lifetimes[action])viewCache.set(action,{until:Date.now()+lifetimes[action],promise:request});
+  return request;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)viewCache.clear()});
+async function rpc(action,data){
+  const abort=new AbortController();
+  const timeout=setTimeout(()=>abort.abort(),action.startsWith('admin_')?60000:20000);
+  try{
+  const r=await fetch('/api/rpc',{signal:abort.signal,method:'POST',headers:{'content-type':'application/json','x-init':tg?.initData||''},body:JSON.stringify({action,...data})});
   const j=await r.json().catch(()=>({error:'Ошибка сети'}));if(!r.ok)throw new Error(j.error||'Ошибка');return j;
+  }catch(e){if(e.name==='AbortError')throw new Error('Сервер долго не отвечает. Проверьте соединение.');throw e}finally{clearTimeout(timeout)}
 }
 function toast(t,err){const e=document.createElement('div');e.className='toast'+(err?' err':'');e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 const act=async(fn)=>{try{return await fn()}catch(e){toast(e.message,1)}};
-const head=(t,back=1,x='')=>`<div class="top">${back&&!root.includes(cur)?'<button class="back" aria-label="Назад" onclick="back()">‹</button>':''}<b>${t}</b>${x}<button class="back" aria-label="Поиск" onclick="go('search','')">🔍</button>${me?.vip?'<span style="font-size:26px">👑</span>':''}</div>`;
-const tabs=[['home','<img class="ni" src="/img/nav/home.webp" alt="">','Главная'],['garden','<img class="ni" src="/img/nav/garden.webp" alt="">','Грядки'],['calendar','<img class="ni" src="/img/nav/calendar.webp" alt="">','Календарь'],['lessons','<img class="ni" src="/img/nav/lessons.webp" alt="">','Уроки'],['more','<img class="ni" src="/img/nav/more.webp" alt="">','Ещё']];
-function go(v,a){if(v==='lesson')LS=null;stack.push([cur,curArg]);cur=v;curArg=a;draw()}
+const head=(t,back=1,x='')=>sectionHeader(t,back,x);
+const tabs=[['home','Главная'],['garden','Грядки'],['calendar','Календарь'],['lessons','Уроки'],['more','Ещё']];
+function go(v,a){if(v==='lesson')LS=null;stack.push([cur,curArg,window.scrollY]);cur=v;curArg=a;draw()}
 let curArg;
-function back(){const p=stack.pop();if(p){cur=p[0];curArg=p[1];if(cur==='lesson'&&LS&&LS.res)LS=null;draw()}}
-function tab(v){stack=[];cur=v;curArg=null;draw()}
+function back(){const p=stack.pop();if(p){cur=p[0];curArg=p[1];if(cur==='lesson'&&LS&&LS.res)LS=null;
+ const target=cur;
+ draw().then(()=>{if(cur===target&&p[2])window.scrollTo(0,p[2])})}}
+function tab(v){
+ if(v===cur&&VIEWKEY===v+'|null'){window.scrollTo(0,0);return}
+ stack=[];batches.clear();cur=v;curArg=null;draw()
+}
 const root=['home','garden','calendar','lessons','more'];
 let DRN=0,VIEWKEY=null;
 // Мягкая перерисовка: после сохранения экран обновляется на месте — прокрутка, раскрытые блоки и введённый текст остаются
@@ -373,17 +281,26 @@ function restoreUI(st,fields){
 // draw('scroll')— обновить на месте, но поля берутся заново (например, после очистки формы)
 async function draw(mode){
   const my=++DRN;
+  const busyTimer=setTimeout(()=>{if(my===DRN)app.setAttribute('aria-busy','true')},160);
   if(me&&!me.profile)cur='onboard';
   const nav=$('#nav');nav.hidden=!me||!root.includes(cur);
-  nav.innerHTML=tabs.map(([v,i,t])=>`<button class="${v===cur?'on':''}" onclick="tab('${v}')"><i>${i}</i>${t}</button>`).join('');
+  if(!nav.childElementCount)nav.innerHTML=tabs.map(([v,t])=>`<button onclick="tab('${v}')">${glyph(v)}${t}</button>`).join('');
+  tabs.forEach(([v],i)=>{nav.children[i].classList.toggle('on',v===cur);nav.children[i].setAttribute('aria-current',v===cur?'page':'false')});
   if(tg){tg.BackButton[stack.length?'show':'hide']();}
   const key=cur+'|'+(()=>{try{return JSON.stringify(curArg===undefined?null:curArg)}catch{return ''}})();
   const keep=!!mode&&VIEWKEY===key;
   let html;
   try{html='<div class="view'+(keep?' soft':'')+'">'+await V[cur](curArg)+'</div>'}catch(e){html=head('Садовест',0)+`<div class="card center">${esc(e.message)}<button class="btn" onclick="init()">Повторить</button></div>`}
-  if(my!==DRN)return; // пока грузился этот экран, пользователь уже ушёл на другой
+  clearTimeout(busyTimer);
+  if(my!==DRN)return;
+  app.removeAttribute('aria-busy'); // пока грузился этот экран, пользователь уже ушёл на другой
   const st=keep?snapUI():null;
+  app.dataset.screen=cur;
   app.innerHTML=html;VIEWKEY=key;
+  if(cur==='home')snowSync();
+  const news=app.querySelector('#homeNews,#unread');
+  if(news)fillNews(news).catch(()=>{});
+  if(cur==='calendar'||cur==='admin')app.querySelector('.mchips .on')?.scrollIntoView({block:'nearest',inline:'center'});
   const slot=app.querySelector('#forecast');
   if(slot)homeWeather(slot).catch(()=>{});
   if(st)restoreUI(st,mode==='soft');else window.scrollTo(0,0);
@@ -398,7 +315,7 @@ home:()=>`<h1>Привет, ${esc(me.name)}!</h1>
 <div class="grid">
 ${[['lessons','📖','Уроки'],['garden','🌱','Мой огород'],['vip','👑','VIP-клуб','vip'],['support','🛟','Поддержка'],['calendar','🗓️','Календарь']].map(([v,i,t,c])=>`<button class="tile ${c||''}" onclick="go('${v}')"><i>${i}</i>${t}</button>`).join('')}
 </div>
-${me.vip?'':`<button class="banner" onclick="go('vip')"><i>👑</i><span>VIP-доступ<small>Больше знаний. Больше возможностей.</small></span></button>`}
+${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Больше знаний. Больше возможностей.</small></span></button>`}
 ${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`,
 
 async lessons(){
@@ -408,7 +325,7 @@ async lessons(){
 async lesson(id){const l=await api('lesson',{id});
   return head('Урок')+`<div class="card"><h2 style="margin-top:0">${esc(l.title)}</h2><p>${esc(l.text)}</p></div><button class="btn" ${l.done?'disabled':''} onclick="finish(${l.id})">${l.done?'✅ Пройден':'Отметить пройденным'}</button>`},
 
-vip:()=>`${head('VIP-клуб')}<div class="card" style="background:linear-gradient(135deg,#fff3c9,#ffe28a);color:#4a3600;border-color:#e3b82f"><div class="center" style="font-size:56px">👑</div><h1 class="center" style="color:#4a3600;margin:0">VIP-клуб</h1><p class="center" style="margin:2px 0 14px">Больше знаний — больше возможностей</p>
+vip:()=>`${head('VIP-клуб')}<div class="card vipCard"><div class="center">${art(15)}</div><h1 class="center" style="margin:0">VIP-клуб</h1><p class="center" style="margin:2px 0 14px">Больше знаний — больше возможностей</p>
 ${['📚 Расширенные VIP-уроки','🛟 Профессиональная поддержка','⭐ Эксклюзивные материалы','🏅 Золотой значок'].map(t=>`<p style="margin:8px 0;font-weight:800">${t}</p>`).join('')}
 ${me.vip?`<p class="center" style="font-weight:800">VIP активен до ${fd(me.vip_until)}</p>`:''}
 ${me.discount?`<p class="center" style="font-weight:800">🏷 Ваша скидка ${me.discount.value}% (промокод ${esc(me.discount.code)})<br><small style="font-weight:600">Укажите этот промокод при оплате</small></p>`:''}
@@ -430,7 +347,7 @@ async calendar(){const {items}=await api('plants');const l=items.map(p=>({...p,n
 profile(){return head('Профиль')+`<div class="center"><div class="ava ${me.vip?'vip':''}">${esc([...me.name][0]||'С').toUpperCase()}${me.vip?'<s>👑</s>':''}</div><h2 style="margin:4px 0">${esc(me.name)}</h2>${me.vip?`<div class="tag v" style="display:inline-block;font-size:14px;padding:6px 14px">VIP активен до ${fd(me.vip_until)}</div>`:'<div class="mute">Обычный аккаунт</div>'}</div>
 <div class="card">Пройдено уроков: ${me.done} из ${me.total}<div class="bar"><div style="width:${Math.round(me.done/me.total*100)}%"></div></div></div>
 <div class="stat" style="grid-template-columns:1fr 1fr"><div class="center"><b>${me.ach.length}</b>наград</div><div class="center"><b>${me.coins}</b>монет</div></div>
-<h2>Достижения</h2><div class="grid">${Object.entries(ACH).map(([k,[i,t]])=>`<div class="card center" style="margin:0;opacity:${me.ach.includes(k)?1:.35}"><div style="font-size:30px">${i}</div>${t}</div>`).join('')}</div>
+<h2>Достижения</h2><div class="grid">${Object.entries(ACH).map(([k,[i,t]])=>`<div class="card center" style="margin:0;opacity:${me.ach.includes(k)?1:.35}">${art(({first:7,five:9,garden:11,promo:5,vip:15})[k]??15)}${t}</div>`).join('')}</div>
 <button class="btn" onclick="go('promo')">Ввести промокод</button>${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`},
 
 async admin(){
@@ -508,15 +425,15 @@ const grant=()=>act(async()=>{await api('admin_grant',{uid:$('#gu').value,days:$
 const reply=id=>adm('admin_reply',{id,text:$('#r'+id).value});
 async function init(){applySet();
   if(!tg?.initData){app.innerHTML=head('Садовест',0)+'<div class="card center"><div style="font-size:44px">📱</div>Откройте приложение через Telegram-бота «Садовест»</div>';return}
-  try{await refresh();if(!me.profile)cur='onboard';draw()}catch(e){app.innerHTML=head('Садовест',0)+`<div class="card center">${esc(e.message)}<button class="btn" onclick="init()">Повторить</button></div>`}
+  try{await refresh();if(!me.profile)cur='onboard';await draw()}catch(e){app.innerHTML=head('Садовест',0)+`<div class="card center">${esc(e.message)}<button class="btn" onclick="init()">Повторить</button></div>`}
 }
 // ---- v2: уроки, каталог, игры, эффекты ----
 V.lesson=async id=>{const l=await api('lesson',{id});
   return head('Урок')+`<div class="card glow"><h2 style="margin:0 0 6px">${esc(l.title)}</h2><div class="mute">${esc(l.intro)}</div></div>`+l.sections.map(([h,t],i)=>`<div class="card sec" style="--d:${i*.1}s"><b>${['🌱','💧','☀️','🛡️','📌'][i%5]} ${esc(h)}</b><p>${esc(t)}</p></div>`).join('')+`<div class="card tipc">💡 <b>Совет эксперта:</b> ${esc(l.tip)}</div><button class="btn" ${l.done?'disabled':''} onclick="finish(${l.id})">${l.done?'✅ Пройден':'Отметить пройденным'}</button>`};
 const plIdx=name=>{let b=-1;PLANTS.forEach((p,i)=>{if(name.includes(p.n)&&(b<0||p.n.length>PLANTS[b].n.length))b=i});return b};
 V.garden=async()=>{const {items}=await api('plants');
-  return head('Мой огород')+`<details class="card"><summary><b>➕ Добавить из каталога (${PLANTS.length})</b></summary><div class="grid3" style="margin-top:8px">${PLANTS.map((p,i)=>`<button class="pl ${encOk('p'+i)?'':'lk'}" onclick="go('plantinfo',${i})"><i>${encOk('p'+i)?(pimg(p.n)||p.e):'🔒'}</i>${p.n}</button>`).join('')}</div></details><h2>Мои растения</h2>`+(items.length?items.map(p=>{const k=plIdx(p.name);return `<div class="card"><div class="row plant-row"><b>${esc(p.name)}</b><span class="mute">полив каждые ${p.every} дн.</span></div><div class="mute">Последний полив: ${fd(p.last)}</div><div class="dueLine">Следующий полив · ${waterDue(p.last+p.every*864e5)}</div>${waterHistory(p)}<div class="row plantActions" style="margin-top:8px"><button class="btn sm" onclick="plant('plant_water',${p.id},${p.last})">💧 Полил(а)</button>${k>=0?`<button class="btn sm ghost" onclick="go('plantinfo',${k})">Советы</button>`:''}<button class="btn sm ghost" onclick="confirmPlantRemoval(this,${p.id})">Удалить</button></div><details style="margin-top:10px"><summary class="mute">Изменить интервал полива</summary><div class="row" style="margin-top:8px"><input id="pi${p.id}" type="number" min="1" max="60" step="1" inputmode="numeric" value="${p.every}" aria-label="Новый интервал полива в днях"><button class="btn sm" onclick="plantInterval(${p.id})">Сохранить</button></div><div class="mute">Целое число от 1 до 60 дней</div></details></div>`}).join(''):'<div class="card center">Выберите растение в каталоге выше</div>')+`<div class="card"><b>Своё растение</b><input id="pn" maxlength="40" placeholder="Название (до 40 символов)"><input id="pe" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" aria-label="Полив раз в N дней"><div class="mute">Поливать раз в целое число дней: от 1 до 60</div><button class="btn" onclick="addPlant()">Добавить</button></div>`};
-V.plantinfo=i=>{const p=PLANTS[i];return head(p.n)+`<div class="card glow center"><div class="big">${p.e}</div><h2 style="margin:0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
+  return head('Мой огород')+`<details class="card picker" ontoggle="if(this.open)catalogPlants()"><summary>${art(7)}<b>Добавить из каталога</b><span>+</span></summary><input type="search" placeholder="Название растения" aria-label="Поиск растений" oninput="gridSearch(this)"><div class="grid3" id="plantGrid"></div></details><h2>Мои растения</h2>`+(items.length?items.map(p=>{const k=plIdx(p.name);return `<div class="card"><div class="row plant-row">${art(illustration(p.name))}<b>${esc(p.name)}</b><span class="mute">полив каждые ${p.every} дн.</span></div><div class="mute">Последний полив: ${fd(p.last)}</div><div class="dueLine">Следующий полив · ${waterDue(p.last+p.every*864e5)}</div>${waterHistory(p)}<div class="row plantActions" style="margin-top:8px"><button class="btn sm" onclick="plant('plant_water',${p.id},${p.last})">💧 Полил(а)</button>${k>=0?`<button class="btn sm ghost" onclick="go('plantinfo',${k})">Советы</button>`:''}<button class="btn sm ghost" onclick="confirmPlantRemoval(this,${p.id})">Удалить</button></div><details style="margin-top:10px"><summary class="mute">Изменить интервал полива</summary><div class="row" style="margin-top:8px"><input id="pi${p.id}" type="number" min="1" max="60" step="1" inputmode="numeric" value="${p.every}" aria-label="Новый интервал полива в днях"><button class="btn sm" onclick="plantInterval(${p.id})">Сохранить</button></div><div class="mute">Целое число от 1 до 60 дней</div></details></div>`}).join(''):'<div class="card center">Выберите растение в каталоге выше</div>')+`<div class="card"><b>Своё растение</b><input id="pn" maxlength="40" placeholder="Название (до 40 символов)"><input id="pe" type="number" min="1" max="60" step="1" inputmode="numeric" value="3" aria-label="Полив раз в N дней"><div class="mute">Поливать раз в целое число дней: от 1 до 60</div><button class="btn" onclick="addPlant()">Добавить</button></div>`};
+V.plantinfo=i=>{const p=PLANTS[i];return head(p.n)+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
 const addP=i=>act(async()=>{const p=await encItem('p',i);await api('plant_add',{name:p.e+' '+p.n,every:p.w});await refresh();toast('Добавлено в огород 🌿');back()});
 // ---- v3 ----
 const chips=(k,o)=>`<div class="chips">${o.map(x=>`<button class="chip ${S2[k]===x?'on':''}" onclick="S2.${k}='${x}';draw()">${x}</button>`).join('')}</div>`;
@@ -532,25 +449,25 @@ V.lessons=async()=>{const {items}=await api('lessons'),L=['Начинающий'
 // урок: слайды + 3 вопроса
 let LS=null;const ICO=['🌱','💧','☀️','🛡️','📌'];
 V.lesson=async id=>{if(!LS||LS.l.id!==id)LS={l:await api('lesson',{id}),i:0,a:[]};
-  const {l,i}=LS,sl=[...l.sections.map(([h,t],k)=>[ICO[k%5]+' '+h,t]),['🤯 Интересный факт',l.fact],['💡 Совет эксперта',l.tip]],n=sl.length,hd=head('Урок',1,bm('l:'+id));
-  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Повторное прохождение не даёт монет.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow"><b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
-  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2</div>`+l.quiz.map((q,qi)=>`<div class="card"><b>${esc(q.q)}</b>${q.o.map((x,k)=>`<button class="les ${LS.a[qi]===x?'pick':''}" onclick="pickA(${qi},${k})">${esc(x)}</button>`).join('')}</div>`).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
+  const {l,i}=LS,sl=[...l.sections.map(([h,t],k)=>[h,t]),['🤯 Интересный факт',l.fact],['💡 Совет эксперта',l.tip]],n=sl.length,hd=head('Урок',1,bm('l:'+id));
+  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Повторное прохождение не даёт монет.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
+  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2</div>`+l.quiz.map((q,qi)=>`<div class="card"><b>${esc(q.q)}</b>${q.o.map((x,k)=>`<button class="les ${LS.a[qi]===x?'pick':''}" data-question="${qi}" aria-pressed="${LS.a[qi]===x}" onclick="pickA(${qi},${k})">${esc(x)}</button>`).join('')}</div>`).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
 // энциклопедия
 V.plants=()=>{const P=S2.pt==='Растения',src=P?PLANTS:PESTS;let last='';
   return head('Энциклопедия')+chips('pt',['Растения','Болезни и вредители'])+src.map((x,i)=>[x,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n,'ru')).map(([x,i])=>{const L=x.n[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'';return h+`<button class="les" onclick="go('${P?'plantinfo':'pestinfo'}',${i})"><span class="n">${x.e}</span><span>${x.n}<div class="mute">${x.k}</div></span></button>`}).join('')};
-V.plantinfo=i=>{const p=PLANTS[i];return head(p.n,1,bm('p:'+i))+`<div class="card glow center"><div class="big">${p.e}</div><h2 style="margin:0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
-V.pestinfo=i=>{const p=PESTS[i];return head(p.n,1,bm('d:'+i))+`<div class="card glow center"><div class="big">${p.e}</div><h2 style="margin:0">${p.n}</h2><div class="mute">${p.k}</div></div><div class="card"><b>Признаки</b><p>${p.i}</p><b>Как бороться</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div>`};
+V.plantinfo=i=>{const p=PLANTS[i];return head(p.n,1,bm('p:'+i))+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
+V.pestinfo=i=>{const p=PESTS[i];return head(p.n,1,bm('d:'+i))+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k}</div></div><div class="card"><b>Признаки</b><p>${p.i}</p><b>Как бороться</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div>`};
 // закладки и поиск
 V.marks=async()=>{const L=(await api('lessons')).items;
   const row=k=>{const [t,i]=k.split(':'),o=t==='l'?L.find(x=>x.id==i):t==='p'?PLANTS[i]:PESTS[i];if(!o)return'';return `<button class="les" onclick="go('${t==='l'?'lesson':t==='p'?'plantinfo':'pestinfo'}',${i})"><span class="n">${t==='l'?'📖':o.e}</span><span>${esc(o.title||o.n)}</span></button>`};
   return head('Закладки')+(me.bookmarks.length?me.bookmarks.map(row).join(''):'<div class="card center">Нажмите ☆ на уроке, растении или болезни, чтобы сохранить</div>')};
 let SL=[];
-const results=q=>{q=(q||'').toLowerCase().trim();if(!q)return'<div class="mute center">Введите запрос</div>';const o=[];
+const results=q=>{q=(q||'').toLowerCase().trim();if(!q)return'<div class="center emptySearch">'+art(9)+'<h2>Что хотите найти?</h2><p>Ищите по урокам, растениям, советам и словарю.</p></div>';const o=[];
   SL.filter(x=>x.title.toLowerCase().includes(q)).forEach(x=>o.push([`${x.locked?'🔒':'📖'} ${x.title}`,x.locked?"go('vip')":`go('lesson',${x.id})`]));
   PLANTS.forEach((x,i)=>(x.n+(x.i||'')+(x.c||[]).join()).toLowerCase().includes(q)&&o.push([`${x.e} ${x.n}`,`go('plantinfo',${i})`]));
   PESTS.forEach((x,i)=>(x.n+(x.i||'')+(x.c||[]).join()).toLowerCase().includes(q)&&o.push([`${x.e} ${x.n}`,`go('pestinfo',${i})`]));
   HACKS.forEach((x,i)=>(x[1]+x[2]).toLowerCase().includes(q)&&o.push([`💡 ${x[1]}`,"go('hacks')"]));DICT.forEach(x=>(x[0]+x[1]).toLowerCase().includes(q)&&o.push([`📖 ${x[0]}: ${x[1].slice(0,40)}…`,"go('dict')"]));
-  return o.length?o.slice(0,30).map(([t,a])=>`<button class="les" onclick="${a}">${esc(t)}</button>`).join(''):'<div class="card center">Ничего не найдено</div>'};
+  return o.length?o.slice(0,30).map(([t,a])=>`<button class="les" onclick="${a}">${art(illustration(t,9))}${esc(t)}</button>`).join(''):'<div class="card center">Ничего не найдено</div>'};
 V.search=async q=>{SL=(await api('lessons')).items;return head('Поиск')+`<input value="${esc(q||'')}" oninput="$('#sr').innerHTML=results(this.value)" placeholder="Что ищем?"><div id="sr">${results(q)}</div>`};
 // погода
 V.weather=async()=>{const city=me.profile?.city||'Москва';
@@ -582,7 +499,7 @@ let OB={place:[]};const PL=['Дача','Теплица','Балкон','Огор
 const tipsFor=()=>{const p=me.profile||{};return `${MON[new Date().getMonth()]} ${[].concat(p.place||[]).map(x=>PLACE[x]||'').join(' ')} ${LEVELT[p.level]||''}`};
 const obq=(k,t,o)=>`<div class="card"><b>${t}</b><div class="chips">${o.map(x=>`<button class="chip ${OB[k]===x?'on':''}" onclick="OB.${k}='${x}';draw()">${x}</button>`).join('')}</div></div>`;
 const togPl=i=>{const x=PL[i];OB.place=OB.place.includes(x)?OB.place.filter(y=>y!==x):[...OB.place,x];draw()};
-V.onboard=()=>`<h1>Добро пожаловать! 🌱</h1><div class="mute">Ответьте на три вопроса — без них приложение не откроется</div><div class="card"><b>1. Где вы выращиваете растения? (можно несколько)</b><div class="chips">${PL.map((x,i)=>`<button class="chip ${OB.place.includes(x)?'on':''}" onclick="togPl(${i})">${x}</button>`).join('')}</div></div>${obq('level','2. Ваш опыт?',['Новичок','Любитель','Опытный'])}<div class="card"><b>3. Ваш город или регион</b><input value="${esc(OB.city||'')}" oninput="OB.city=this.value" placeholder="Например, Краснодар"></div><button class="btn" onclick="saveOB()">Начать</button>`;
+V.onboard=()=>`<div class="onboardArt"></div><h1>Добро пожаловать!</h1><div class="mute">Расскажите о вашем участке, чтобы настроить рекомендации.</div><div class="card"><b>1. Где вы выращиваете растения? (можно несколько)</b><div class="chips">${PL.map((x,i)=>`<button class="chip ${OB.place.includes(x)?'on':''}" onclick="togPl(${i})">${x}</button>`).join('')}</div></div>${obq('level','2. Ваш опыт?',['Новичок','Любитель','Опытный'])}<div class="card"><b>3. Ваш город или регион</b><input value="${esc(OB.city||'')}" oninput="OB.city=this.value" placeholder="Например, Краснодар"></div><button class="btn" onclick="saveOB()">Начать</button>`;
 const saveOB = () => act(async () => {
   if (!OB.place.length || !OB.level || !(OB.city || '').trim()) {
     toast('Пожалуйста, заполните все поля: место, опыт и город', 1);
@@ -597,13 +514,20 @@ const saveOB = () => act(async () => {
     throw new Error('Не удалось сохранить профиль. Попробуйте еще раз.');
   }
 });
-V.home=()=>`<h1>Привет, ${esc(me.name)}!</h1><input placeholder="🔍 Поиск по урокам, растениям, болезням…" onkeydown="if(event.key==='Enter')go('search',this.value)"><div class="card tipc" style="margin-top:12px">🌤 <b>Совет:</b> ${esc(tipsFor())}</div><div class="card row"><span>💰 Монеты</span><span style="text-align:right"><b>${me.coins}</b></span></div><div class="grid" style="margin-top:10px">${[['lessons','📖','Уроки'],['tests','📝','Тесты'],['garden','🌱','Мой огород'],['plants','🌿','Энциклопедия'],['weather','🌦️','Погода'],['faq','❓','Вопросы и ответы'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы'],['vip','👑','VIP-клуб','vip'],['support','🛟','Поддержка'],['calendar','🗓️','Календарь']].map(([v,i,t,c])=>`<button class="tile ${c||''}" onclick="${['lessons','plants'].includes(v)?'tab':'go'}('${v}')"><i>${i}</i>${t}</button>`).join('')}</div>${me.vip?'':`<button class="banner" onclick="go('vip')"><i>👑</i><span>VIP-доступ<small>Все уроки и поддержка экспертов</small></span></button>`}${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`;
+V.home=()=>`<h1>Привет, ${esc(me.name)}!</h1><input placeholder="🔍 Поиск по урокам, растениям, болезням…" onkeydown="if(event.key==='Enter')go('search',this.value)"><div class="card tipc" style="margin-top:12px">🌤 <b>Совет:</b> ${esc(tipsFor())}</div><div id="homeNews"></div><div class="card row"><span>Монеты</span><span style="text-align:right"><b>${me.coins}</b></span></div><div class="grid" style="margin-top:10px">${[['lessons','📖','Уроки'],['tests','📝','Тесты'],['garden','🌱','Мой огород'],['plants','🌿','Энциклопедия'],['weather','🌦️','Погода'],['faq','❓','Вопросы и ответы'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы'],['vip','👑','VIP-клуб','vip'],['support','🛟','Поддержка'],['calendar','🗓️','Календарь']].map(([v,i,t,c])=>`<button class="tile ${c||''}" onclick="${['lessons','plants'].includes(v)?'tab':'go'}('${v}')"><i>${i}</i>${t}</button>`).join('')}</div>${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Все уроки и поддержка экспертов</small></span></button>`}${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`;
 // исправление: ответы в уроке сбрасывались, а на экране оставались выбранными
-const pickA=(qi,k)=>{LS.a[qi]=LS.l.quiz[qi].o[k];const y=window.scrollY;draw().then(()=>window.scrollTo(0,y))};
+const pickA=(qi,k)=>{
+ if(LS.submitting)return;
+ LS.a[qi]=LS.l.quiz[qi].o[k];
+ document.querySelectorAll('[data-question="'+qi+'"]').forEach((el,i)=>{
+   el.classList.toggle('pick',i===k);el.setAttribute('aria-pressed',i===k);
+ });
+ if(!LS.l.done)saveSlide(LS,LS.i);
+};
 // тесты
 let TS=null;
 V.tests=async()=>{const {items}=await api('tests');
-  const row=(t,i)=>`<button class="les" onclick="startTest(${t.id})"><span class="n">${t.gen?'⭐':i+1}</span><span>${esc(t.title)}<div class="mute">${t.section} • ${t.n} вопросов${t.best!=null?' • лучший: '+t.best+'/'+t.n:''}</div></span></button>`;
+  const row=(t,i)=>`<button class="les" onclick="startTest(${t.id})">${art(illustration(t.title,t.gen?15:9))}<span>${esc(t.title)}<div class="mute">${t.section} • ${t.n} вопросов${t.best!=null?' • лучший: '+t.best+'/'+t.n:''}</div></span></button>`;
   return head('Тесты')+'<div class="mute">Тест засчитывается, если верно минимум половина ответов. Монеты начисляются за улучшение результата.</div>'+[['Начинающий','🌱'],['Любитель','🌿'],['Мастер','🌳']].map(([l,e])=>`<h2>${e} ${l}</h2>`+items.filter(t=>t.level===l).map((t,i,a)=>row(t,a.slice(0,i).filter(x=>!x.gen).length)).join('')).join('')};
 const startTest=id=>act(async()=>{TS={t:await api('test',{id}),i:0,a:[],res:null,busy:0};go('testrun')});
 V.testrun=()=>{const {t,i}=TS;
@@ -617,14 +541,14 @@ const ansT=k=>act(async()=>{if(TS.busy)return;TS.busy=1;
   draw()});
 // вопросы и ответы
 const FAQ=[['Как пройти урок?','Откройте «Уроки», выберите урок и листайте слайды кнопкой «Далее». В конце ответьте верно минимум на 2 из 3 вопросов — тогда урок засчитается.'],['Как заработать монеты?','За каждый новый засчитанный урок начисляются монеты, а в тестах — за улучшение результата. Повторное прохождение монет не даёт.'],['Как получить VIP?','«VIP-клуб» → «Купить VIP» или введите промокод в «Профиль» → «Ввести промокод».'],['Что даёт VIP?','Все уроки ({n} и новые по мере выхода), всю энциклопедию, поддержку экспертов с фото, эксклюзивные PDF и золотой значок.'],['Как активировать промокод?','Профиль → «Ввести промокод» или команда /promo КОД в боте. Каждый код можно использовать один раз.'],['Как работают тесты?','Раздел «Тесты»: 16 тематических и 3 общих (лёгкий, средний, сложный). После теста вы увидите разбор ошибок.'],['Как задать вопрос эксперту?','Раздел «Поддержка» (только VIP). К сообщению можно приложить фото растения.'],['Как добавить растение в огород?','«Энциклопедия» → растение → «Добавить в мой огород». Мы напомним о поливе.'],['Как работает поиск?','Нажмите 🔍 вверху любого экрана и введите название урока, растения или болезни.'],['Что такое закладки?','Нажмите ☆ на уроке, растении или болезни — они сохранятся в разделе «Закладки».']];
-V.faq=()=>head('Вопросы и ответы')+`<button class="btn" onclick="tab('home');setTimeout(startTour,700)">🐹 Экскурсия с землеройкой</button>`+FAQ.map(([q,a])=>`<details class="card"><summary><b>${q}</b></summary><p>${a.replace('{n}',me.total)}</p></details>`).join('');
+V.faq=()=>head('Вопросы и ответы')+`<button class="btn" onclick="tab('home');setTimeout(startTour,300)">🐞 Экскурсия с божьей коровкой</button>`+FAQ.map(([q,a])=>`<details class="card"><summary><b>${q}</b></summary><p>${a.replace('{n}',me.total)}</p></details>`).join('');
 // ---- v5 ----
 const rv=r=>r.review.map((x,i)=>`<div class="card ${x.ok?'okc':'badc'}"><b>${i+1}. ${esc(x.q)}</b><p>${x.ok?'✅ Верно':'❌ Ваш ответ'}: ${esc(x.mine||'—')}</p>${x.ok?'':`<p>✅ Правильный ответ: ${esc(x.right)}</p>`}</div>`).join('');
 const ABV='АБВГ';
 V.lesson=async id=>{if(!LS||LS.l.id!==id)LS={l:await api('lesson',{id}),i:0,a:[],res:null};if(LS.res)return lessonRes();
-  const {l,i}=LS,sl=[...l.sections.map(([h,t],k)=>[ICO[k%5]+' '+h,t]),['🤯 Интересный факт',l.fact],['💡 Совет эксперта',l.tip]],n=sl.length,hd=head('Урок',1,bm('l:'+id));
-  if(i<n)return hd+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow"><b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
-  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2 из 3. Иначе урок не засчитывается и его нужно пройти заново.</div>`+l.quiz.map((q,qi)=>`<div class="qbox"><small>ВОПРОС ${qi+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans ${LS.a[qi]===x?'pick':''}" onclick="pickA(${qi},${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
+  const {l,i}=LS,sl=[...l.sections.map(([h,t],k)=>[h,t]),['🤯 Интересный факт',l.fact],['💡 Совет эксперта',l.tip]],n=sl.length,hd=head('Урок',1,bm('l:'+id));
+  if(i<n)return hd+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><p style="font-size:17px">${esc(sl[i][1])}</p></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
+  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2 из 3. Иначе урок не засчитывается и его нужно пройти заново.</div>`+l.quiz.map((q,qi)=>`<div class="qbox"><small>ВОПРОС ${qi+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans ${LS.a[qi]===x?'pick':''}" data-question="${qi}" aria-pressed="${LS.a[qi]===x}" onclick="pickA(${qi},${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
 const lessonRes=()=>{const r=LS.res;return head('Результат урока')+`<div class="card center ${r.passed?'glow':''}"><div class="big">${r.passed?'✅':'❌'}</div><h2>${r.passed?'Урок засчитан':'Урок не засчитан'}</h2>${r.repeat?'<p class="mute">Вы уже проходили этот урок: монеты за повторное прохождение не начисляются.</p>':''}<div class="mute">Верно ${r.score} из ${r.total}. Нужно минимум 2.${r.gain?` Награда: +${r.gain} 💰`:''}</div>${r.passed?'':'<p><b>Перечитайте слайды и пройдите урок заново.</b></p>'}</div><h2>Разбор ответов</h2>`+rv(r)+(r.passed?'<button class="btn" onclick="LS=null;back()">К урокам</button>':'<button class="btn" onclick="LS=null;draw()">🔁 Перепройти урок</button>')};
 const submitL=()=>act(async()=>{if(![0,1,2].every(i=>LS.a[i]))throw new Error('Ответьте на все три вопроса');
   const lesson=LS;
@@ -641,7 +565,7 @@ V.testrun=()=>{const {t,i}=TS;
 V.plants=()=>{const P=S2.pt==='Растения',src=(P?PLANTS:PESTS).map((x,i)=>[x,i]).filter(([x])=>P||(S2.pt==='Болезни'?x.k==='Болезнь':x.k==='Вредитель'));let last='';
   return head('Энциклопедия')+chips('pt',['Растения','Болезни','Вредители'])+`<div class="mute">Записей: ${src.length}</div>`+src.sort((a,b)=>a[0].n.localeCompare(b[0].n,'ru')).map(([x,i])=>{const L=x.n[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'';return h+`<button class="les" onclick="go('${P?'plantinfo':'pestinfo'}',${i})"><span class="n">${x.e}</span><span>${x.n}<div class="mute">${x.k}</div></span></button>`}).join('')};
 // PDF
-V.files=async()=>{const {items}=await api('files'),row=f=>`<button class="les" onclick="${f.vip&&!me.vip?"go('vip')":`getPdf('${f.id}')`}"><span class="n">📄</span><span>${esc(f.title)}</span><span class="tag ${f.vip?'v':''}">${f.vip?(me.vip?'VIP':'🔒 VIP'):'Бесплатно'}</span></button>`;
+V.files=async()=>{const {items}=await api('files'),row=f=>`<button class="les" onclick="${f.vip&&!me.vip?"go('vip')":`getPdf('${f.id}')`}">${art(illustration(f.title,9))}<span>${esc(f.title)}</span><span class="tag ${f.vip?'v':''}">${f.vip?(me.vip?'VIP':'🔒 VIP'):'Бесплатно'}</span></button>`;
   return head('Материалы')+'<div class="mute">PDF приходит вам в чат с ботом</div><h2>Бесплатно</h2>'+items.filter(f=>!f.vip).map(row).join('')+`<h2>Для VIP (${items.filter(f=>f.vip).length})</h2>`+items.filter(f=>f.vip).map(row).join('')};
 // погода
 const WC={0:['☀️','Ясно'],1:['🌤','Преимущественно ясно'],2:['⛅','Переменная облачность'],3:['☁️','Пасмурно'],45:['🌫','Туман'],48:['🌫','Изморозевый туман'],51:['🌦','Лёгкая морось'],53:['🌦','Морось'],55:['🌧','Сильная морось'],56:['🌧','Ледяная морось'],57:['🌧','Ледяная морось'],61:['🌧','Небольшой дождь'],63:['🌧','Дождь'],65:['🌧','Сильный дождь'],66:['🌧','Ледяной дождь'],67:['🌧','Ледяной дождь'],71:['🌨','Небольшой снег'],73:['❄️','Снег'],75:['❄️','Сильный снег'],77:['❄️','Снежные зёрна'],80:['🌦','Ливень'],81:['🌧','Сильный ливень'],82:['⛈','Очень сильный ливень'],85:['🌨','Снегопад'],86:['🌨','Сильный снегопад'],95:['⛈','Гроза'],96:['⛈','Гроза с градом'],99:['⛈','Сильная гроза с градом']};
@@ -653,10 +577,10 @@ async function loadWX(){const city=me.profile?.city||'Москва';
   return WX={name,d:w.daily,h:w.hourly}}
 const dayTips=(mn,mx,p,pp,wind,uv)=>{const t=[];if(mn<=1)t.push('❄️ Ожидается заморозок: укройте рассаду и всходы агроволокном, с вечера полейте почву тёплой водой.');if(mx>=28)t.push('🔥 Жара: поливайте утром или вечером, притените рассаду, замульчируйте грядки.');if(p>=3||pp>=70)t.push('🌧 Вероятны осадки: полив не нужен, отложите опрыскивание и подкормки.');if(wind>=10)t.push('💨 Сильный ветер: подвяжите высокие растения, не опрыскивайте.');if(uv>=6)t.push('😎 Высокий УФ-индекс: притените молодую рассаду в полдень.');if(!t.length)t.push('✅ Хороший день для работ: пересадка, прополка, подкормка, плановый полив.');return t};
 V.weather=async()=>{const w=await loadWX();if(!w)return head('Погода')+`<div class="card center">Город «${esc(me.profile?.city||'')}» не найден.</div>${cityBox()}`;const d=w.d;
-  return head('Погода для огорода')+`<div class="mute">📍 ${esc(w.name)} • нажмите на день, чтобы увидеть подробности</div>`+d.time.map((t,i)=>{const [e,txt]=wc(d.weather_code[i]);return `<button class="card wday" onclick="go('wday',${i})"><div class="row"><b>${e} ${dt(t,{weekday:'short',day:'numeric',month:'short'})}</b><span style="text-align:right">${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C</span></div><div class="mute">${txt} • осадки ${d.precipitation_sum[i]} мм ›</div></button>`}).join('')+cityBox()};
+  return head('Погода для огорода')+`<div class="mute">📍 ${esc(w.name)} • нажмите на день, чтобы увидеть подробности</div>`+d.time.map((t,i)=>{const [e,txt]=wc(d.weather_code[i]);return `<button class="card wday" onclick="go('wday',${i})">${weatherArt(d.weather_code[i])}<div class="row"><b> ${dt(t,{weekday:'short',day:'numeric',month:'short'})}</b><span style="text-align:right">${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C</span></div><div class="mute">${txt} • осадки ${d.precipitation_sum[i]} мм ›</div></button>`}).join('')+cityBox()};
 V.wday=async i=>{if(!WX&&!await loadWX())return head('Погода')+'<div class="card center">Нет данных</div>';const {d,h,name}=WX,[e,txt]=wc(d.weather_code[i]),S=(l,v)=>`<div class="stat2"><small>${l}</small><b>${v}</b></div>`;
   const hrs=[0,3,6,9,12,15,18,21].map(k=>`<div class="hr"><b>${String(k).padStart(2,'0')}:00</b><div>${R(h.temperature_2m[i*24+k])}°</div><div class="mute">💧${h.precipitation_probability[i*24+k]??0}%</div></div>`).join('');
-  return head(dt(d.time[i],{weekday:'long',day:'numeric',month:'long'}))+`<div class="card glow center"><div class="big">${e}</div><h2 style="margin:0">${txt}</h2><div class="mute">📍 ${esc(name)}</div></div><div class="stats">${S('Температура',`${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C`)}${S('Ощущается как',`${R(d.apparent_temperature_min[i])}…${R(d.apparent_temperature_max[i])} °C`)}${S('Осадки',`${d.precipitation_sum[i]} мм`)}${S('Вероятность осадков',`${d.precipitation_probability_max[i]??0}%`)}${S('Ветер',`${R(d.wind_speed_10m_max[i])} м/с`)}${S('Порывы',`${R(d.wind_gusts_10m_max[i])} м/с`)}${S('Восход',d.sunrise[i].slice(11,16))}${S('Закат',d.sunset[i].slice(11,16))}${S('Солнце',`${(d.sunshine_duration[i]/3600).toFixed(1)} ч`)}${S('УФ-индекс',R(d.uv_index_max[i]))}</div><h2>По часам</h2><div class="hrs">${hrs}</div><h2>Что делать в огороде</h2>`+dayTips(d.temperature_2m_min[i],d.temperature_2m_max[i],d.precipitation_sum[i],d.precipitation_probability_max[i]??0,d.wind_speed_10m_max[i],d.uv_index_max[i]??0).map(x=>`<div class="card">${x}</div>`).join('')};
+  return head(dt(d.time[i],{weekday:'long',day:'numeric',month:'long'}))+`<div class="card glow center"><div class="skyArt">${weatherArt(d.weather_code[i])}</div><h2 style="margin:0">${txt}</h2><div class="mute">📍 ${esc(name)}</div></div><div class="stats">${S('Температура',`${R(d.temperature_2m_min[i])}…${R(d.temperature_2m_max[i])} °C`)}${S('Ощущается как',`${R(d.apparent_temperature_min[i])}…${R(d.apparent_temperature_max[i])} °C`)}${S('Осадки',`${d.precipitation_sum[i]} мм`)}${S('Вероятность осадков',`${d.precipitation_probability_max[i]??0}%`)}${S('Ветер',`${R(d.wind_speed_10m_max[i])} м/с`)}${S('Порывы',`${R(d.wind_gusts_10m_max[i])} м/с`)}${S('Восход',d.sunrise[i].slice(11,16))}${S('Закат',d.sunset[i].slice(11,16))}${S('Солнце',`${(d.sunshine_duration[i]/3600).toFixed(1)} ч`)}${S('УФ-индекс',R(d.uv_index_max[i]))}</div><h2>По часам</h2><div class="hrs">${hrs}</div><h2>Что делать в огороде</h2>`+dayTips(d.temperature_2m_min[i],d.temperature_2m_max[i],d.precipitation_sum[i],d.precipitation_probability_max[i]??0,d.wind_speed_10m_max[i],d.uv_index_max[i]??0).map(x=>`<div class="card">${x}</div>`).join('')};
 
 // ---- v6: главный экран по макету, «Ещё», уроки ----
 const root2=['home','garden','calendar','lessons','more'];
@@ -674,24 +598,24 @@ async function homeWeather(slot){
   const cur=await forecast.promise;
   if(!cur||!slot.isConnected)return;
   const adv=cur?(cur.temperature_2m<=1?'Заморозок: укройте рассаду':cur.temperature_2m>=28?'Жарко: поливайте вечером':cur.wind_speed_10m>=10?'Сильный ветер: подвяжите растения':'Отличные условия для работ в огороде'):'';
-  slot.innerHTML=`<button class="wcard" onclick="go('weather')"><span class="wi">${wc(cur.weather_code)[0]}</span><b class="wt">${cur.temperature_2m>0?'+':''}${R(cur.temperature_2m)}°</b><div><b>${wc(cur.weather_code)[1]}</b><div class="mute">Влажность ${R(cur.relative_humidity_2m)}%</div><div class="mute">Ветер ${R(cur.wind_speed_10m)} м/с</div></div><div class="adv">🌱 ${adv}</div></button>`;
+  slot.innerHTML=`<button class="wcard" onclick="go('weather')">${weatherArt(cur.weather_code)}<b class="wt">${cur.temperature_2m>0?'+':''}${R(cur.temperature_2m)}°</b><div><b>${wc(cur.weather_code)[1]}</b><div class="mute">Влажность ${R(cur.relative_humidity_2m)}%</div><div class="mute">Ветер ${R(cur.wind_speed_10m)} м/с</div></div><div class="adv">${adv}</div></button>`;
 }
 V.home=async()=>{const {items}=await api('plants'),now=Date.now(),end=new Date().setHours(23,59,59,999);
   const tasks=items.map(p=>({p,nx:p.last+p.every*864e5})).filter(x=>x.nx<=end+864e5).sort((a,b)=>a.nx-b.nx).slice(0,3);
   return `<header class="gardenTop">
-<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="12" fill="#10634f"/><path fill="#def6a8" d="M17 25Q5 24 6 12Q18 12 17 25M18 21Q16 6 30 7Q30 20 18 21"/><path stroke="white" stroke-width="2" d="M18 29V19"/></svg>
+${art(4)}
 <strong>СадоВест</strong>
-<button class="ib" aria-label="Поиск" onclick="go('search','')"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+<button class="ib" aria-label="Настройки" onclick="go('settings')">${glyph('settings')}</button><button class="ib" aria-label="Поиск" onclick="go('search','')"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button class="ib" aria-label="Профиль" onclick="go('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></button></header>
 <div class="hero"><div class="hbody"><small>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Мой огород</h1>
 <button class="hbtn" onclick="tab('garden')">Мои грядки <span>→</span></button></div></div>
 <div class="sh"><h2>Ближайшие дела</h2><button class="lnk" onclick="tab('calendar')">Все задачи →</button></div>
-${tasks.length?tasks.map(({p,nx})=>`<div class="tk"><button class="chk" aria-label="Отметить полив · ${esc(p.name)}" onclick="plant('plant_water',${p.id},${p.last})"></button><div><b>${esc(p.name)}</b><span class="mute">Полив · ${waterDue(nx)}</span></div></div>`).join(''):'<div class="card center mute">Добавьте растения в «Мои грядки», и задачи по поливу появятся здесь</div>'}
+${tasks.length?tasks.map(({p,nx})=>`<div class="tk">${art(illustration(p.name))}<button class="chk" aria-label="Отметить полив · ${esc(p.name)}" onclick="plant('plant_water',${p.id},${p.last})"></button><div><b>${esc(p.name)}</b><span class="mute">Полив · ${waterDue(nx)}</span></div></div>`).join(''):'<div class="card center mute">Добавьте растения в «Мои грядки», и задачи по поливу появятся здесь</div>'}
 <div id="forecast"></div>
-<h2 class="quickTitle">Разделы</h2><div class="qt"><button aria-label="Мои культуры" onclick="tab('garden')"><img src="/img/tiles/garden.webp" alt=""><span>Мои культуры</span></button><button aria-label="Календарь работ" onclick="tab('calendar')"><img src="/img/tiles/calendar.webp" alt=""><span>Календарь работ</span></button><button aria-label="Болезни и вредители" onclick="S2.pt='Болезни';go('plants')"><img src="/img/tiles/pests.webp" alt=""><span>Болезни и вредители</span></button><button aria-label="Уроки и советы" onclick="tab('lessons')"><img src="/img/tiles/lessons.webp" alt=""><span>Уроки и советы</span></button></div>
-${me.vip?'':`<button class="banner" onclick="go('vip')"><i>👑</i><span>VIP-доступ<small>Расширенные уроки и поддержка экспертов</small></span></button>`}
-<div class="card row"><span>💰 Монеты</span><span style="text-align:right"><b>${me.coins}</b></span></div>
-<div class="card tipc">🌤 <b>Совет:</b> ${esc(tipsFor())}</div>`};
+<h2 class="quickTitle">Быстрый доступ</h2><div class="qt"><button aria-label="Мои культуры" onclick="tab('garden')">${art(7)}<span>Мои культуры</span></button><button aria-label="Календарь работ" onclick="tab('calendar')">${art(10)}<span>Календарь работ</span></button><button aria-label="Болезни и вредители" onclick="S2.pt='Болезни';go('plants')">${art(6)}<span>Болезни и вредители</span></button><button aria-label="Уроки и советы" onclick="tab('lessons')">${art(9)}<span>Уроки и советы</span></button></div>
+${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Расширенные уроки и поддержка экспертов</small></span></button>`}
+<div id="homeNews"></div><div class="card row"><span>Монеты</span><span style="text-align:right"><b>${me.coins}</b></span></div>
+<div class="card tipc">${art(4)} <b>Совет дня</b><br> ${esc(tipsFor())}</div>`};
 V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['faq','❓','Вопросы и ответы'],...(me.admin?[['admin','⚙️','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="go('${v}')"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
 // Для каждого аккаунта храним позиции, без текстов VIP-уроков.
 function readSlides(){
@@ -722,9 +646,14 @@ function courseResults(){
     (courseStatus!=='Доступные'||!l.locked)&&(courseStatus!=='Пройденные'||l.done)&&
     (courseStatus!=='Не пройдены'||!l.done)&&(S2.lv==='Все'||S2.lv===l.level));
   if(!list.length)return '<div class="card center">Таких уроков не нашлось<button class="btn ghost" onclick="resetCourses()">Сбросить фильтры</button></div>';
-  const row=l=>`<button class="les ${l.locked?'lock':''}" onclick="${l.locked?"go('vip')":`go('lesson',${l.id})`}"><span class="n">${l.done?'✓':l.id}</span><span>${esc(l.title)}</span><span class="tag ${l.free?'':'v'}">${l.free?'Бесплатно':l.locked?'🔒 VIP':'VIP'}</span></button>`;
+  const row=l=>`<button class="les ${l.locked?'lock':''}" onclick="${l.locked?"go('vip')":`go('lesson',${l.id})`}">${art(illustration(l.title,9))}<span><small class="lessonNo">${l.done?'Пройдено · ':''}Урок ${l.id}</small>${esc(l.title)}</span><span class="tag ${l.free?'':'v'}">${l.free?'Бесплатно':l.locked?'🔒 VIP':'VIP'}</span></button>`;
   const groups=courseStatus==='Новые'?[['Новые уроки',list]]:levels.map(l=>[l,list.filter(i=>i.level===l)]);
-  return groups.filter(([,ls])=>ls.length).map(([level,ls])=>`<h2>${level} · ${ls.length}</h2><div class="catalog">${ls.map(row).join('')}</div>`).join('');
+  const ordered=groups.flatMap(g=>g[1]);
+  return chunk('courses',ordered,(l,i)=>{
+    const title=courseStatus==='Новые'?'Новые уроки':l.level;
+    const first=!i||(courseStatus!=='Новые'&&ordered[i-1].level!==l.level);
+    return (first?`<h2>${title} · ${courseStatus==='Новые'?list.length:groups.find(g=>g[0]===title)[1].length}</h2>`:'')+row(l)
+  },20);
 }
 function filterCourses(status=courseStatus){
   courseStatus=status;
@@ -746,34 +675,44 @@ V.lessons=async()=>{
   const next=saved&&items.find(l=>l.id===saved.id);
   return head('Уроки',0)+`<div class="study"><strong>Мой прогресс</strong><span>${count} из ${items.length}</span><progress value="${count}" max="${items.length}"></progress>
     ${next?`<button class="resume" onclick="go('lesson',${next.id})"><small>Продолжить · ${saved.i>=saved.n?'Вопросы':'Слайд '+(saved.i+1)+' из '+saved.n}</small><strong>${esc(next.title)}&nbsp;→</strong></button>`:''}</div>
-    <input type="search" id="courseSearch" placeholder="Название или номер урока" aria-label="Поиск уроков" value="${esc(courseQuery)}" oninput="filterCourses()">
+    <input type="search" id="courseSearch" placeholder="Поиск по названию или номеру" aria-label="Поиск уроков" value="${esc(courseQuery)}" oninput="queueCourseSearch(this)">
     <div class="chips courseFilters">${['Все','Новые','Доступные','Пройденные','Не пройдены'].map(t=>`<button class="chip ${t===courseStatus?'on':''}" aria-pressed="${t===courseStatus}" data-course="${t}" onclick="filterCourses(this.dataset.course)">${t}</button>`).join('')}
     <select id="courseLevel" aria-label="Уровень" onchange="filterCourses()">${['Все','Начинающий','Любитель','Мастер'].map(t=>`<option value="${t}" ${t===S2.lv?'selected':''}>${t==='Все'?'Все уровни':t}</option>`).join('')}</select></div>
-    <div id="courseList">${courseResults()}</div>`};
+    <div id="courseList" class="catalog">${courseResults()}</div>`};
 // ---- v7: настройки, звук, тема, календарь, лайфхаки, словарь ----
-const SET={sound:true,vibe:true,theme:'light',fs:'m',motion:true,toured:false};
+const SET={lite:false,sound:true,vibe:true,theme:'light',fs:'m',motion:true,toured:false};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('sv_set2')||'{}'))}catch{}
 const saveSet=()=>{try{localStorage.setItem('sv_set2',JSON.stringify(SET))}catch{}};
-function applySet(){const dark=SET.theme==='dark'||(SET.theme==='auto'&&(tg?.colorScheme==='dark'||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)));
-  document.documentElement.dataset.theme=dark?'dark':'light';document.body.classList.toggle('nomo',!SET.motion);document.body.classList.remove('fs-s','fs-l');if(SET.fs!=='m')document.body.classList.add('fs-'+SET.fs);try{tg?.setHeaderColor?.(dark?'#04120c':'#ecfdf5');tg?.setBackgroundColor?.(dark?'#04120c':'#ecfdf5')}catch{}}
+const autoScheme=matchMedia('(prefers-color-scheme: dark)');
+autoScheme.addEventListener?.('change',()=>{if(SET.theme==='auto')applySet()});
+tg?.onEvent?.('themeChanged',()=>{if(SET.theme==='auto')applySet()});
+function applySet(){const dark=SET.theme==='dark'||(SET.theme==='auto'&&(tg?.colorScheme?tg.colorScheme==='dark':autoScheme.matches));
+  document.documentElement.dataset.theme=dark?'dark':'light';document.body.classList.toggle('nomo',!SET.motion||!!SET.lite);document.documentElement.classList.toggle('lite',!!SET.lite);document.body.classList.remove('fs-s','fs-l');if(SET.fs!=='m')document.body.classList.add('fs-'+SET.fs);try{tg?.setHeaderColor?.(dark?'#101414':'#f7f8f6');tg?.setBackgroundColor?.(dark?'#101414':'#f7f8f6')}catch{}}
 let AC=null;
-function beep(f=520,d=.07,type='sine',v=.07){if(!SET.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch{}}
+function beep(f=520,d=.07,type='sine',v=.07){if(!SET.sound||SET.lite)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch{}}
 const SND={tap:()=>beep(520),nav:()=>beep(700,.06,'triangle'),pick:()=>beep(430,.05,'square',.035),ok:()=>{beep(660,.09);setTimeout(()=>beep(880,.14),90)},bad:()=>beep(170,.22,'sawtooth',.05),reward:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110)),
   key:k=>k==='Enter'?beep(880,.08,'triangle'):k==='Backspace'?beep(300,.05,'sawtooth',.04):k===' '?beep(400,.04,'triangle',.04):beep(480+(k.charCodeAt(0)%12)*18,.03,'square',.03)};
-document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(!b)return;const c=b.className||'';SND[b.closest('nav')?'nav':/chip|ans|les/.test(c)?'pick':'tap']();if(SET.vibe)try{tg?.HapticFeedback?.impactOccurred('light')}catch{}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(!b)return;const c=b.className||'';SND[b.closest('nav')?'nav':/chip|ans|les/.test(c)?'pick':'tap']();if(SET.vibe&&!SET.lite)try{tg?.HapticFeedback?.impactOccurred('light')}catch{}},true);
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key.length>0)SND.key(e.key)},true);
 // календарь огородника
 let CM=new Date().getMonth();
 V.calendar=async()=>{const {items}=await api('plants');
   return head('Календарь огородника')+`<div class="hrs mchips">${MN.map((m,i)=>`<button class="chip ${i===CM?'on':''}" onclick="CM=${i};draw()">${m}</button>`).join('')}</div>`
   +`<button class="btn" onclick="go('moon')">🌙 Лунный календарь</button>`+(items.length?`<div class="card glow"><b>💧 Мои растения: когда полить</b>${items.map(p=>{const nx=p.last+p.every*864e5;return `<div class="row" style="margin-top:6px"><span>${esc(p.name)}</span><span style="text-align:right;color:${nx<Date.now()?'var(--red)':'inherit'}">${waterDue(nx)}</span></div>`}).join('')}</div>`:'')
-  +CATS.map(([e,t,d],k)=>`<div class="card sec" style="--d:${k*.04}s"><b>${e} ${t}</b><div class="mute">${d}</div><p>${esc(CAL[CM][k])}</p></div>`).join('')};
+  +CATS.map(([e,t,d],k)=>`<div class="card sec" style="--d:${k*.04}s">${art([7,4,8,0,14,6,11][k]??7)}<b>${t}</b><div class="mute">${d}</div><p>${esc(CAL[CM][k])}</p></div>`).join('')};
 // лайфхаки
 V.hacks=()=>head('Лайфхаки')+chips('hc',['Все',...HCATS])+HACKS.map((h,i)=>[h,i]).filter(([h])=>S2.hc==='Все'||h[0]===S2.hc).map(([h,i])=>`<div class="card hk"><small>${h[0]}</small><div class="row"><b style="flex:5">💡 ${esc(h[1])}</b>${bm('h:'+i)}</div><p style="margin:6px 0 0">${esc(h[2])}</p></div>`).join('');
 S2.hc='Все';
 // словарь огородника
 V.dict=()=>head('Словарь огородника')+'<div class="mute">Термины простыми словами</div><input placeholder="Найти термин…" oninput="$(\'#dl\').innerHTML=dictList(this.value)"><div id="dl">'+dictList('')+'</div>';
-const dictList=q=>{q=(q||'').toLowerCase();let last='';return [...DICT].sort((a,b)=>a[0].localeCompare(b[0],'ru')).filter(([t,d])=>!q||(t+d).toLowerCase().includes(q)).map(([t,d])=>{const L=t[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'';return h+`<details class="card"><summary><b>${esc(t)}</b></summary><p>${esc(d)}</p></details>`}).join('')||'<div class="card center">Ничего не найдено</div>'};
+const dictionary=[...DICT].sort((a,b)=>a[0].localeCompare(b[0],'ru'));
+const dictList=q=>{
+  q=(q||'').toLowerCase();let last='';
+  return chunk('terms',dictionary.filter(([t,d])=>!q||(t+d).toLowerCase().includes(q)),([t,d])=>{
+    const L=t[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'';
+    return h+`<details class="card"><summary>${art(illustration(t,9))}<b>${esc(t)}</b></summary><p>${esc(d)}</p></details>`
+  })||'<div class="card center">Ничего не найдено</div>'
+};
 // настройки
 const tog=(k,on)=>`<button class="tg ${on?'on':''}" role="switch" aria-checked="${on}" onclick="setS('${k}',${!on})"><i></i></button>`;
 const setS=(k,v)=>{SET[k]=v;saveSet();applySet();draw('soft')};
@@ -783,7 +722,7 @@ V.settings=()=>head('Настройки')+`<div class="card"><div class="sw"><sp
 <div class="card"><b>🔠 Размер текста</b><div class="chips">${[['s','Мелкий'],['m','Обычный'],['l','Крупный']].map(([v,t])=>`<button class="chip ${SET.fs===v?'on':''}" onclick="setS('fs','${v}')">${t}</button>`).join('')}</div></div>
 <div class="card"><div class="sw"><span>✨ Анимации</span>${tog('motion',SET.motion)}</div></div><div class="card"><div class="sw"><span>🔔 Уведомления в Telegram</span><button class="tg ${me.notify?'on':''}" role="switch" aria-checked="${me.notify}" onclick="setN(${!me.notify})"><i></i></button></div><div class="mute">Напоминания о поливе и об окончании VIP</div></div>
 <div class="card"><b>📍 Город: ${esc(me.profile?.city||'не указан')}</b><input id="wc" placeholder="Новый город"><button class="btn sm" style="margin-top:8px" onclick="setCity()">Сохранить город</button></div>
-<button class="btn" onclick="tab('home');setTimeout(startTour,700)">🐹 Экскурсия с землеройкой</button><button class="btn ghost" onclick="Object.assign(SET,{sound:true,vibe:true,theme:'light',fs:'m',motion:true});saveSet();applySet();draw('soft')">Сбросить настройки</button><div class="mute center" style="margin-top:12px">СадоВест • настройки хранятся на этом устройстве</div>`;
+<button class="btn" onclick="tab('home');setTimeout(startTour,300)">🐞 Экскурсия с божьей коровкой</button><button class="btn ghost" onclick="Object.assign(SET,{sound:true,vibe:true,theme:'light',fs:'m',motion:true});saveSet();applySet();draw('soft')">Сбросить настройки</button><div class="mute center" style="margin-top:12px">СадоВест • настройки хранятся на этом устройстве</div>`;
 // «Ещё»
 V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['moon','🌙','Лунный календарь'],['hacks','💡','Лайфхаки'],['dict','📖','Словарь огородника'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['settings','⚙️','Настройки'],['faq','❓','Вопросы и ответы'],...(me.admin?[['admin','🛠','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="go('${v}')"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
 // закладки (уроки, растения, болезни, лайфхаки)
@@ -799,7 +738,7 @@ const _pi=V.plantinfo,_di=V.pestinfo;
 V.plantinfo=i=>encOk('p'+i)?_pi(i):V.vip();
 V.pestinfo=i=>encOk('d'+i)?_di(i):V.vip();
 // лайфхаки: нажмите на карточку, чтобы раскрыть подробности
-V.hacks=()=>head('Лайфхаки')+'<div class="mute">Нажмите на лайфхак, чтобы прочитать подробно</div>'+chips('hc',['Все',...HCATS])+HACKS.map((h,i)=>[h,i]).filter(([h])=>S2.hc==='Все'||h[0]===S2.hc).map(([h,i])=>`<details class="card hk lh"><summary><small>${h[0]}</small><div><b>💡 ${esc(h[1])}</b></div><div class="mute">${esc(h[2])}</div></summary><div class="wd"><b>Подробно:</b><p style="margin:6px 0 0">${esc(h[3]||'')}</p></div>${bm('h:'+i)}</details>`).join('');
+V.hacks=()=>head('Лайфхаки')+'<div class="mute">Нажмите на лайфхак, чтобы прочитать подробно</div>'+chips('hc',['Все',...HCATS])+chunk('tips',HACKS.map((h,i)=>[h,i]).filter(([h])=>S2.hc==='Все'||h[0]===S2.hc),([h,i])=>`<details class="card hk lh"><summary>${art(illustration(h[1],8))}<small>${h[0]}</small><div><b>${esc(h[1])}</b></div><div class="mute">${esc(h[2])}</div></summary><div class="wd"><b>Подробно:</b><p style="margin:6px 0 0">${esc(h[3]||'')}</p></div>${bm('h:'+i)}</details>`);
 // слайд «Новые слова» в уроке
 V.lesson=async id=>{
   if(!LS||LS.l.id!==id){
@@ -810,11 +749,11 @@ V.lesson=async id=>{
   }
   if(LS.res)return lessonRes();
   const {l,i}=LS,W=(l.words||[]).map(w=>[w,(DICT.find(d=>d[0]===w)||[])[1]]).filter(x=>x[1]),
-  sl=[...l.sections.map(([h,t],k)=>[ICO[k%5]+' '+h,esc(t)]),['🤯 Интересный факт',esc(l.fact)],['💡 Совет эксперта',esc(l.tip)],...(W.length?[['📚 Новые слова из урока',W.map(([w,d])=>`<div class="wd"><b>${esc(w)}</b> — ${esc(d)}</div>`).join('')]]:[])],n=sl.length,hd=head('Урок',1,bm('l:'+id))+(i?'<button class="lnk restart" onclick="restartSlides()">С начала</button>':'');
+  sl=[...l.sections.map(([h,t],k)=>[h,esc(t)]),['🤯 Интересный факт',esc(l.fact)],['💡 Совет эксперта',esc(l.tip)],...(W.length?[['📚 Новые слова из урока',W.map(([w,d])=>`<div class="wd"><b>${esc(w)}</b> — ${esc(d)}</div>`).join('')]]:[])],n=sl.length,hd=head('Урок',1,bm('l:'+id))+(i?'<button class="lnk restart" onclick="restartSlides()">С начала</button>':'');
   if(i>n){LS.i=0;LS.a=[];forgetSlide(l.id);return V.lesson(id)}
   if(!l.done){if(i)saveSlide(LS,n);else forgetSlide(l.id)}
-  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Повторное прохождение не даёт монет.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow"><b style="font-size:19px">${sl[i][0]}</b><div style="font-size:17px;margin-top:6px">${sl[i][1]}</div></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
-  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2 из 3. Иначе урок не засчитывается и его нужно пройти заново.</div>`+l.quiz.map((q,qi)=>`<div class="qbox"><small>ВОПРОС ${qi+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans ${LS.a[qi]===x?'pick':''}" onclick="pickA(${qi},${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
+  if(i<n)return hd+(l.done?'<div class="card tipc">✅ Урок уже пройден. Повторное прохождение не даёт монет.</div>':'')+`<div class="mute">${esc(l.title)} • слайд ${i+1} из ${n}</div><div class="bar"><div style="width:${(i+1)/n*100}%"></div></div>${!i&&l.intro?`<p class="intro">${esc(l.intro)}</p>`:''}<div class="card sec glow">${art(illustration(l.title,9),'lessonArt')}<b style="font-size:19px">${sl[i][0]}</b><div style="font-size:17px;margin-top:6px">${sl[i][1]}</div></div><div class="row">${i?'<button class="btn ghost" onclick="LS.i--;draw()">‹ Назад</button>':''}<button class="btn" onclick="LS.i++;draw()">${i===n-1?'К вопросам ›':'Далее ›'}</button></div>`;
+  return hd+`<h2>Проверка: 3 вопроса</h2><div class="mute">Нужно верно ответить минимум на 2 из 3. Иначе урок не засчитывается и его нужно пройти заново.</div>`+l.quiz.map((q,qi)=>`<div class="qbox"><small>ВОПРОС ${qi+1}</small>${esc(q.q)}</div>`+q.o.map((x,k)=>`<button class="les ans ${LS.a[qi]===x?'pick':''}" data-question="${qi}" aria-pressed="${LS.a[qi]===x}" onclick="pickA(${qi},${k})"><span class="n">${ABV[k]}</span><span>${esc(x)}</span></button>`).join('')).join('')+`<button class="btn" onclick="submitL()">Завершить урок</button>`};
 // лунный календарь
 const SYN=29.530588853,NEW0=Date.UTC(2000,0,6,18,14),SIGNS=['Овен','Телец','Близнецы','Рак','Лев','Дева','Весы','Скорпион','Стрелец','Козерог','Водолей','Рыбы'],MOONS=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
 const mAge=ms=>{const t=((ms-NEW0)/864e5)%SYN;return t<0?t+SYN:t};
@@ -830,37 +769,37 @@ V.moon=()=>{const first=(new Date(MY,MM,1).getDay()+6)%7,days=new Date(MY,MM+1,0
   let nxt='';for(let k=0;k<45&&!nxt;k++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),a=mAge(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12));if(k&&(a<1||Math.abs(a-SYN/2)<.5)&&!nxt)nxt=`${a<1?'🌑 Новолуние':'🌕 Полнолуние'}: ${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`}
   return head('Лунный календарь')+`<div class="row"><button class="btn sm ghost" onclick="moonNav(-1)">‹</button><b style="text-align:center;flex:3">${MN[MM]} ${MY}</b><button class="btn sm ghost" onclick="moonNav(1)">›</button></div><div class="mg">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<b>${x}</b>`).join('')}${[...Array(first)].map(()=>'<span></span>').join('')}${[...Array(days)].map((_,k)=>{const d=k+1,m=mInfo(new Date(MY,MM,d));return `<button class="md ${m.cls} ${d===MD?'sel':''} ${(d===now.getDate()&&MM===now.getMonth()&&MY===now.getFullYear())?'t':''}" onclick="MD=${d};draw('soft')">${d}<i>${m.emoji}</i></button>`}).join('')}</div>
 <div class="card glow center"><div class="big">${sel.emoji}</div><h2 style="margin:0">${Math.min(MD,days)} ${MNG[MM]}: ${sel.ph}</h2><div class="mute">Возраст Луны ${sel.a.toFixed(1)} сут. • Луна в знаке: ${sel.sg}</div></div><div class="card"><b>🌱 Рекомендация</b><p>${sel.adv}</p><p>${sel.sgn}</p></div>${nxt?`<div class="card tipc">Ближайшее: ${nxt}</div>`:''}<div class="mute center">🟩 благоприятные дни, 🟥 неблагоприятные (новолуние и полнолуние). Расчёт приблизительный: календарь — ориентир, а не закон.</div>`};
-// ---- v9: фото растений, экскурсия землеройки ----
-const PIMG={'Томат':'tomato','Огурец':'cucumber','Картофель':'potato','Морковь':'carrot','Капуста':'cabbage','Лук':'onion','Чеснок':'garlic','Перец':'pepper','Баклажан':'eggplant','Свёкла':'beet','Кабачок':'zucchini','Редис':'radish','Тыква':'pumpkin','Яблоня':'apple','Колоновидная яблоня':'apple','Груша':'pear','Виноград':'grape','Дыня':'melon','Вишня':'cherry','Слива':'plum','Абрикос':'apricot','Персик':'peach','Клубника':'strawberry','Земляника садовая':'strawberry','Малина':'raspberry','Ежевика':'blackberry','Голубика':'blueberry','Смородина':'currant','Красная смородина':'currant','Крыжовник':'gooseberry','Облепиха':'seabuckthorn','Кукуруза':'corn','Горох':'pea','Брокколи':'broccoli','Шпинат':'spinach','Салат':'lettuce','Петрушка':'parsley','Базилик':'basil','Мята':'mint','Укроп':'dill','Лук-батун':'scallion','Руккола':'arugula','Кинза':'cilantro','Тимьян':'thyme'};
-const pimg=(n,c='')=>PIMG[n]?`<img class="${c}" src="/img/plants/${PIMG[n]}.jpg" alt="${esc(n)}" loading="lazy">`:'';
+// ---- v9: иллюстрации растений и экскурсия ----
+
+const pimg=(n,c='')=>art(illustration(n),c);
 V.plants=()=>{const P=S2.pt==='Растения',src=(P?PLANTS:PESTS).map((x,i)=>[x,i]).filter(([x])=>P||(S2.pt==='Болезни'?x.k==='Болезнь':x.k==='Вредитель')),pre=P?'p':'d',free=src.filter(([x,i])=>FREE_ENC.has(pre+i)).length;let last='';
-  return head('Энциклопедия')+chips('pt',['Растения','Болезни','Вредители'])+`<div class="mute">Всего: ${src.length}${me.vip?'':` • бесплатно доступно ${free}, остальные — с VIP`}${P?` • с фото: ${src.filter(([x])=>PIMG[x.n]).length}`:''}</div>`+src.sort((a,b)=>a[0].n.localeCompare(b[0].n,'ru')).map(([x,i])=>{const L=x.n[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'',ok=encOk(pre+i);return h+`<button class="les ${ok?'':'lk'}" onclick="${ok?`go('${P?'plantinfo':'pestinfo'}',${i})`:"go('vip')"}"><span class="n">${ok?(P&&pimg(x.n)||x.e):'🔒'}</span><span>${esc(x.n)}<div class="mute">${x.k}</div></span><span class="tag ${ok?'':'v'}">${ok?(me.vip?'':'Бесплатно'):'VIP'}</span></button>`}).join('')};
+  return head('Энциклопедия')+chips('pt',['Растения','Болезни','Вредители'])+`<div class="mute">Всего: ${src.length}${me.vip?'':` • бесплатно доступно ${free}, остальные — с VIP`}</div>`+chunk('enc',src.sort((a,b)=>a[0].n.localeCompare(b[0].n,'ru')),([x,i])=>{const L=x.n[0].toUpperCase(),h=L!==last?(last=L,`<h2>${L}</h2>`):'',ok=encOk(pre+i);return h+`<button class="les ${ok?'':'lk'}" onclick="${ok?`go('${P?'plantinfo':'pestinfo'}',${i})`:"go('vip')"}">${P?pimg(x.n):pestArt(x.k)}<span>${esc(x.n)}<div class="mute">${x.k}</div></span><span class="tag ${ok?'':'v'}">${ok?(me.vip?'':'Бесплатно'):'VIP'}</span></button>`})};
 // полный текст закрытых записей приходит с сервера и только для VIP
 const ENCC={};
 async function encItem(t,i){const L=t==='p'?PLANTS:PESTS;if(!L[i].lock)return L[i];return ENCC[t+i]||(ENCC[t+i]=(await api('enc_get',{t,i})).item)}
-V.plantinfo=async i=>{if(!encOk('p'+i))return V.vip();const p=await encItem('p',i),im=pimg(p.n,'pbig')||`<div class="big">${p.e}</div>`;
-  return head(p.n,1,bm('p:'+i))+`<div class="card glow center">${im}<h2 style="margin:6px 0 0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
-V.pestinfo=async i=>{if(!encOk('d'+i))return V.vip();const p=await encItem('d',i);return head(p.n,1,bm('d:'+i))+`<div class="card glow center"><div class="big">${p.e}</div><h2 style="margin:0">${p.n}</h2><div class="mute">${p.k}</div></div><div class="card"><b>Признаки</b><p>${p.i}</p><b>Как бороться</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div>`};
-// экскурсия с землеройкой
+V.plantinfo=async i=>{if(!encOk('p'+i))return V.vip();const p=await encItem('p',i),im=pimg(p.n,'pbig')||`${art(6,'pbig')}`;
+  return head(p.n,1,bm('p:'+i))+`<div class="card glow center plantCover">${im}<h2 style="margin:6px 0 0">${p.n}</h2><div class="mute">${p.k} • ${p.s} • полив каждые ${p.w} дн.</div></div><div class="card"><b>О растении</b><p>${p.i}</p><b>Когда сажать</b><p>${p.t}</p><b>Советы</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div><button class="btn" onclick="addP(${i})">Добавить в мой огород</button>`};
+V.pestinfo=async i=>{if(!encOk('d'+i))return V.vip();const p=await encItem('d',i);return head(p.n,1,bm('d:'+i))+`<div class="card glow center">${pestArt(p.k,'pbig')}<h2 style="margin:0">${p.n}</h2><div class="mute">${p.k}</div></div><div class="card"><b>Признаки</b><p>${p.i}</p><b>Как бороться</b>${p.c.map(x=>`<p>✅ ${x}</p>`).join('')}</div>`};
+// экскурсия с божьей коровкой
 const TOUR=[
- {x:'Привет! Я землеройка-садовод. Покажу, где что находится в СадоВесте — это займёт меньше минуты.'},
+ {x:'Привет! Я божья коровка. Покажу, где что находится в СадоВесте — это займёт меньше минуты.'},
  {s:'.hbtn',x:'Вот тут твои грядки: добавляй растения, и я напомню, когда их поливать.'},
  {s:'nav button:nth-child(4)',x:'Здесь ты будешь проходить уроки. Первые 10 бесплатные, после каждого — небольшой тест.'},
- {s:'.banner',opt:1,x:'А здесь покупается VIP-доступ: все уроки, вся энциклопедия, PDF-шпаргалки и помощь экспертов.'},
+ {s:'.banner:not(.nw)',opt:1,x:'А здесь покупается VIP-доступ: все уроки, вся энциклопедия, PDF-шпаргалки и помощь экспертов.'},
  {s:'nav button:nth-child(3)',x:'Календарь огородника: что и когда сеять, поливать и подкармливать. Там же лунный календарь.'},
  {s:'nav button:nth-child(5)',x:'В «Ещё» спрятано много полезного: тесты, лайфхаки, словарь, энциклопедия, погода, VIP и настройки.'},
  {s:'.ib[aria-label="Поиск"]',x:'А это поиск: он найдёт урок, растение, болезнь или лайфхак.'},
  {x:'Вот и всё! Начни с первого бесплатного урока. Экскурсию можно повторить в «Ещё» → Настройки.'}];
 let TI=0,TSL=[];
-function startTour(n=0){if(cur==='home'&&!document.querySelector('.hbtn')&&n<25)return setTimeout(()=>startTour(n+1),150);TSL=TOUR.filter(s=>!s.opt||document.querySelector(s.s));TI=0;let o=document.getElementById('tour');if(!o){o=document.createElement('div');o.id='tour';document.body.append(o)}tourShow()}
+function startTour(n=0){if(cur!=='home')return;if(!document.querySelector('.hbtn')&&n<25)return setTimeout(()=>startTour(n+1),150);TSL=TOUR.filter(s=>!s.opt||document.querySelector(s.s));TI=0;let o=document.getElementById('tour');if(!o){o=document.createElement('div');o.id='tour';document.body.append(o)}tourShow()}
 function tourShow(){const o=document.getElementById('tour'),s=TSL[TI];if(!o)return;if(!s)return tourEnd();
   const el=s.s&&document.querySelector(s.s);
   if(el&&!(el.closest&&el.closest('nav')))el.scrollIntoView({block:'center'});else if(!el)window.scrollTo(0,0);
   const r=el?el.getBoundingClientRect():null,H=innerHeight,up=r&&r.top>H/2,pos=r?(up?`bottom:${Math.max(12,Math.min(H-170,H-r.top+16))}px`:`top:${Math.max(70,Math.min(H-200,r.bottom+16))}px`):'top:28%';
-  o.innerHTML=(r?`<div class="spot" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>`:'<div class="dim"></div>')+`<button class="x" onclick="tourEnd()">✕ Закрыть</button><div class="tb" style="${pos}"><img class="mole" src="/img/mole.jpg" alt="Землеройка"><div class="bub"><div>${s.x}</div><div class="tr"><button class="btn sm ghost" onclick="tourEnd()">Пропустить</button><span class="mute">${TI+1}/${TSL.length}</span><button class="btn sm" onclick="TI++;tourShow()">${TI===TSL.length-1?'Готово':'Дальше'}</button></div></div></div>`}
+  o.innerHTML=(r?`<div class="spot" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>`:'<div class="dim"></div>')+`<button class="x" onclick="tourEnd()">✕ Закрыть</button><div class="tb" style="${pos}">${art(6,'mole')}<div class="bub"><div>${s.x}</div><div class="tr"><button class="btn sm ghost" onclick="tourEnd()">Пропустить</button><span class="mute">${TI+1}/${TSL.length}</span><button class="btn sm" onclick="TI++;tourShow()">${TI===TSL.length-1?'Готово':'Дальше'}</button></div></div></div>`}
 function tourEnd(){const o=document.getElementById('tour');if(o)o.remove();SET.toured=true;saveSet();try{window.scrollTo(0,0)}catch{}}
 function maybeTour(){if(SET.toured||!me||!me.profile||cur!=='home'||document.getElementById('tour'))return;startTour()}
-V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['moon','🌙','Лунный календарь'],['hacks','💡','Лайфхаки'],['dict','📖','Словарь огородника'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['settings','⚙️','Настройки'],['faq','❓','Вопросы и ответы'],['tour','🐹','Экскурсия с землеройкой'],...(me.admin?[['admin','🛠','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="${v==='tour'?"tab('home');setTimeout(startTour,700)":`go('${v}')`}"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
+V.more=()=>head('Ещё',0)+[['tests','📝','Тесты'],['moon','🌙','Лунный календарь'],['hacks','💡','Лайфхаки'],['dict','📖','Словарь огородника'],['plants','🌿','Энциклопедия: растения, болезни, вредители'],['weather','🌦️','Погода для огорода'],['board','🏆','Рейтинг'],['marks','🔖','Закладки'],['files','📄','Материалы (PDF)'],['vip','👑','VIP-клуб'],['support','🛟','Поддержка'],['profile','👤','Профиль'],['settings','⚙️','Настройки'],['faq','❓','Вопросы и ответы'],['tour','🐞','Экскурсия с божьей коровкой'],...(me.admin?[['admin','🛠','Панель администратора']]:[])].map(([v,e,t])=>`<button class="les" onclick="${v==='tour'?"tab('home');setTimeout(startTour,300)":`go('${v}')`}"><span class="n">${e}</span><span>${t}</span><span style="margin-left:auto">›</span></button>`).join('');
 // ---- v10: компактная админ-панель по вкладкам ----
 S2.at='Обзор';S2.bt='Все';let AUQ='',BT='',ARM=false;
 const dd=t=>t?new Date(t).toLocaleDateString('ru-RU'):'—';
@@ -903,13 +842,7 @@ const resetBot=()=>act(async()=>{await api('admin_bot_reset');BG=BB=null;toast('
 const nTxt=t=>esc(t).replace(/\n/g,'<br>');
 V.news=async()=>{const {items}=await api('news');
   return head('Новости')+(items.length?items.map(n=>`<div class="card"><div class="row"><b style="flex:4;font-size:17px">${esc(n.emoji||'📰')} ${esc(n.title)}</b>${n.pin?'<span class="tag" style="flex:none">📌</span>':''}${n.fresh?'<span class="tag v" style="flex:none">Новое</span>':''}</div><div class="mute" style="margin:2px 0 8px">${fd(n.created)}${n.edited?' • обновлено '+fd(n.edited):''}</div><div style="font-size:16px;line-height:1.45">${nTxt(n.text)}</div></div>`).join(''):'<div class="card center mute">Новостей пока нет. Загляните позже!</div>')};
-const _moreN=V.more;V.more=async()=>{let n=0;try{n=(await api('news_badge')).unread}catch{}
-  const btn=`<button class="les" onclick="go('news')"><span class="n">📰</span><span>Новости${n?` <span class="tag v" style="margin-left:8px">${n}</span>`:''}</span><span style="margin-left:auto">›</span></button>`;
-  return String(await _moreN()).replace('</div>','</div>'+btn)};
-const _homeN=V.home;V.home=async()=>{const [h,nb]=await Promise.all([_homeN(),api('news_badge').catch(()=>null)]),l=nb&&nb.latest;
-  if(!l)return h;
-  const card=`<button class="banner nw" onclick="go('news')"><i>${esc(l.emoji||'📰')}</i><span>${nb.unread?'Новое: ':'Новости: '}${esc(l.title)}<small>${fd(l.created)}${nb.unread>1?' • ещё '+(nb.unread-1)+' непрочит.':''}</small></span></button>`;
-  return h.includes('<div class="sh">')?h.replace('<div class="sh">',card+'<div class="sh">'):h+card};
+V.more=renderExtras;
 let NW={id:0,title:'',emoji:'📰',text:'',pin:false},NWI=[];
 const nwReset=()=>{NW={id:0,title:'',emoji:'📰',text:'',pin:false}};
 ADM['Новости']=async()=>{const {items}=await api('admin_news');NWI=items;
@@ -918,35 +851,18 @@ ADM['Новости']=async()=>{const {items}=await api('admin_news');NWI=items;
 const nwSave=()=>act(()=>busy(async()=>{await api('admin_news_save',{id:NW.id,title:NW.title,emoji:NW.emoji,text:NW.text,pin:NW.pin});toast(NW.id?'Новость обновлена':'Новость опубликована');nwReset();draw('scroll')}));
 const nwEdit=i=>{const n=NWI[i];NW={id:n.id,title:n.title,emoji:n.emoji||'📰',text:n.text,pin:!!n.pin};draw('scroll');window.scrollTo(0,0)};
 const nwDel=i=>{if(confirm('Удалить новость?'))adm('admin_news_del',{id:NWI[i].id})};
-const APP_VER='2.9';try{console.log('СадоВест',APP_VER)}catch{}
+const APP_VER='3.0';try{console.log('СадоВест',APP_VER)}catch{}
 const _pfv=V.profile;V.profile=async(...a)=>(await _pfv(...a))+`<p class="mute center" style="margin:18px 0 4px;font-size:12px">Версия ${APP_VER}</p>`;
-const _sp=document.getElementById('splash');
-// Заставка: полоса плавно ползёт к ~90%, пока грузится приложение, и добегает до 100% по готовности
-// Совет на заставке: берём из лайфхаков, с уклоном в сезон; пока приложение грузится дольше — меняем
-(function(){
-  const tip=_sp&&_sp.querySelector('#spTip');if(!tip||typeof HACKS==='undefined'||!HACKS.length)return;
-  const season=[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()];
-  const fav=[['Посев и рассада','Теплица и парник','Подкормка и почва'],['Полив','Защита растений','Сорняки'],['Урожай и хранение','Сад и деревья','Инструменты и быт'],['Цветы и комнатные','Инструменты и быт','Посев и рассада']][season];
-  let last=-1;
-  const pick=()=>{const pool=Math.random()<.7?HACKS.filter(h=>fav.includes(h[0])):HACKS;let h;for(let k=0;k<5;k++){h=pool[Math.floor(Math.random()*pool.length)]||HACKS[0];if(HACKS.indexOf(h)!==last)break}
-    last=HACKS.indexOf(h);return `<b>💡 Совет</b> ${esc(h[1])}. ${esc(h[2])}`};
-  tip.innerHTML=pick();
-  const timer=setInterval(()=>{if(!document.body.contains(_sp)){clearInterval(timer);return}tip.classList.add('out');setTimeout(()=>{tip.innerHTML=pick();tip.classList.remove('out')},380)},3800);
-})();
-const spRun=(()=>{
-  const fill=_sp&&_sp.querySelector('#spFill'),t0=performance.now(),minT=SET.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1050:50;let p=0,ready=false,over=false;
-  const leave=()=>{if(over)return;over=true;if(_sp){_sp.classList.add('hide');setTimeout(()=>_sp.remove(),350)}setTimeout(maybeTour,700)};
-  const tick=()=>{if(over)return;const el=performance.now()-t0;
-    const tgt=ready&&el>=minT?100:(el<minT?Math.min(90,el/minT*90):Math.min(97,90+(el-minT)/1200));
-    p+=(tgt-p)*(tgt>=100?.2:.1);if(fill)fill.style.width=p.toFixed(2)+'%';
-    if(ready&&el>=minT&&p>=99.4){if(fill)fill.style.width='100%';setTimeout(leave,60);return}
-    requestAnimationFrame(tick)};
-  requestAnimationFrame(tick);setTimeout(leave,15000);
-  return {done:()=>{ready=true}};
-})();
-if(_sp){const a=document.getElementById('spArt');setTimeout(()=>a&&a.classList.add('ready'),700)}
-Promise.resolve().then(()=>init()).catch(()=>{}).finally(()=>spRun.done());
 </script>
-<script src="/extras.js?v=8"></script>
+<script src="/extras.js?v=3.0"></script>
+<script>
+const splash=document.getElementById('splash');
+const slowStart=setTimeout(()=>{splash.querySelector('small').textContent='Ждём ответа сервера…'},3500);
+init().finally(()=>{
+  clearTimeout(slowStart);
+  splash.remove();
+  if(!SET.toured)setTimeout(maybeTour,350);
+});
+</script>
 </body>
 </html>

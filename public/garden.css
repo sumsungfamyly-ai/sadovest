@@ -22,7 +22,7 @@ nav button img.ni,nav button.on img.ni{width:30px;height:30px;transform:none;box
 .gardenTop strong{flex:1;font-size:23px;letter-spacing:-.9px}
 .gardenTop button{display:grid;place-items:center;border-radius:50%}
 .gardenTop button svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.hero{background:linear-gradient(95deg,#073f36 0%,#073f36ee 24%,#073f3670 55%,transparent 80%),url(/img/hero.jpg) right 54%/85% auto no-repeat,#073f36;
+.hero{background:linear-gradient(95deg,#073f36 0%,#073f36ee 24%,#073f3670 55%,transparent 80%),url(/art/scene1.webp) right 54%/85% auto no-repeat,#073f36;
  margin:0;border-radius:24px;padding:23px 20px;min-height:0;box-shadow:0 8px 20px -10px #113e345c}
 .hero small{font-size:13px;font-weight:700;color:#e4f7de;text-transform:none}
 .hero h1{font-size:clamp(26px,8vw,35px);margin:1px 0 20px;letter-spacing:-1px}
@@ -47,24 +47,14 @@ nav button img.ni,nav button.on img.ni{width:30px;height:30px;transform:none;box
 .catalog .les .tag{white-space:nowrap;font-size:11px;margin-left:auto}
 .view .card.sec.glow{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);line-height:1.6;padding:20px}
 .intro{color:var(--mute);line-height:1.55}
-#splash{transition:opacity .3s}#splash.hide{transform:none}
-#snowfall{position:fixed;inset:0;overflow:hidden;z-index:61;pointer-events:none;contain:strict;opacity:.58}
-body:has(#splash.winter) #snowfall{opacity:.96}
-body:has(#splash:not(.winter)) #snowfall{visibility:hidden}
-#snowfall::before,#snowfall::after{content:"";position:absolute;inset:-320px -28px 0;background:url(/img/flurry.svg) repeat;animation:flurry 10s linear infinite}
-#snowfall::before{background-size:264px 224px;opacity:.64;animation:flurry 16s linear -7s infinite reverse;--drop:-224px;top:0;bottom:-224px}
 @keyframes flurry{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(12px,calc(var(--drop,320px)*.25),0)}50%{transform:translate3d(4px,calc(var(--drop,320px)*.5),0)}75%{transform:translate3d(-11px,calc(var(--drop,320px)*.75),0)}100%{transform:translate3d(0,var(--drop,320px),0)}}
 @media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation:none!important;transition:none!important}#snowfall{display:none}}
-.winter .hero{background:#073d47 url(/img/winter-garden.svg) 65% 55%/cover no-repeat}
 .hero small{display:block}.hero small::first-letter{text-transform:uppercase}
 .qt button span{min-width:0;overflow-wrap:anywhere}
 .view .banner.nw i{animation:none}
 .wcard>div:not(.adv){flex:1;min-width:112px}
 @media(max-width:360px){.qt button{flex-direction:column;text-align:center}.qt img{width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){#splash{transition:none}}
-body:has(.catalog,.sec,.qbox,.wd) #snowfall{opacity:.24}
-html[data-theme=dark] body:has(.catalog,.sec,.qbox,.wd) #snowfall{opacity:.16}
-html[data-nav] .view:not(.soft){animation-duration:.22s}
 .resume{grid-column:1/-1;display:grid;gap:4px;padding:12px 0 0;border:0;border-top:1px solid #ffffff42;background:none;color:white;text-align:left;font:inherit}
 .resume small{font-weight:700;color:#d9ffaf}
 #courseSearch{margin:0;background:var(--card);color:var(--ink)}

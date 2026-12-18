@@ -1,1 +1,1 @@
-{"name":"sadovest","version":"2.9.0","private":true,"type":"module","engines":{"node":">=18"},"scripts":{"dev":"node scripts/dev-preview.mjs"}}
+{"name":"sadovest","version":"3.0.0","private":true,"type":"module","engines":{"node":">=18"},"scripts":{"dev":"node scripts/dev-preview.mjs"}}

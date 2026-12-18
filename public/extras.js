@@ -68,17 +68,19 @@ if(SET.snow===undefined)SET.snow=true;
 const snowfall=document.createElement('div');
 snowfall.id='snowfall';
 snowfall.setAttribute('aria-hidden','true');
-document.body.append(snowfall);
+
 function snowSync(){
-  snowfall.hidden=!SET.snow||!SET.motion||reduceMotion.matches||document.hidden;
+  const hero=document.querySelector('.hero');
+  if(!hero||!SET.snow||!SET.motion||reduceMotion.matches||document.hidden||SET.lite){snowfall.remove();return}
+  if(snowfall.parentNode!==hero)hero.append(snowfall);
 }
 document.addEventListener('visibilitychange',snowSync);
 reduceMotion.addEventListener?.('change',snowSync);
 const baseApply=applySet;applySet=function(){baseApply();snowSync()};snowSync();
 // переключатель в настройках
 const baseSettings=V.settings;
-V.settings=()=>baseSettings().replace('motion:true});','motion:true,snow:true});')
-  .replace('<div class="card"><div class="sw"><span>✨ Анимации',`<div class="card"><div class="sw"><span>❄️ Снег</span>${tog('snow',SET.snow)}</div>${reduceMotion.matches?'<div class="mute">В системе включено уменьшение движения</div>':SET.motion?'':'<div class="mute">Чтобы снег шёл, включите анимации</div>'}</div>$&`);
+V.settings=()=>baseSettings().replace('<div class="card"><div class="sw"><span>🔊',`<div class="card"><div class="sw"><span>Лёгкий режим</span>${tog('lite',!!SET.lite)}</div><div class="mute">Отключает снег, эффекты и крупные обложки. Подходит для слабых телефонов.</div></div>$&`).replace('motion:true});','motion:true,snow:true,lite:false});')
+  .replace('<div class="card"><div class="sw"><span>✨ Анимации',`<div class="card"><div class="sw"><span>❄️ Снег</span>${tog('snow',SET.snow)}</div>${reduceMotion.matches?'<div class="mute">В системе включено уменьшение движения</div>':SET.lite?'<div class="mute">Снег отключён в лёгком режиме</div>':SET.motion?'<div class="mute">На обложке главной страницы</div>':'<div class="mute">Чтобы снег шёл, включите анимации</div>'}</div>$&`);
 
 // ===== Новости =====
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -111,48 +113,3 @@ function nzMore(b){const t=b.previousElementSibling,open=t.classList.contains('c
 V.news=async()=>{const {items}=await api('news');
   return head('Новости')+(items.length?items.map((n,i)=>{const long=n.text.length>220||n.text.split('\n').length>4;
     return `<article class="nz ${i?'':'first'}" style="--i:${Math.min(i,6)}"><div class="nz-top"><span class="nz-ico">${esc(n.emoji||'📰')}</span><div><h2>${esc(n.title)}</h2><div class="mute">${n.pin?'📌 ':''}${fd(n.created)}${n.edited?', обновлено '+fd(n.edited):''}${n.fresh?'<span class="nz-new">Новое</span>':''}</div></div></div>${n.img?`<img class="nz-img" src="/api/newsimg?id=${+n.id}&v=${+n.imgv||0}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="nz-body"><div class="nz-text ${long?'cut':''}">${nTxt(n.text)}</div>${long?'<button class="nz-more" aria-expanded="false" onclick="nzMore(this)">Читать дальше</button>':''}</div></article>`}).join(''):'<div class="nz first" style="--i:0"><div class="nz-top" style="padding-bottom:20px"><span class="nz-ico">📰</span><h2>Новостей пока нет. Загляните позже!</h2></div></div>')};
-// подсветка новостей
-document.head.insertAdjacentHTML('beforeend',`<style>
-@keyframes nzLight{0%,100%{box-shadow:0 0 10px -2px rgba(20,184,166,.45),var(--sh)}50%{box-shadow:0 0 24px 2px rgba(52,211,153,.7),var(--sh)}}
-.nz{border:1.5px solid rgba(52,211,153,.55);box-shadow:0 0 14px -2px rgba(20,184,166,.55),var(--sh);animation:nzIn .6s cubic-bezier(.2,.8,.2,1) calc(var(--i)*90ms) backwards,nzLight 3.6s ease-in-out infinite}
-.nz.first{animation:nzIn .6s backwards,nzFlow 12s ease-in-out infinite,nzLight 3.6s ease-in-out infinite}
-</style>`);
-// нежное зелёное свечение: главная, меню, уроки, погода, баннеры
-// ===== Переходы между экранами =====
-document.head.insertAdjacentHTML('beforeend',`<style>
-html{overflow-x:clip}
-html[data-nav] .view:not(.soft){animation:.38s cubic-bezier(.22,.8,.24,1) backwards}
-html[data-nav=fwd] .view:not(.soft){animation-name:svFwd}
-html[data-nav=back] .view:not(.soft){animation-name:svBack}
-@keyframes svFwd{from{opacity:0;transform:translateX(42px)}}
-@keyframes svBack{from{opacity:0;transform:translateX(-42px)}}
-html[data-nav] nav button.on i{display:inline-block;animation:svPop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes svPop{from{transform:scale(.7)}}
-</style>`);
-let svTimer;
-const svDir=d=>{clearTimeout(svTimer);document.documentElement.dataset.nav=d};
-// направление сбрасываем после перехода, чтобы обычное обновление экрана не «ездило»
-document.getElementById('app').addEventListener('animationend',e=>{if(e.target.classList.contains('view'))svTimer=setTimeout(()=>delete document.documentElement.dataset.nav,100)});
-const svGo=go,svBackFn=back,svTab=tab;
-go=(v,a)=>{svDir('fwd');svGo(v,a)};
-back=()=>{if(!stack.length)return;svDir('back');svBackFn()};
-tab=v=>{const ids=tabs.map(t=>t[0]);svDir(ids.indexOf(v)<ids.indexOf(cur)?'back':'fwd');svTab(v)};
-// кнопка «Назад» в Telegram тоже должна использовать анимацию
-tg?.BackButton.offClick?.(svBackFn);tg?.BackButton.onClick(back);
-
-// нежный фон новостей
-document.head.insertAdjacentHTML('beforeend',`<style>
-html:has(.nz){background:linear-gradient(165deg,#e4f7ec,#fdf8ee 48%,#eaf4fb) fixed}html:has(.nz) body::before,html:has(.nz) body::after{display:none}
-.view .nz,.view .nz.first{color:var(--ink);background:linear-gradient(135deg,#ffffff,#eefbf3 55%,#fdf7ea);background-size:220% 100%}
-.view .nz.first{background:linear-gradient(125deg,#dcf7e8,#fefaf0 40%,#e6f4fc 70%,#dcf7e8);background-size:300% 100%}
-.view .nz.first h2{color:var(--ink);-webkit-text-fill-color:var(--ink)}.view .nz.first .mute{color:var(--mute)}
-.view .nz.first .nz-ico{background:rgba(52,211,153,.2)}.view .nz.first .nz-more{background:var(--soft);color:var(--g2)}
-html[data-theme=dark]:has(.nz){background:linear-gradient(165deg,#0a2a1e,#10231c 50%,#0c2430) fixed}
-html[data-theme=dark] .view .nz{background:linear-gradient(135deg,#123528,#16302a 55%,#13303a)}
-</style>`);
-
-// ===== Зимнее оформление (декабрь — февраль; проверить: ?season=winter) =====
-(()=>{const q=/[?&]season=(\w+)/.exec(location.search);if(q?q[1]!=='winter':![11,0,1].includes(new Date().getMonth()))return;
-  const root=document.documentElement;root.classList.add('winter');
-  const prev=applySet;applySet=function(){prev();const c=root.dataset.theme==='dark'?'#0d2340':'#ffffff';try{tg?.setHeaderColor?.(c)}catch{}};applySet();
-})();

@@ -60,6 +60,7 @@ async function readBody(req) {
 function me(req) {
   const vip = req.headers['x-preview-vip'] === '1';
   return {
+    plants: demo.plants,
     id: demo.id,
     name: demo.name,
     vip,
@@ -333,6 +334,7 @@ new EventSource('/__events').addEventListener('message', () => location.reload()
 
 function contentType(file) {
   return ({
+    '.woff2': 'font/woff2',
     '.css': 'text/css; charset=utf-8',
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
