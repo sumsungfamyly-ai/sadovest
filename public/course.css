@@ -1,80 +1,44 @@
-#app[data-screen=lesson]{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
-#app .courseFlow{display:block;color:var(--ink);margin:0 auto}
-#app .courseFlow h1{font-size:clamp(20px,5.6vw,27px);line-height:1.13;margin:14px 0}
-#app .courseFlow h2{font-size:1.28em;line-height:1.22;margin:5px 0 10px}
-.courseTrack,.courseNav{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.courseTrack{font-size:14px;font-weight:800;color:var(--mute);min-height:37px}
-.courseTrack button{padding:9px 0;font:inherit;color:var(--g1);background:none;border:none}
-.growth{height:6px;border-radius:20px;background:var(--line);overflow:hidden}
-.growth>div{height:100%;background:var(--g1);border-radius:20px}
-.growScene{position:relative;isolation:isolate;overflow:hidden;border-radius:23px 23px 0 0;height:clamp(114px,19vh,166px);background:var(--soft)}
-.growSky{position:absolute;inset:0 -4%;background:linear-gradient(110deg,#0d304248,#c5e1f110),var(--panorama) center 55%/cover}
-.growPot,.gardenBee{position:absolute;overflow:visible}
-.growPot{bottom:0;left:50%;height:96%;translate:-50% 0}
-.gardenBee{width:37px;right:13%;top:20%;rotate:-18deg}
-.courseStamp{position:absolute;left:6%;top:20%;padding:5px;background:#fff;border-radius:28%;box-shadow:0 6px 12px #11284025;rotate:-9deg}
-#app .courseStamp .art{--size:clamp(46px,15vw,80px);display:block}
-.blossom,.leafPop{transform-box:fill-box;transform-origin:center}
-.leafPop{transform-origin:bottom left}
-.growScene i{position:absolute;top:15%;color:#fff3a1;font-size:25px;text-shadow:0 1px 3px #be5b00}
-.coursePaper{padding:18px;border:1px solid var(--line);background:var(--card);border-radius:0 0 22px 22px;font-size:1.04em;line-height:1.52}
-.coursePaper>small:first-child{display:block;color:var(--g1);font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-.coursePaper small{color:var(--mute);display:block;margin:6px 0;font-weight:700}
-.coursePaper p{margin:8px 0}
-.coursePaper .courseIntro{font-weight:750;color:var(--g1);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.coursePaper details{background:var(--soft);border-radius:14px;padding:12px;margin:9px 0}
-.coursePaper summary,.coursePaper label{font-weight:850;color:var(--g1);cursor:pointer}
-.coursePaper #idea{display:block;width:100%;min-height:104px;resize:vertical;font:inherit;margin-top:8px}
-.courseNav{margin:14px 0}
+#app[data-screen=lesson]{padding-bottom:calc(35px + env(safe-area-inset-bottom))}
+#app[data-screen=lesson] .subHead>.art{display:none}
+#app .courseFlow{max-width:40rem;margin:auto;color:var(--ink);overflow-wrap:anywhere}
+.courseTrack,.courseNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.courseTrack{font-size:14px;font-weight:850;color:var(--g1);min-height:32px}
+.courseTrack button,.lessonMovie{font:inherit;font-weight:800;background:none;color:var(--g1);border:0;padding:9px 0}
+.readLine{height:4px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.readLine div{height:100%;background:var(--primary)}
+.coursePaper{padding:clamp(15px,4.7vw,29px);border:1px solid var(--line);background:var(--card);border-radius:21px;font-size:1.04em;line-height:1.58;margin:12px 0}
+#app .courseFlow h1{font-size:1.52em;line-height:1.16;letter-spacing:-.028em;font-weight:930;margin:0 0 .6em;text-wrap:balance}
+#app .courseFlow .subTitle{font-size:.9em;color:var(--mute);font-weight:750;letter-spacing:normal;margin-bottom:1.1em}
+#app .courseFlow h2{font-size:1.16em;line-height:1.28;font-weight:900;letter-spacing:-.012em;margin:0 0 .4em;text-wrap:pretty}
+#app .coursePaper p{margin:.35em 0 .8em}
+#app .coursePaper p:last-child{margin-bottom:0}
+#app .coursePaper .courseIntro{font-weight:690;border-left:3px solid var(--primary);padding-left:13px;margin-bottom:1.15em}
+.coursePaper section{padding:1.1em 0;border-top:1px solid var(--line)}
+.readAside{background:var(--soft);border-radius:15px;padding:14px;margin:.35em 0}
+.coursePaper details{margin:10px 0;border-radius:12px;padding:9px 0}
+.coursePaper summary,.coursePaper label,.courseFlow .readAside b{font-weight:850;color:var(--g1);cursor:pointer}
+.coursePaper .solution{background:var(--soft);padding:14px}
+.coursePaper dd{margin:2px 0 10px}
+.coursePaper dt{font-weight:900}
+.coursePaper small{font-size:.82em;color:var(--mute);line-height:1.4;display:block}
+.coursePaper #idea{display:block;width:100%;min-height:116px;resize:vertical;font:inherit;margin:8px 0}
 #app .courseNav button{margin:0;min-height:50px;flex:1}
-#app .courseNav button.ghost{flex:.58}
+#app .courseNav button.ghost{flex:.62}
 #app .courseChoice{display:block;font:inherit;font-weight:750;line-height:1.35;text-align:left;width:100%;border-radius:15px;padding:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0;opacity:1}
 #app .courseChoice b{display:inline-block;margin-right:6px}
 #app .courseChoice.pick{background:var(--primary);color:var(--onPrimary)}
-#app .courseChoice.correct{background:#d6f7dd;color:#17583b;border-color:#76bc8e}
-#app .courseChoice.miss{background:#ffdfdc;color:#88322b;border-color:#ec978d}
-.courseResponse{font-size:.92em;color:var(--g1);font-weight:800}
-.coursePaper .excerpt{border-left:3px solid var(--g1);padding-left:12px;margin:14px 0}
-@keyframes unfoldLesson{from{transform:translateY(9px);opacity:.5}}
-@keyframes fillGrowth{from{width:var(--before)}}
-@keyframes openLeaf{from{transform:scale(.25) rotate(-30deg)}70%{transform:scale(1.09)}}
-@keyframes beeVisit{0%,100%{transform:translate(0,0)}45%{transform:translate(-9vw,22px) rotate(15deg)}65%{transform:translate(-8vw,15px)}}
-@keyframes skyMove{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
-@keyframes stampIn{from{transform:rotate(-18deg) scale(.8)}60%{transform:rotate(5deg) scale(1.08)}}
-@keyframes pollen{from{transform:translateY(-56px) rotate(0)}to{transform:translateY(167px) rotate(225deg)}}
-@media(prefers-reduced-motion:no-preference){
-
-  html:not(.lite) body:not(.nomo) #app .courseFlow .coursePaper,html:not(.lite) body:not(.nomo) #app .courseFlow details[open] p,html:not(.lite) body:not(.nomo) #app .courseFlow .courseResponse{animation:unfoldLesson .27s ease-out both!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .growth>div{animation:fillGrowth .46s ease-out both!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .leafPop,html:not(.lite) body:not(.nomo) #app .courseFlow .blossom{animation:openLeaf .5s ease-out var(--delay,.36s) backwards!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .gardenBee{animation:beeVisit 3.8s ease-in-out 2!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .growSky{animation:skyMove 7s ease-in-out 2 alternate!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .courseStamp{animation:stampIn .58s ease-out both!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .courseChoice:is(.correct,.pick){animation:unfoldLesson .2s ease-out!important}
-  html:not(.lite) body:not(.nomo) #app .courseFlow .growScene i{animation:pollen 1.65s ease-in var(--delay) both!important}
-}
-html.lite .growSky,html.lite .gardenBee{display:none}
-html.lite .growScene{height:82px}
-@media(max-height:610px){.growScene{height:96px}.coursePaper{padding:14px}}
 .courseJournal summary{cursor:pointer;color:var(--g1);font-weight:850;padding:5px}
 .courseJournal details{border-top:1px solid var(--line);margin-top:9px;padding-top:7px}
 .courseJournal textarea{font:inherit;width:100%;margin:7px 0}
-.gardenSun,.gardenCan{position:absolute;top:10%;right:9%;width:48px;overflow:visible}
-.gardenCan{width:26%;max-width:104px;right:13%}
-.canTip{transform-origin:56px 33px}
-@keyframes sunTurn{to{transform:rotate(90deg)}}
-@keyframes pourWater{0%,100%{transform:rotate(4deg)}20%,75%{transform:rotate(-25deg)}}
-@keyframes dewDrop{0%{opacity:0;transform:translateY(-5px)}25%{opacity:1}100%{opacity:0;transform:translate(-12px,47px)}}
-@keyframes flutterWing{to{transform:scaleX(.37)}}
-@media(prefers-reduced-motion:no-preference){
- html:not(.lite) body:not(.nomo) #app .courseFlow .gardenSun{animation:sunTurn 8s linear 2!important}
- html:not(.lite) body:not(.nomo) #app .courseFlow .canTip{animation:pourWater 2.4s ease 2!important}
- html:not(.lite) body:not(.nomo) #app .courseFlow .canDrop{animation:dewDrop .7s ease-in var(--delay) 5 both!important}
- html:not(.lite) body:not(.nomo) #app .courseFlow .wingBeat{animation:flutterWing .32s ease-in-out 24 alternate!important}
-}
-html.lite :is(.gardenCan,.gardenSun){display:none}
 .courseCheck{background:var(--card);border-radius:18px;border:1px solid var(--line);margin:9px 0;padding:16px}
 .courseCheck small{display:block;color:var(--mute);margin-bottom:5px;font-weight:800}
 .courseCheck p{margin:8px 0 0}
 .courseCheck .courseRight{color:var(--g1);font-weight:800}
-.courseRight::before{content:'✓ ';font-family:system-ui}
+#app .courseChoice b{color:inherit}
+#app .courseChoice.pick{outline:2px solid var(--primary);outline-offset:2px}
+#app #courseList .les{padding:15px;gap:9px}
+#app #courseList .les>span:first-child{flex:1;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) body:not(.nomo) #app .courseFlow .coursePaper{animation:openReading .2s ease-out both!important}
+}
+@keyframes openReading{from{opacity:.65;transform:translateY(4px)}}

@@ -25,7 +25,7 @@ for(const [,,steps] of pathways){
  for(const [id] of steps)assert(LESSONS.some(x=>x.id===id&&x.free));
 }
 const films=JSON.parse(source('film/chapters.json'));
-assert.equal(films.length,5);
+assert.equal(films.length,10);
 for(const [i,f] of films.entries()){
  assert.equal(f.length,7);
  assert.equal(LESSONS[236+i].sections[0][0],f[2][0]);

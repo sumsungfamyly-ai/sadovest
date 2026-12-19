@@ -28,7 +28,7 @@ const deny = (m = 'Нет доступа', code = 403) => { const e = new Error(
 const needAdmin = a => { if (!a) deny(); };
 
 const pdfs = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'lib', 'pdf', 'index.json'), 'utf8'));
-import {participant,leaderboard} from '../lib/ranking.js';
+import {participant,leaderboard,visit,editProfile,guestEdit,guestNow} from '../lib/ranking.js';
 let rankCache;
 async function board(u){
   if(!rankCache||rankCache.until<Date.now()){
@@ -37,13 +37,14 @@ async function board(u){
       const ids=await r('SMEMBERS','users')||[], rows=[];
       for(let i=0;i<ids.length;i+=400){
         const users=await loadUsers(ids.slice(i,i+400));
-        rows.push(...users.map(participant).filter(x=>x.score));
+        rows.push(...users.map(participant).filter(x=>x.score||x.visibility==='show'));
       }
+      rows.push(...(await getJ('board:guests')||[]).map(guestNow));
       return rows;
     })().catch(e=>{if(rankCache===entry)rankCache=null;throw e});
     rankCache=entry;
   }
-  return leaderboard(await rankCache.rows,u);
+  return leaderboard(await rankCache.rows,u,admins().includes(String(u.id)));
 }
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 // Рассылка без parse_mode: текст уходит как есть (раньше он ошибочно экранировался и пользователи видели &amp;)
@@ -56,7 +57,9 @@ async function sendPlain(chat_id, text, tries = 2) {
 }
 const H = {
   async me({ u, admin }) {
-    return { plants: u.plants, id: u.id, name: u.name, certificates:certificates(u), vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
+    const newVisit=visit(u);
+    if(newVisit)await save(u);
+    return { garden:participant(u), newVisit, plants: u.plants, id: u.id, name: u.name, certificates:certificates(u), vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
       cfg: { buy: process.env.BUY_URL || '' } };
   },
   async lessons({ u }) {
@@ -67,14 +70,14 @@ const H = {
     if (!l.free && !isVip(u)) deny('Урок доступен с VIP');
     if (u.reading?.id !== l.id) { u.reading = { id: l.id, at: Date.now() }; await save(u); }
     const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
-    return { id: l.id, title: l.title, intro: l.intro, sections: l.sections, tip: l.tip, fact: l.fact, words: l.words || [], done: u.progress.includes(l.id), quiz: l.quiz.map(([q, ...o]) => ({ q, o: mix(o) })) };
+    return { id: l.id, title: l.title, intro: l.intro, exercise:l.exercise, sections: l.sections, tip: l.tip, fact: l.fact, words: l.words || [], done: u.progress.includes(l.id), quiz: l.quiz.map(([q, ...o]) => ({ q, o: mix(o) })) };
   },
   async done({ u, b }) {
     const l = LESSONS.find(x => x.id === Number(b.id)); if (!l) deny('Урок не найден', 404);
     if (!l.free && !isVip(u)) deny('Урок доступен с VIP');
     if (!u.reading || u.reading.id !== l.id) deny('Откройте урок заново', 400);
     const wait = Math.ceil(((l.sections.length + 2) * 3000 - (Date.now() - u.reading.at)) / 1000);
-    if (wait > 0) deny(`Изучите слайды внимательнее: подождите ещё ${wait} сек.`, 400);
+    if (wait > 0) deny(`До проверки ответов осталось ${wait} сек.`, 400);
     const a = Array.isArray(b.answers) ? b.answers : [];
     const review = l.quiz.map(([q, right], i) => ({ q, right, mine: a[i], ok: a[i] === right })), score = review.filter(x => x.ok).length;
     u.reading = null;
@@ -125,13 +128,35 @@ const H = {
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({ title: (LESSONS.find(l => l.id == id) || {}).title || 'Урок ' + id, n }));
     return { ...st, vip: us.filter(u => isVip(u)).length, users: ids.length, active: us.filter(u => u.lastDay === today).length, active7: us.filter(u => (u.lastDay || '') >= w).length, new7: us.filter(u => (u.joined || 0) > now - 7 * 864e5).length, lessonsDone: done, testsDone: tests, top };
   },
+  async garden_profile({u,b,admin}){
+    const uid=String(b.uid||u.id);
+    if(uid!==String(u.id)||b.visibility!==undefined)needAdmin(admin);
+    if(!/^\d+$/.test(uid))deny('Проверьте ID',400);
+    return withLock(uid,async()=>{
+      const target=uid===String(u.id)?u:await getJ('user:'+uid);
+      if(!target)deny('Участник не найден',404);
+      editProfile(target,b,admin&&b.visibility!==undefined);
+      await save(target);rankCache=null;return {ok:1}
+    })
+  },
+  async admin_guests({admin}){
+    needAdmin(admin);
+    return {items:((await getJ('board:guests'))||[]).map(guestNow)}
+  },
+  async admin_guest({admin,b}){
+    needAdmin(admin);
+    return withLock('board:guests',async()=>{
+      const list=guestEdit(await getJ('board:guests')||[],b,LESSONS.length);
+      await setJ('board:guests',list);rankCache=null;return {ok:1}
+    })
+  },
   async admin_users({ admin, b }) {
     needAdmin(admin);
     const q = String(b.q || '').trim().toLowerCase(), ids = (await r('SMEMBERS', 'users')) || [];
     let list;
     if (/^\d+$/.test(q)) { const u = await getJ('user:' + q); list = u ? [u] : []; }
-    else { const us = await loadUsers(ids.slice(0, USER_CAP)); list = q ? us.filter(u => String(u.name).toLowerCase().includes(q)) : us.sort((a, c) => (c.joined || 0) - (a.joined || 0)); }
-    return { total: ids.length, items: list.slice(0, 15).map(u => ({ id: u.id, name: u.name, vip_until: u.vip_until || 0, done: (u.progress || []).length, joined: u.joined || 0 })) };
+    else { const us = await loadUsers(ids.slice(0, USER_CAP)); list = q ? us.filter(u => [u.name,participant(u).nick].some(v=>String(v).toLowerCase().includes(q))) : us.sort((a, c) => (c.joined || 0) - (a.joined || 0)); }
+    return { total: ids.length, items: list.slice(0, 15).map(u => ({ garden:participant(u), id: u.id, name: u.name, vip_until: u.vip_until || 0, done: (u.progress || []).length, joined: u.joined || 0 })) };
   },
   async admin_user_act({ admin, b }) {
     needAdmin(admin);

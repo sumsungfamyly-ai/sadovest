@@ -1,6 +1,6 @@
 import {certificates,makeCertificate} from '../lib/certificates.js';
 import {readPages} from '../lib/documents.js';
-import {leaderboard} from '../lib/ranking.js';
+import {participant,leaderboard,visit,editProfile,guestEdit,guestNow} from '../lib/ranking.js';
 import { updateWatering } from '../lib/watering.js';
 import { watch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -20,7 +20,10 @@ const events = new Set();
 const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
 const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
 const closedModes = () => Object.fromEntries(Object.entries(demo.modes).filter(([, x]) => x.off).map(([k, x]) => [k, { off: true, msg: x.msg || 'Технические работы. Скоро вернёмся!' }]));
+let guests=[];
+const neighbors=['Северный сад','Росток','Мята','Лесная поляна','Груша'].map((gardenNick,i)=>({gardenNick,id:String(12+i),progress:Array.from({length:[42,31,24,12,1][i]},(_,k)=>k+1),joined:Date.now()-(100+i)*86400000,runDay:Math.floor((Date.now()+10800000)/86400000),runDays:14+i}));
 const demo = {
+  joined: Date.now()-86400000*32,
   modes: {},
   id: 100000001,
   name: 'Демо-садовод',
@@ -99,7 +102,14 @@ async function api(req, body) {
   }
 
   switch (body.action) {
-    case 'me': return user;
+    case 'me':return {...user,newVisit:visit(demo),garden:participant(demo)};
+    case 'garden_profile':{
+      const u=[demo,...neighbors].find(v=>String(v.id)===String(body.uid||demo.id));
+      if(u!==demo||body.visibility!==undefined)requireAdmin(admin);
+      editProfile(u,body,admin&&body.visibility!==undefined);return {ok:1}
+    }
+    case 'admin_guest':guests=guestEdit(guests,body,LESSONS.length);return {ok:1};
+    case 'admin_guests':return {items:guests.map(guestNow)};
     case 'onboard':
       demo.profile = { place: body.place || ['Дача'], level: body.level || 'Любитель', city: body.city || 'Москва' };
       return { ok: 1 };
@@ -148,7 +158,7 @@ async function api(req, body) {
       return {
         id: lesson.id,
         title: lesson.title,
-        intro: lesson.intro,
+        intro: lesson.intro, exercise:lesson.exercise,
         sections: lesson.sections,
         tip: lesson.tip,
         fact: lesson.fact,
@@ -220,7 +230,8 @@ async function api(req, body) {
       demo.bookmarks = demo.bookmarks.includes(key) ? demo.bookmarks.filter(item => item !== key) : [...demo.bookmarks, key].slice(-100);
       return { bookmarks: demo.bookmarks };
     }
-    case 'lb': return leaderboard(['Северный сад','Росток','Мята','Лесная поляна','Груша'].map((nick,i)=>({nick,id:String(i),score:[42,31,24,12,1][i]})),{id:demo.id,progress:[...demo.progress]});
+    case 'lb': return leaderboard([...neighbors.map(participant),...guests.map(guestNow)],demo,admin);
+
     case 'news': {
       const items = [...demo.news].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.created - a.created).map(n => ({ ...n, fresh: n.created > demo.newsSeen }));
       const unread = items.filter(n => n.fresh).length;
@@ -251,7 +262,7 @@ async function api(req, body) {
     case 'admin_news_del': demo.news = demo.news.filter(x => x.id !== Number(body.id)); return { items: demo.news };
     case 'admin_stats': return { users: 1, vip: vip ? 1 : 0, tickets: demo.tickets.length, promos: demo.promos.length };
     case 'admin_overview': return { users: 1, vip: vip ? 1 : 0, tickets: demo.tickets.length, promos: demo.promos.length, active: 1, active7: 1, new7: 1, lessonsDone: demo.progress.size, testsDone: Object.keys(demo.tests).length, top: [] };
-    case 'admin_users': return { total: 1, items: [{ id: demo.id, name: demo.name, vip_until: vip ? Date.now() + 30 * DAY : 0, done: demo.progress.size,certificates:certificates(demo), joined: Date.now() }] };
+    case 'admin_users': return { total: 1, items: [{ garden:participant(demo), id: demo.id, name: demo.name, vip_until: vip ? Date.now() + 30 * DAY : 0, done: demo.progress.size,certificates:certificates(demo), joined: Date.now() }] };
     case 'admin_promos': return { items: demo.promos };
     case 'admin_promo_new': {
       const promo = { ...body, used: 0, active: true, created: Date.now(), expires: 0 };

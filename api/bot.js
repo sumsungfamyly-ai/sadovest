@@ -2,29 +2,76 @@ import {menu,pages} from '../lib/menu.js';
 import { listNews } from '../lib/news.js';
 import { botCfg, tg, getUser, say, esc, admins, activate, newPromo, stats, newTicket, replyTicket, grantVip, withLock, LESSONS } from '../lib/core.js';
 
+// Проверяем подписку только у уже настроенного вебхука СадоВеста.
+let nextCheck = 0;
+async function ensureButtons(host) {
+  if (Date.now() < nextCheck) return;
+  nextCheck = Date.now() + 30000;
+  try {
+    const info = await tg('getWebhookInfo', {});
+    if (!info.ok || !info.result) throw Error();
+    const hook = info.result;
+    if (hook.url !== 'https://' + host + '/api/bot' || hook.has_custom_certificate) {
+      console.warn('buttons: nonstandard webhook, unchanged');
+      return;
+    }
+    const types = hook.allowed_updates;
+    if (types?.length && !types.includes('callback_query')) {
+      const result = await tg('setWebhook', {
+        url: hook.url, secret_token: process.env.WEBHOOK_SECRET,
+        allowed_updates: [...new Set([...types, 'message', 'callback_query'])],
+        max_connections: hook.max_connections, drop_pending_updates: false
+      });
+      if (!result.ok) throw Error();
+      console.info('buttons: callback_query enabled');
+    }
+    nextCheck = Date.now() + 600000;
+  } catch { console.warn('buttons: webhook check failed'); }
+}
+
+async function press(cb, host) {
+  const chat = cb.message?.chat;
+  const page = typeof cb.data === 'string' && cb.data.startsWith('sv:') ? cb.data.slice(3) : '';
+  const valid = chat?.type === 'private' && chat.id === cb.from?.id && pages.includes(page);
+  const ack = tg('answerCallbackQuery', {
+    callback_query_id: cb.id, ...(!valid ? {text:'Откройте новое меню командой /start'} : {})
+  }).then(r => { if (!r.ok) console.warn('buttons: ack', r.error_code); })
+    .catch(() => console.warn('buttons: ack failed'));
+  try {
+    if (!valid) return;
+    const [u,cfg,items] = await Promise.all([
+      withLock(cb.from.id, () => getUser(cb.from)), botCfg(), page === 'news' ? listNews() : []
+    ]);
+    const payload = menu(page,u,cfg,host,items,admins().includes(String(u.id)));
+    const result = await tg('editMessageText', {
+      chat_id:chat.id, message_id:cb.message.message_id, parse_mode:'HTML', ...payload
+    });
+    if (result.ok || /not modified/i.test(result.description || '')) return;
+    console.warn('buttons: edit failed',result.error_code);
+    if (result.error_code === 400) {
+      const sent = await say(chat.id,payload.text,{reply_markup:payload.reply_markup});
+      if (sent.ok) return;
+      if (sent.error_code === 400) await say(chat.id,payload.text.replace(/<[^>]*>/g,''),{parse_mode:undefined});
+    }
+  } catch {
+    console.error('buttons: menu unavailable');
+    await say(chat.id,'Не удалось открыть раздел. Попробуйте /start через минуту.');
+  } finally { await ack; }
+}
+
 export default async function handler(req, res) {
   if (!process.env.WEBHOOK_SECRET || req.headers['x-telegram-bot-api-secret-token'] !== process.env.WEBHOOK_SECRET) return res.status(401).end();
   const cb=req.body?.callback_query;
-  if(cb){
-    const chat=cb.message?.chat,page=String(cb.data||'').slice(3);
-    await tg('answerCallbackQuery',{callback_query_id:cb.id}).catch(()=>{});
-    if(chat?.type==='private'&&chat.id===cb.from.id&&cb.data?.startsWith('sv:')&&pages.includes(page)){
-      try{
-        const host=req.headers['x-forwarded-host']||req.headers.host;
-        const [u,cfg,items]=await Promise.all([withLock(cb.from.id,()=>getUser(cb.from)),botCfg(),page==='news'?listNews():[]]);
-        const payload=menu(page,u,cfg,host,items,admins().includes(String(u.id)));
-        const result=await tg('editMessageText',{chat_id:chat.id,message_id:cb.message.message_id,parse_mode:'HTML',...payload});
-        if(!result.ok&&!/not modified/.test(result.description||'')){
-          if(/can't be edited|message to edit not found/i.test(result.description||''))await say(chat.id,payload.text,{reply_markup:payload.reply_markup});
-          else console.error(result.description);
-        }
-      }catch(e){console.error(e)}
-    }
+  if (cb) {
+    await press(cb,req.headers['x-forwarded-host']||req.headers.host);
     return res.json({ok:1});
   }
   const m = req.body?.message;
   try {
     if (m?.text && m.from) {
+      if (m.chat.type === 'private' && /^\/start(?:@\w+)?(?:\s|$)/i.test(m.text.trim())) {
+        await ensureButtons(req.headers['x-forwarded-host'] || req.headers.host);
+      }
       await withLock(m.from.id, async () => {
         const host = req.headers['x-forwarded-host'] || req.headers.host;
         const cfg = await botCfg();

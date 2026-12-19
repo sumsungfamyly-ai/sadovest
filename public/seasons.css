@@ -137,3 +137,38 @@ html.lite .weatherFx{display:none}
   animation:shower .74s linear infinite
  }
 }
+
+/* 6.1 */
+#app .art.newArt{background-image:url(/art/academy61.webp);background-size:200% 200%;background-color:#fff;background-blend-mode:normal}
+#app .clubBug{object-fit:contain;background:none}
+.svMark{width:clamp(37px,10.5vw,50px);flex:none;filter:drop-shadow(0 3px 4px #0c40392b)}
+#app .sodaLogo{font-weight:950;letter-spacing:-.055em;font-size:clamp(19px,5.9vw,26px)}
+.sodaLogo span{color:#167562}
+html[data-theme=dark] .sodaLogo span{color:#96dfbe}
+#milaClub{position:relative;background:linear-gradient(170deg,#06312ae6,#12412c55 46%,#08291bf7 80%),url(/art/season2.webp) center/cover;border:1px solid #af9052;border-radius:26px;overflow:hidden;padding:18px 12px 12px;color:white}
+.clubTitle{text-align:center;display:grid;gap:2px;font-weight:800}
+.clubTitle b{font-size:24px;color:#ffe6a2;letter-spacing:-.5px}
+.milaStage{display:flex;align-items:center;margin:16px 0}
+.milaStage img{width:43%;margin-left:-4%;transform-origin:50% 94%;filter:drop-shadow(0 5px 7px #113b2755)}
+.milaTalk{background:#fffae9;color:#19352e;border-radius:21px 21px 21px 5px;padding:14px;flex:1;display:grid;gap:5px;font-size:15px;line-height:1.35;min-height:202px;align-content:center}
+.milaTalk small{font-size:11px;font-weight:950;color:#875628;letter-spacing:.1em}
+.milaTalk b{font-size:17px}
+.milaControls,.milaTabs,.stepRail{display:flex;gap:6px}
+#milaClub button,.stepRail button{flex:1;min-width:0;font:800 15px Nunito;color:#fff;background:#133b33;border:1px solid #fff4;border-radius:15px;min-height:43px}
+#milaClub .milaNext,#milaClub [aria-pressed=true]{color:#253920;background:#ffe6a2}
+.milaTabs{margin-top:12px;gap:4px}
+#milaClub .milaTabs button{font-size:clamp(11px,3vw,14px);display:grid;justify-items:center;gap:5px;padding:8px 0;background-color:#fff1}
+#milaClub .milaTabs [aria-pressed=true]{background-color:#ffe6a2}
+#milaClub .milaTabs .menuArt{--size:36px}
+#app .stepRail button{background:var(--soft);color:var(--g2)}
+#app .stepRail [aria-current=true]{background:var(--primary);color:var(--onPrimary)}
+.filmAuto{display:flex;align-items:center;gap:9px;margin:14px 0;font-size:14px}
+#app .filmAuto input{width:20px;height:20px;accent-color:var(--primary)}
+@media(max-width:365px){
+ .milaStage img{width:36%}.milaTalk{font-size:14px;padding:10px}.milaTalk b{font-size:15px}
+ #milaClub{padding:14px 7px 9px}#milaClub .milaTabs button{font-size:10px}
+}
+@keyframes milaFloat{to{transform:translateY(-6px) rotate(2deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) body:not(.nomo) #app #milaClub .milaStage img{animation:milaFloat 2.2s ease-in-out infinite alternate!important}
+}

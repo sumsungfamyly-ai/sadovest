@@ -1,13 +1,21 @@
 const menuKeys=['news','plants','weather','moon','hacks','tests','dict','marks','files','board','profile','settings','vip','support','faq','tour'];
 function menuIcon(key){
- if(['paths','films','film','quotes'].includes(key))return '<img class="art menuArt" src="/film/'+({paths:5,films:2,film:2,quotes:4}[key])+'.webp" alt="">';
+ const pos={paths:'0 0',films:'100% 0',film:'100% 0',quotes:'0 100%'};
+ if(key==='vip'&&cur==='vip')return '<img class="art clubBug" src="/art/guide.webp" alt="">';
+ if(Object.hasOwn(pos,key))return '<span class="art menuArt newArt" aria-hidden="true" style="background-position:'+pos[key]+'"></span>';
  const aliases={lesson:'plants',lessons:'plants',wday:'weather',admin:'settings',promo:'vip',testrun:'tests',search:'plants',pestinfo:'tour'};
  const i=menuKeys.indexOf(aliases[key]||key);
  if(i<0)return art(7);
  return '<span class="art menuArt" aria-hidden="true" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>';
 }
 function seasonMark(){
- return '<span class="seasonMark" aria-hidden="true">'+['❄','✿','☀','🍁'][seasonIndex]+'</span>'
+ return `<svg class="svMark" viewBox="0 0 64 64" aria-hidden="true">
+ <defs><linearGradient id="svPine" x2=".85" y2="1"><stop stop-color="#22867c"/><stop offset="1" stop-color="#063635"/></linearGradient></defs>
+ <rect x="1" y="1" width="62" height="62" rx="21" fill="url(#svPine)"/>
+ <rect x="4" y="4" width="56" height="56" rx="18" stroke="#efd89a" stroke-opacity=".65" fill="none"/>
+ <path fill="#ffdf92" d="M44 18C38 9 17 14 18 25c1 11 24 8 21 18-2 7-15 6-20-2l-3 7c9 8 27 6 30-5 4-15-22-14-21-21 1-6 11-5 14 0Z"/>
+ <path fill="#b5edaf" d="M35 30Q37 19 53 17 51 32 35 30Z"/><path d="M33 32 48 22" stroke="#126151" stroke-width="1.6"/>
+ ${seasonIndex===0?'<g transform="translate(13,33)" stroke="#efffff" stroke-width="1.7" stroke-linecap="round"><path d="M0-6V6M-5-3 5 3M-5 3 5-3"/></g>':''}</svg>`
 }
 function seasonRefresh(){
  const old=seasonIndex;
@@ -23,23 +31,45 @@ function nextSeasonCheck(){
  setTimeout(()=>{seasonRefresh();nextSeasonCheck()},midnight-now+500);
 }
 nextSeasonCheck();
-function rankingContent({you,items,total}){
- const podium=items.slice(0,3);
- return `<div class="leaderIntro"><small>ВАШ РЕЗУЛЬТАТ</small>
- <strong>${you.rank?'Место '+you.rank+' из '+total:'Пройдите первый урок'}</strong>
- <span>${you.score} из ${me.total} уроков · ${esc(you.nick)}</span>
- <progress value="${you.score}" max="${me.total}"></progress></div>
- <p class="mute">Каждый пройденный урок учитывается один раз. При равном результате место общее. Другие садоводы видят ваш псевдоним.</p>
- ${podium.length?`<div class="podium">${podium.map((row,i)=>`<div style="--d:${i*85}ms"><span class="medal">${row.rank}</span><b>${row.me?'Вы':esc(row.nick)}</b><strong>${row.score}</strong></div>`).join('')}</div>
- <h2>Пройденные уроки</h2>${items.map(row=>`<div class="rankRow ${row.me?'yourRow':''}"><span>${row.rank}</span><b>${esc(row.nick)}${row.me?' · вы':''}</b><strong>${row.score}</strong></div>`).join('')}`:'<div class="card">Пока здесь нет участников. Начните с первого урока.</div>'}
- <button class="btn" onclick="tab('lessons')">К урокам</button>`
+function milaTopics(){
+ return [
+ ['plants','Курсы','Я Мила! С VIP тебе доступны все '+me.total+' уроков. Выбери тему, пройди практику и проверь себя в тесте.'],
+ ['dict','Справочник','Покажу полные карточки растений, болезней и вредителей. Сравни признаки с тем, что видишь на грядке.'],
+ ['files','Пособия','Загляни в раздел «Материалы PDF». Читай все 40 пособий здесь или нажми на обложку, чтобы получить файл в чате.'],
+ ['support','Поддержка','Если нужен совет, открой «Поддержку». Опиши, что изменилось на грядке, и прикрепи фотографию для эксперта.']
+ ]
 }
-V.board=async()=>head('Рейтинг')+rankingContent(await api('lb'));
-V.vip=()=>head('VIP-клуб')+`<section class="vipScene"><div class="orbit"></div>${menuIcon('vip')}
- <small>САДОВЕСТ</small><strong>VIP-клуб</strong>
- <span>${me.vip?'Доступ до '+fd(me.vip_until):'Весь сад в одном приложении'}</span>
- ${[20,64,78,12,88,30].map((x,i)=>`<i style="left:${x}%;top:${14+i%3*17}%;animation-delay:-${i*.3}s">✦</i>`).join('')}</section>
- <div class="card vipDetails">${[['plants','Все '+me.total+' уроков','Практика, мини-тесты и новые темы'],['dict','Полная энциклопедия','Растения, болезни и вредители'],['files','Библиотека PDF','Шпаргалки в чате с ботом'],['support','Помощь эксперта','Вопросы с фотографиями']].map(([key,title,desc])=>`<div>${menuIcon(key)}<span><b>${title}</b><small>${desc}</small></span></div>`).join('')}
+let milaTimeout;
+function milaSlide(i=0,auto=false){
+ clearTimeout(milaTimeout);
+ const scene=document.getElementById('milaClub');
+ if(!scene)return;
+ const topics=milaTopics(),[k,title,copy]=topics[i];
+ scene.dataset.topic=i;
+ const talk=scene.querySelector('.milaTalk');
+ talk.innerHTML='<small>МИЛА · '+(i+1)+' / 4</small><b>'+title+'</b><span>'+copy+'</span>';
+ scene.querySelectorAll('[data-mila]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const play=scene.querySelector('.milaPlay');
+ play.textContent=auto?'Ⅱ Пауза':'▶ Рассказ';
+ play.onclick=()=>milaSlide(i===3&&!auto?0:i,!auto);
+ scene.querySelector('.milaNext').onclick=()=>milaSlide((i+1)%4,false);
+ scene.querySelector('.milaNext').textContent=i===3?'К началу ↺':'Далее →';
+ if(liveMotion()){
+  talk.animate?.([{opacity:.5,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:330});
+  scene.querySelector('img').animate?.([{rotate:'0deg'},{rotate:'-7deg'},{rotate:'0deg'}],{duration:600});
+ }
+ if(auto)milaTimeout=setTimeout(()=>{
+   if(!scene.isConnected)return;
+   if(document.hidden||i===3)milaSlide(i,false);else milaSlide(i+1,true)
+ },10500)
+}
+V.vip=()=>head('VIP-клуб')+`<section id="milaClub">
+ <div class="clubTitle"><b>В гостях у Милы</b><span>${me.vip?'VIP до '+fd(me.vip_until):'Что входит в VIP'}</span></div>
+ <div class="milaStage"><img src="/art/guide.webp" alt="Мила"><div class="milaTalk" aria-live="polite"></div></div>
+ <div class="milaControls"><button class="milaPlay"></button><button class="milaNext"></button></div>
+ <div class="milaTabs">${milaTopics().map(([k,title],j)=>`<button data-mila onclick="milaSlide(${j})">${menuIcon(k)}${title}</button>`).join('')}</div>
+ </section>
+ <div class="card vipDetails">
  ${me.discount?`<p>Скидка ${+me.discount.value}% по коду <b>${esc(me.discount.code)}</b>. Укажите его при оплате.</p>`:''}
  <button class="btn vipBuy" onclick="buy()">${me.vip?'Продлить VIP':'Купить VIP'} →</button></div>`+promoBox();
 const newsDate=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
@@ -198,7 +228,7 @@ function tourEnd(){
  window.removeEventListener('keydown',guideKey);
  window.removeEventListener('resize',positionGuide);
  window.visualViewport?.removeEventListener('resize',positionGuide);
- SET.toured=true;saveSet();window.scrollTo(0,y);
+ SET.toured=true;saveSet();setTimeout(celebrateVisit,150);window.scrollTo(0,y);
  if(focus?.isConnected)focus.focus({preventScroll:true})
 }
-function maybeTour(){if(!SET.toured&&me?.profile&&cur==='home')startTour()}
+function maybeTour(){if(!SET.toured&&me?.profile&&cur==='home')startTour();else celebrateVisit()}

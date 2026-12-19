@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {participant,leaderboard} from '../lib/ranking.js';
 Object.assign(process.env,{UPSTASH_REDIS_REST_URL:'mock',WEBHOOK_SECRET:'test',BOT_TOKEN:'test',ADMIN_IDS:''});
-const calls=[],db=new Map(),until=Date.now()+86400000;
+let types=['message'],fail='';const calls=[],db=new Map(),until=Date.now()+86400000;
 db.set('user:7',JSON.stringify({coins:90,progress:[1,2],vip_until:until,bookmarks:['lesson1']}));
 globalThis.fetch=async (url,{body})=>{
  const data=JSON.parse(body);
@@ -12,6 +12,8 @@ globalThis.fetch=async (url,{body})=>{
   return {json:async()=>({result:cmd==='GET'?db.get(key):'OK'})};
  }
  calls.push([url.split('/').pop(),data]);
+ if (url.endsWith('/getWebhookInfo')) return {json:async()=>({ok:true,result:{url:'https://test.invalid/api/bot',allowed_updates:types}})};
+ if (url.endsWith('/editMessageText') && fail) return {json:async()=>({ok:false,error_code:400,description:fail})};
  return {json:async()=>({ok:true})};
 };
 const {default:bot}=await import('../api/bot.js');
@@ -47,3 +49,16 @@ assert.equal(new Set(LESSONS.map(x=>x.id)).size,247);
 assert.equal(LESSONS.filter(x=>x.free).length,25);
 for(const lesson of LESSONS.slice(-12))assert.equal(lesson.quiz.length,3);
 console.log('Меню, профиль, рейтинг и уроки проверены');
+
+assert.equal(calls.filter(([method])=>method==='setWebhook').length,2);
+assert.deepEqual(calls.filter(([method])=>method==='setWebhook').at(-1)[1].allowed_updates,['message','callback_query']);
+for(types of [['message','callback_query'],[],undefined]){
+ const {default:fresh}=await import('../api/bot.js?case='+String(types));
+ await fresh({headers,body:{message:{from,chat,text:'/start'}}},res);
+}
+assert.equal(calls.filter(([method])=>method==='setWebhook').length,2);
+for(fail of ["message can't be edited","message is not modified"]){
+ await bot({headers,body:{callback_query:{id:'a',from,data:'sv:faq',message:{chat,message_id:77}}}},res);
+ assert.equal(calls.at(-1)[0],fail.includes('modified')?'editMessageText':'sendMessage');
+}
+console.log("Webhook, callbacks, fallback OK");
