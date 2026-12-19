@@ -27,3 +27,23 @@ html[data-theme=dark] #app .gardenTop .sodaLogo span{color:#a7e6ff}
 #app .pathTop{background-image:linear-gradient(10deg,#071d32ed,#0d253d96),var(--gardenWall);background-position:center 65%}
 #app .schoolLinks button:first-child{background-image:linear-gradient(0deg,#081b30ed,#0b213345),var(--gardenWall)}
 @media(min-width:650px){html[data-season] body::before{background-size:cover;background-position:center 65%}html[data-season] #app{min-height:100vh;background:color-mix(in srgb,var(--bg) 84%,transparent)}}
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y;overflow-x:clip;-webkit-text-size-adjust:100%}
+html{background-color:var(--bg)}
+html[data-season] body::before{inset:-2px;min-height:100lvh}
+html body #app :is(input,textarea,select){font-size:max(16px,1em)}
+#app .gardenTop{width:fit-content;margin:0 0 12px auto;display:flex;gap:6px;border:1px solid #ffffff44;background:color-mix(in srgb,var(--card) 63%,transparent);border-radius:28px;padding:5px}
+#app .gardenTop button.ib{flex:0 0 42px;width:42px;height:42px;background:color-mix(in srgb,var(--card) 81%,transparent)}
+#app .lessonMap{margin:16px 0;padding:14px;background:var(--bg);border-radius:18px}
+#app .lessonMap button,#app .repeatScene{font:inherit;color:var(--g1);background:transparent;display:block;width:100%;text-align:left;padding:10px 0;border:none;border-bottom:1px solid var(--line)}
+#app .coursePaper section[id]{scroll-margin-top:22px}
+#app .coursePaper section:focus{outline:none}
+#app .coursePaper section:focus h2{color:var(--g1)}
+#app .stepRail{gap:4px}
+#app .stepRail button{min-width:0;padding:10px 0}
+#app .stepRail button:last-child{flex:1.55}
+#app .sceneProgress{height:5px;display:block;width:100%;accent-color:var(--primary);margin:10px 0}
+#app .filmLink small{line-height:1.4}
+#app #stepExplain{min-height:4em}
+#app .sceneOptions{display:flex;gap:8px;margin:12px 0}
+#app .sceneOptions button{flex:1;padding:12px 5px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font:inherit}
+#app .sceneOptions button[aria-pressed=true]{background:var(--primary);color:var(--onPrimary)}

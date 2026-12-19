@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Садовест</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-cyrillic-wght-normal.woff2" crossorigin>
@@ -210,16 +210,16 @@ html[data-theme=dark] .wcard{background:linear-gradient(135deg,rgba(40,100,140,.
 body.fs-s #app{zoom:.92}body.fs-l #app{zoom:1.12}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
-<link rel="stylesheet" href="/garden.css?v=64">
-<link rel="stylesheet" href="/studio.css?v=64">
-<link rel="stylesheet" href="/loading.css?v=64">
-<link rel="stylesheet" href="/seasons.css?v=64">
-<link rel="stylesheet" href="/course.css?v=64">
-<link rel="stylesheet" href="/academy.css?v=64">
-<link rel="stylesheet" href="/guides.css?v=64">
-<link rel="stylesheet" href="/living.css?v=64">
-<link rel="stylesheet" href="/community.css?v=64">
-<link rel="stylesheet" href="/outlook.css?v=64">
+<link rel="stylesheet" href="/garden.css?v=65">
+<link rel="stylesheet" href="/studio.css?v=65">
+<link rel="stylesheet" href="/loading.css?v=65">
+<link rel="stylesheet" href="/seasons.css?v=65">
+<link rel="stylesheet" href="/course.css?v=65">
+<link rel="stylesheet" href="/academy.css?v=65">
+<link rel="stylesheet" href="/guides.css?v=65">
+<link rel="stylesheet" href="/living.css?v=65">
+<link rel="stylesheet" href="/community.css?v=65">
+<link rel="stylesheet" href="/outlook.css?v=65">
 </head>
 <body>
 <script>
@@ -227,16 +227,17 @@ try{const prefs=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(prefs.theme
 try{const cfg=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(cfg.lite||cfg.motion===false)document.body.classList.add('nomo')}catch{}
 </script>
 <div id="splash" role="status" aria-label="Загрузка СадоВеста"></div>
-<script src="/loading.js?v=64"></script>
+<script src="/loading.js?v=65"></script>
 <div id="app"></div>
 <nav id="nav" hidden></nav>
-<script src="/studio.js?v=64"></script>
-<script src="/enc.js?v=64"></script>
-<script src="/data.js?v=64"></script>
-<script src="/data2.js?v=64"></script>
-<script src="/data3.js?v=64"></script>
-<script src="/hacks2.js?v=64"></script>
+<script src="/studio.js?v=65"></script>
+<script src="/enc.js?v=65"></script>
+<script src="/data.js?v=65"></script>
+<script src="/data2.js?v=65"></script>
+<script src="/data3.js?v=65"></script>
+<script src="/hacks2.js?v=65"></script>
 <script>
+</script><script src="/gestures.js?v=65"></script><script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -595,8 +596,6 @@ async function homeWeather(slot){
 V.home=async()=>{const {items}=await api('plants'),now=Date.now(),end=new Date().setHours(23,59,59,999);
   const tasks=items.map(p=>({p,nx:p.last+p.every*864e5})).filter(x=>x.nx<=end+864e5).sort((a,b)=>a.nx-b.nx).slice(0,3);
   return `<header class="gardenTop">
-${seasonMark()}
-<strong class="sodaLogo">Садо<span>Вест</span></strong>
 <button class="ib" aria-label="Настройки" onclick="go('settings')">${glyph('settings')}</button><button class="ib" aria-label="Поиск" onclick="go('search','')"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button class="ib" aria-label="Профиль" onclick="go('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></button></header>
 <div class="hero"><div class="hbody"><small>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Мой огород</h1>
@@ -792,17 +791,17 @@ ADM['Бот']=async()=>{const c=await api('admin_bot_get');if(BG===null)BG=c.gre
 const saveBot=()=>act(()=>busy(async()=>{await api('admin_bot_set',{greeting:BG,button:BB});toast('Приветствие сохранено')}));
 const testBot=()=>act(async()=>{await api('admin_bot_test',{greeting:BG,button:BB});toast('Черновик отправлен вам в чат (в рабочий текст не сохранён)')});
 const resetBot=()=>act(async()=>{await api('admin_bot_reset');BG=BB=null;toast('Возвращено стандартное приветствие');draw('scroll')});
-const APP_VER='6.4';try{console.log('СадоВест',APP_VER)}catch{}
+const APP_VER='6.5';try{console.log('СадоВест',APP_VER)}catch{}
 const _pfv=V.profile;V.profile=async(...a)=>(await _pfv(...a))+`<p class="mute center" style="margin:18px 0 4px;font-size:12px">Версия ${APP_VER}</p>`;
 </script>
-<script src="/extras.js?v=64"></script>
-<script src="/seasons.js?v=64"></script>
-<script src="/course.js?v=64"></script>
-<script src="/academy.js?v=64"></script>
-<script src="/guides.js?v=64"></script>
-<script src="/living.js?v=64"></script>
-<script src="/community.js?v=64"></script>
-<script src="/plan.js?v=64"></script>
+<script src="/extras.js?v=65"></script>
+<script src="/seasons.js?v=65"></script>
+<script src="/course.js?v=65"></script>
+<script src="/academy.js?v=65"></script>
+<script src="/guides.js?v=65"></script>
+<script src="/living.js?v=65"></script>
+<script src="/community.js?v=65"></script>
+<script src="/plan.js?v=65"></script>
 <script>
 const splashTip=document.getElementById('spTip');
 if(splashTip)splashTip.innerHTML='<b>Совет дня</b> '+esc(HACKS[dayIndex()%HACKS.length][3]);

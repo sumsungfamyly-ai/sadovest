@@ -207,7 +207,7 @@ async function api(req, body) {
     case 'pdf_pages': return readPages(body.id,vip);
     case 'certificate': {
       const cert=makeCertificate(demo,body.id,body.name,Date.now(),true);
-      demo.diplomas[body.id]={date:cert.date};
+      demo.diplomas[body.id]={date:cert.date,name:cert.name,serial:cert.serial};
       return {demoPDF:cert.pdf.toString('base64'),date:cert.date,serial:cert.serial}
     }
     case 'pdf': {

@@ -50,11 +50,9 @@ html[data-season=summer] .worldLayer i{width:4px;height:4px;border-radius:50%;ba
 #app .sendBook strong{display:block;font:850 16px/1.2 Nunito;margin:4px 0}
 #app .sendBook .sendLabel{color:var(--g1)}
 #app .book .readBook{padding:9px;border-left:1px solid var(--line);color:var(--g1);font:850 13px Nunito;justify-content:center;flex-direction:column;gap:6px}
-.openVolume{background:#faf4e9;border-radius:9px;overflow:hidden;box-shadow:0 4px 12px #11201314;touch-action:pan-y pinch-zoom}
+.openVolume{background:#faf4e9;border-radius:9px;overflow:hidden;box-shadow:0 4px 12px #11201314;touch-action:pan-y}
 .openVolume img{display:block;width:100%;transform-origin:left center}
 .openVolume img[hidden]{display:none}
-.openVolume.large{overflow:auto;max-height:58vh;touch-action:auto}
-.openVolume.large img{width:190%;max-width:none}
 .pageTools{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:15px 0;gap:6px}
 #app .pageTools button{background:var(--soft);color:var(--g1);font:850 15px Nunito;border-radius:12px;padding:12px;border:0;min-width:44px}
 .pageTools button:disabled{opacity:.4}

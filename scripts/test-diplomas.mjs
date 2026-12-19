@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 process.env.UPSTASH_REDIS_REST_URL='mock';
+const registry=new Map();
 let sent=0,stored,ok=true;
 globalThis.fetch=async(url,{body})=>{
  if(url==='mock'){
+  const [op,key,val]=JSON.parse(body);
+  if(key.startsWith('issued:')){
+   if(op==='SET')registry.set(key,val);
+   return {json:async()=>({result:registry.get(key)})}
+  }
   stored=JSON.parse(JSON.parse(body)[2]);
   return {json:async()=>({result:'OK'})}
  }
  if(url.endsWith('/getMe'))return {json:async()=>({ok:true,result:{username:'test_sadovest_bot'}})};
  assert(url.endsWith('/sendDocument'));
+ assert.equal(body.get('protect_content'),body.get('document').name.startsWith('Sadovest-SV-')?'true':null);
  assert.equal(body.get('chat_id'),'7');
  assert.equal(body.get('parse_mode'),'HTML');
  assert.match(body.get('caption'),/<b>.*<\/b>/);
@@ -16,7 +23,7 @@ globalThis.fetch=async(url,{body})=>{
  sent++;
  return {json:async()=>({ok})}
 };
-const {sendGuide,readPages,issueCertificate}=await import('../lib/documents.js');
+const {verifyAward,sendGuide,readPages,issueCertificate}=await import('../lib/documents.js');
 const {certificates,makeCertificate}=await import('../lib/certificates.js');
 const {LESSONS}=await import('../lib/lessons.js');
 const u={id:7,progress:[1,2,3,4,5]};
@@ -25,6 +32,9 @@ await assert.rejects(issueCertificate(u,{...b,id:'full'}));
 await assert.rejects(issueCertificate(u,{...b,name:'<x>'}));
 const a=await issueCertificate(u,b);
 assert.deepEqual(a,await issueCertificate(stored,b));
+await assert.rejects(issueCertificate(stored,{...b,name:'Иван Петров'}));
+assert.match(await verifyAward(a.serial+' '+b.name),/совпадают/);
+assert.match(await verifyAward(a.serial+' Иван Петров'),/не найдено/);
 const all={id:7,progress:LESSONS.map(l=>l.id)};
 for(const c of certificates(all)){
  assert.equal(c.completed,c.total);

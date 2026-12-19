@@ -44,20 +44,16 @@ V.reader=async id=>{
  return head('Читалка')+`<h2>${esc(f.title)}</h2>
  <div class="openVolume" id="volume" data-page="0" ontouchstart="beginPage(event)" ontouchend="endPage(event)">
  ${pages.map((data,i)=>`<img alt="${esc(f.title)}, страница ${i+1}" ${i?'hidden':''} src="data:image/webp;base64,${data}">`).join('')}</div>
- <div class="pageTools"><button aria-label="Предыдущая страница" disabled onclick="turnPage(-1)">←</button><span aria-live="polite">1 / ${pages.length}</span><button aria-label="Следующая страница" onclick="turnPage(1)">→</button><button onclick="zoomPages(this)">Увеличить</button></div>
+ <div class="pageTools"><button aria-label="Предыдущая страница" disabled onclick="turnPage(-1)">←</button><span aria-live="polite">1 / ${pages.length}</span><button aria-label="Следующая страница" onclick="turnPage(1)">→</button></div>
  <button class="btn" data-book="${f.id}" onclick="getPdf('${f.id}')"><span class="sendLabel">Отправить в чат ↗</span></button>`
 };
 let flipOrigin;
 function beginPage(e){flipOrigin=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}
 function endPage(e){
- if(!flipOrigin||e.currentTarget.classList.contains('large'))return;
+ if(!flipOrigin)return;
  const dx=e.changedTouches[0].clientX-flipOrigin[0],dy=e.changedTouches[0].clientY-flipOrigin[1];
  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)turnPage(dx<0?1:-1);
  flipOrigin=null
-}
-function zoomPages(btn){
- const large=document.getElementById('volume').classList.toggle('large');
- btn.textContent=large?'Уместить':'Увеличить'
 }
 function turnPage(dir){
  const book=document.getElementById('volume'),n=+book.dataset.page+dir;

@@ -21,11 +21,17 @@ function lessonText(text){
 function readTheory(l){
  const words=(l.words||[]).map(w=>DICT.find(d=>d[0]===w)).filter(Boolean);
  const glossary=words.length?`<details class="wordBook"><summary>Слова урока · ${words.length}</summary><dl>${words.map(([w,t])=>`<dt>${esc(w)}</dt><dd>${esc(t)}</dd>`).join('')}</dl></details>`:'';
- return `<p class="courseIntro">${esc(l.intro)}</p>${glossary}
- ${l.sections.map(([h,t])=>`<section><h2>${esc(h)}</h2>${lessonText(t)}</section>`).join('')}
+ const minutes=Math.max(1,Math.ceil([l.intro,...l.sections.map(s=>s[1]),l.tip].join(' ').split(/\s+/).length/175));
+ const outline=`<details class="lessonMap"><summary>План урока · чтение около ${minutes} мин</summary>${l.sections.map(([h],i)=>`<button onclick="readSection(${i})">${i+1}. ${esc(h)}</button>`).join('')}</details>`;
+ return `<p class="courseIntro">${esc(l.intro)}</p>${outline}${glossary}
+ ${l.sections.map(([h,t],i)=>`<section id="topic${i}" tabindex="-1"><h2>${esc(h)}</h2>${lessonText(t)}</section>`).join('')}
  <aside class="readAside"><b>Полезно помнить</b>${lessonText(l.tip)}</aside>
  ${l.fact?'<details><summary>Подробнее по теме</summary>'+lessonText(l.fact)+'</details>':''}
- ${l.id>=237&&l.id<=246?`<button class="lessonMovie" onclick="go('film',${l.id-237})">Посмотреть видео · 1 мин 12 с</button>`:''}`
+ ${l.id>=237&&l.id<=246?`<button class="lessonMovie" onclick="go('film',${l.id-237})">Посмотреть видео · 1 мин 24 с</button>`:''}`
+}
+function readSection(i){
+ const el=document.getElementById('topic'+i);
+ if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
 }
 function noteKey(id=LS.l.id){return 'sv_journal_'+me.id+'_'+id}
 function recordIdea(input,id){
@@ -41,10 +47,10 @@ function practiceCard(l){
  try{value=localStorage.getItem(noteKey(l.id))||''}catch{}
  const [problem,solution]=l.exercise;
  return `<h2>Разберите ситуацию</h2>${lessonText(problem)}
- <label for="idea">Ваше решение</label>
+ <label for="idea">Ваше решение</label><p class="mute">Что вы заметили? Что сделаете первым и как проверите результат?</p>
  <textarea id="idea" maxlength="700" rows="3" placeholder="Что вы сделаете и почему?" oninput="recordIdea(this,${l.id})">${esc(value)}</textarea>
  <small>Заметка необязательна и остаётся на этом устройстве.</small>
- <details class="solution"><summary>Сверить решение</summary>${lessonText(solution)}</details>`
+ <details class="solution"><summary>Сверить решение</summary>${lessonText(solution)}<p><b>Самопроверка</b> · Совпал ли ваш первый шаг? Какие условия могли бы изменить решение?</p></details><details class="wordBook"><summary>Подсмотреть в теории</summary>${l.sections.map(([h,t])=>`<details><summary>${esc(h)}</summary>${lessonText(t)}</details>`).join('')}</details>`
 }
 function chooseCourse(q,k){
  if(LS.submitting)return;

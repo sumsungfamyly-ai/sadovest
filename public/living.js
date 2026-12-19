@@ -4,11 +4,11 @@ function diplomaEntry(){
  const count=(me.certificates||[]).filter(unlocked).length;
  return `<button class="myAwards" onclick="go('diplomas')">${menuIcon('files')}<span><b>Мои сертификаты</b><small>${count?'Доступно для получения · '+count:'Пройдите курс и получите именной PDF'}</small></span>${glyph('next')}</button>`
 }
-V.diplomas=()=>head('Сертификаты')+`<div class="paperSample"><small>SADOVEST</small><strong>Сертификат</strong><span>о прохождении курса</span><em id="learner">${esc(me.certName||me.name)}</em></div>
- <label for="certName"><b>Имя и фамилия для PDF</b></label><input id="certName" autocomplete="name" maxlength="64" value="${esc(me.certName||me.name)}" oninput="document.getElementById('learner').textContent=this.value">
- <small class="mute">Проверьте написание перед выдачей. Имя можно изменить для повторной отправки.</small>
+V.diplomas=()=>head('Сертификаты')+`<div class="card"><b>Именной PDF в личном чате</b><p>Бот сверяет имя и номер по команде /verify. Для старого сертификата запросите обновлённый PDF.</p></div>
+ <label for="certName"><b>Имя и фамилия для PDF</b></label><input id="certName" autocomplete="name" maxlength="64" value="${esc(me.certName||me.name)}">
+ <small class="mute">Проверьте написание. После выдачи имя на этом сертификате закрепится.</small>
  ${(me.certificates||[]).map(c=>`<section class="card awardTrack"><small>${unlocked(c)?'Курс пройден':'В процессе'} · ${c.completed} из ${c.total}</small><h2>${esc(c.title)}</h2>
- <progress value="${c.completed}" max="${c.total}"></progress>
+ ${c.holder?'<p>Выдан на имя '+esc(c.holder)+'</p>':''}<progress value="${c.completed}" max="${c.total}"></progress>
  ${unlocked(c)?`<button class="btn" onclick="collectAward('${c.id}',this)">${c.issued?'Отправить ещё раз':'Получить PDF в чате'}</button>`:`<button class="btn ghost" onclick="resumeTrack(${c.next})">Продолжить · урок ${c.next} →</button>`}</section>`).join('')}`;
 async function resumeTrack(id){
  const list=await api('lessons').catch(e=>{toast(e.message,true)});
@@ -17,15 +17,16 @@ async function resumeTrack(id){
 }
 async function collectAward(id,btn){
  if(btn.disabled)return;
- const name=document.getElementById('certName').value.trim(),text=btn.textContent;
+ const course=me.certificates.find(c=>c.id===id);
+ const name=course.holder||document.getElementById('certName').value.trim().normalize('NFC').replace(/\s+/gu,' '),text=btn.textContent;
+ if(!course.holder&&!confirm('Оформить сертификат на имя «'+name+'»? Позже изменить его будет нельзя.'))return;
  btn.disabled=true;btn.textContent='Готовим сертификат…';
  try{
   const result=await api('certificate',{id,name});
   if(result.demoPDF){
    const a=document.createElement('a');a.download=result.serial+'.pdf';a.href='data:application/pdf;base64,'+result.demoPDF;a.click()
   }
-  const course=me.certificates.find(c=>c.id===id);
-  course.issued=result.date;me.certName=name;
+  course.holder=name;course.issued=result.date;me.certName=name;
   btn.textContent='Отправить ещё раз';
   showPrize(course.title,result.demoPDF?'Именной сертификат скачан.':'Сертификат отправлен в ваш чат с ботом.',15);
  }catch(e){btn.textContent=text;toast(e.message,true)}finally{btn.disabled=false}

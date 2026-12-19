@@ -98,24 +98,29 @@ function schoolLinks(){
 }
 const movieNames=["Где разбить грядку", "Глубина посева", "Полив до корней", "Пересадка без рывка", "Мульча с зазором", "Сколько выпало дождя", "Полив по весу горшка", "Календарь урожая", "Край или середина", "Проверка капельниц"];
 let movieSpeed=1;
-let movieBook, movieContinuous=true;
+let movieBook,movieChecks, movieContinuous=true;
 function moviesDone(){
  try{return new Set(JSON.parse(localStorage.getItem('sv_film61_'+me.id)||'[]').filter(v=>Number.isInteger(v)&&v>=0&&v<movieNames.length))}catch{return new Set()}
 }
 V.films=()=>{
  const done=moviesDone();
- return head('Видеоуроки')+'<p class="mute">Просмотрено '+done.size+' из 10 · В каждом видео пять шагов и задача с разбором. Можно смотреть подряд или повторить отдельный шаг.</p>'+movieNames.map((name,i)=>`<button class="filmLink" onclick="go('film',${i})"><img src="/film/study${i}.webp" alt=""><span><small>${String(i+1).padStart(2,'0')} · 01:12 ${done.has(i)?' · ✓ Просмотрено':''}</small>${name}</span>▶</button>`).join('')
+ return head('Видеоуроки')+'<p class="mute">Просмотрено '+done.size+' из 10 · В каждом видео пять шагов и две задачи с разбором. Можно смотреть подряд или повторить отдельный шаг.</p>'+movieNames.map((name,i)=>`<button class="filmLink" onclick="go('film',${i})"><img src="/film/study${i}.webp" alt=""><span><small>${String(i+1).padStart(2,'0')} · 01:24 ${done.has(i)?' · ✓ Просмотрено':''}</small>${name}</span>▶</button>`).join('')
 }
 V.film=async i=>{
  i=Number(i);
- try{movieBook??=await fetch('/film/chapters.json?v=64').then(r=>r.json())}catch{}
+ try{movieBook??=await fetch('/film/chapters.json?v=65').then(r=>r.json())}catch{}
+ try{movieChecks??=await fetch('/film/checks.json?v=65').then(r=>r.json())}catch{}
  const lesson=237+i;
  return head('Видео '+(i+1)+' из 10')+`<h2>${movieNames[i]}</h2>
- <video id="filmPlayer" aria-label="${movieNames[i]}" controls playsinline preload="metadata" poster="/film/study${i}.webp" src="/film/${i}.mp4?v=64" ontimeupdate="movieTick(this)" onloadedmetadata="this.playbackRate=movieSpeed" onended="filmFinished(this,${i})" onerror="filmError()"></video>
+ <video id="filmPlayer" aria-label="${movieNames[i]}" controls playsinline preload="metadata" poster="/film/study${i}.webp" src="/film/${i}.mp4?v=65" ontimeupdate="movieTick(this)" onloadedmetadata="this.playbackRate=movieSpeed" onended="filmFinished(this,${i})" onerror="filmError()"></video>
+ <progress class="sceneProgress" max="84" value="0" aria-label="Прогресс видео"></progress>
  <div class="watchControls">${[0.75,1,1.25].map(n=>`<button aria-pressed="${n===movieSpeed}" onclick="watchSpeed(${n})">${n}×</button>`).join('')}</div>
- <div class="stepRail">${Array.from({length:6},(_,j)=>`<button aria-label="Шаг ${j+1}" onclick="jumpPart(${j})" aria-current="${j===0}">${j+1}</button>`).join('')}</div>
+ <div class="stepRail">${Array.from({length:7},(_,j)=>`<button aria-label="${j===6?'Практикум':'Шаг '+(j+1)}" onclick="jumpPart(${j})" aria-current="${j===0}">${j===6?'Бонус':j+1}</button>`).join('')}</div>
  <p id="filmNote" class="mute">Нажмите ▶ или выберите шаг.</p>
  <div id="stepExplain"></div>
+ <div id="bonusCheck" hidden>${movieChecks?`<div class="sceneOptions">${movieChecks[i].slice(2,4).map((ans,k)=>`<button aria-pressed="false" onclick="answerScene(${k},this)">${esc(ans)}</button>`).join('')}</div><div role="status" id="sceneAnswer"></div>`:''}</div>
+ <button class="repeatScene" onclick="jumpPart(Math.min(6,Math.floor(document.getElementById('filmPlayer').currentTime/12)))">↻ Повторить этот фрагмент</button>
+ <label class="filmAuto"><input type="checkbox" onchange="pauseForAnswer=this.checked" ${pauseForAnswer?'checked':''}> Пауза перед ответами</label>
  <details class="filmTip"><summary>Что попробовать самому</summary><p>${[
  'Наметьте контур верёвкой. Попробуйте дотянуться до середины с обеих сторон, затем сократите ширину, если пришлось наступить внутрь.',
  'Сделайте палочкой три лунки рядом. Измерьте каждую до посева и сравните с глубиной на пакете.',
@@ -131,26 +136,47 @@ V.film=async i=>{
  <label class="filmAuto"><input type="checkbox" ${movieContinuous?'checked':''} onchange="movieContinuous=this.checked"> Смотреть подряд до десятого видео</label>
  <div id="filmEnd" hidden><button class="btn" onclick="filmPractice(${lesson})">Далее · практика →</button>
  ${i<movieNames.length-1?`<button class="btn ghost" onclick="nextMovie(${i+1})">Следующее видео →</button>`:'<button class="btn ghost" onclick="go(\'films\')">Все видеоуроки</button>'}</div>
- ${movieBook?`<details class="card transcript"><summary>Прочитать урок</summary><p>${esc(movieBook[i][1])}</p>${movieBook[i].slice(2).map(([h,t],j)=>`<b>${j+1}. ${esc(h)}</b><p>${esc(t)}</p>`).join('')}<button class="btn" onclick="filmPractice(${lesson})">К практике →</button></details>`:''}`
+ ${movieBook?`<details class="card transcript"><summary>Прочитать урок</summary><p>${esc(movieBook[i][1])}</p>${movieBook[i].slice(2).map(([h,t],j)=>`<b>${j+1}. ${esc(h)}</b><p>${esc(t)}</p>`).join('')}${movieChecks?`<b>Практикум</b><p>${esc(movieChecks[i][1])}</p><p>${esc(movieChecks[i][4])}</p>`:''}<button class="btn" onclick="filmPractice(${lesson})">К практике →</button></details>`:''}`
 };
 function watchSpeed(n){
  movieSpeed=n;document.getElementById('filmPlayer').playbackRate=n;
  document.querySelectorAll('.watchControls button').forEach((b,j)=>b.setAttribute('aria-pressed',String(n===[.75,1,1.25][j])))
 }
+let pauseForAnswer=false;
+function answerScene(k,btn){
+ const i=Number(curArg),entry=movieChecks[i];
+ document.getElementById('filmPlayer').pause();
+ document.querySelectorAll('.sceneOptions button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ document.getElementById('sceneAnswer').textContent=(k===i%2?'Верно. ':'Проверьте ещё раз. ')+entry[4];
+}
 function movieTick(v){
  if(!v.isConnected||v.ended||v.error||cur!=='film')return;
- const j=Math.min(5,Math.floor(v.currentTime/12));
- const moment=j===5&&v.currentTime>=66?6:j;
+ const t=v.currentTime,j=Math.min(6,Math.floor(t/12)),reveal=t>=j*12+6;
+ const moment=j*2+Number(reveal&&j>=5);
+ document.querySelector('.sceneProgress').value=t;
+ if(pauseForAnswer&&j>=5&&!reveal&&t>=j*12+5&&v.dataset.pausedAt!==String(j)){
+  v.dataset.pausedAt=j;
+  v.pause();
+  document.getElementById('filmNote').textContent='Подумайте над ответом. Нажмите ▶ для разбора.';
+  return;
+ }
  if(v.dataset.part==moment)return;
  v.dataset.part=moment;
- const line=movieBook?.[curArg]?.[j+2];
+ const bonus=movieChecks?.[curArg],line=movieBook?.[curArg]?.[j+2];
  const tip=document.getElementById('stepExplain');
- if(tip&&line)tip.textContent=moment===5?line[1].split("?")[0]+"?":line[1];
+ tip.textContent=j===6&&bonus?(reveal?bonus[4]:bonus[1]):line?(j===5&&!reveal?line[1].split("?")[0]+"?":line[1]):'';
+ document.getElementById('bonusCheck').hidden=j!==6||!bonus;
  document.querySelectorAll('.stepRail button').forEach((b,k)=>b.setAttribute('aria-current',String(k===j)));
- document.getElementById('filmNote').textContent='Шаг '+(j+1)+' из 6 · '+(movieBook?.[curArg]?.[j+2]?.[0]||'');
+ document.getElementById('filmNote').textContent=j===6?'Практикум · '+(bonus?.[0]||'Самопроверка'):'Шаг '+(j+1)+' из 6 · '+(line?.[0]||'');
 }
 function jumpPart(j){
  const v=document.getElementById('filmPlayer');
+ delete v.dataset.pausedAt;
+ delete v.dataset.part;
+ document.getElementById('filmEnd').hidden=true;
+ const status=document.getElementById('sceneAnswer');
+ if(status)status.textContent='';
+ document.querySelectorAll('.sceneOptions button').forEach(b=>b.setAttribute('aria-pressed','false'));
  v.currentTime=j*12;
  v.scrollIntoView({block:'nearest'});
  v.play().catch(()=>filmError())
@@ -168,12 +194,13 @@ function filmPractice(id){
 }
 function filmFinished(v,i){
  if(!v.isConnected||cur!=='film'||Number(curArg)!==i)return;
+ document.querySelector('.sceneProgress').value=84;
  const done=moviesDone();done.add(i);
  try{localStorage.setItem('sv_film61_'+me.id,JSON.stringify([...done]))}catch{}
  if(i<movieNames.length-1&&movieContinuous)return nextMovie(i+1);
  const end=document.getElementById('filmEnd');
  end.hidden=false;
- document.getElementById('filmNote').textContent='Шаг 6 из 6 · Видео завершено. Просмотрено '+done.size+' из 10.';
+ document.getElementById('filmNote').textContent='Видео и практикум завершены. Просмотрено '+done.size+' из 10.';
  end.scrollIntoView({block:'nearest'});
 }
 function filmError(){

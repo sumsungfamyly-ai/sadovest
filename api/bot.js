@@ -1,3 +1,4 @@
+import {verifyAward} from '../lib/documents.js';
 import {menu,pages,botCommands} from '../lib/menu.js';
 import { botCfg, tg, getUser, say, esc, admins, activate, newPromo, stats, newTicket, replyTicket, grantVip, withLock, LESSONS } from '../lib/core.js';
 
@@ -84,6 +85,7 @@ export default async function handler(req, res) {
             const payload=menu(page,u,cfg,host,adm);
             await say(chat,payload.text,m.chat.type==='private'?{reply_markup:payload.reply_markup}:{});
           }
+          else if (cmd === '/verify') await say(chat,m.chat.type==='private'?await verifyAward(arg):'Проверяйте сертификат в личном чате с ботом.');
           else if (cmd === '/promo') { if (!arg) await say(chat, 'Использование: /promo КОД'); else await activate(u, arg); }
           else if (cmd === '/support') { await newTicket(u, arg); await say(chat, '✅ Тикет создан. Ответ в течение 1–2 часов.'); }
           else if (adm && cmd === '/grant') {
