@@ -345,6 +345,7 @@ const busy=async fn=>{const b=window.event&&window.event.currentTarget;const t=b
   try{return await fn()}finally{if(b&&b.isConnected){b.disabled=false;b.textContent=t;delete b.dataset.busy}}};
 tg?.BackButton.onClick(back);
 const V={
+more:renderExtras,
 home:()=>`<h1>Привет, ${esc(me.name)}!</h1>
 <div class="grid">
 ${[['lessons','📖','Уроки'],['garden','🌱','Мой огород'],['vip','👑','VIP-клуб','vip'],['support','🛟','Поддержка'],['calendar','🗓️','Календарь']].map(([v,i,t,c])=>`<button class="tile ${c||''}" onclick="go('${v}')"><i>${i}</i>${t}</button>`).join('')}
@@ -791,7 +792,7 @@ ADM['Бот']=async()=>{const c=await api('admin_bot_get');if(BG===null)BG=c.gre
 const saveBot=()=>act(()=>busy(async()=>{await api('admin_bot_set',{greeting:BG,button:BB});toast('Приветствие сохранено')}));
 const testBot=()=>act(async()=>{await api('admin_bot_test',{greeting:BG,button:BB});toast('Черновик отправлен вам в чат (в рабочий текст не сохранён)')});
 const resetBot=()=>act(async()=>{await api('admin_bot_reset');BG=BB=null;toast('Возвращено стандартное приветствие');draw('scroll')});
-const APP_VER='6.5';try{console.log('СадоВест',APP_VER)}catch{}
+const APP_VER='6.5.1';try{console.log('СадоВест',APP_VER)}catch{}
 const _pfv=V.profile;V.profile=async(...a)=>(await _pfv(...a))+`<p class="mute center" style="margin:18px 0 4px;font-size:12px">Версия ${APP_VER}</p>`;
 </script>
 <script src="/extras.js?v=65"></script>
