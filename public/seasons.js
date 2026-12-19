@@ -1,4 +1,4 @@
-const menuKeys=['news','plants','weather','moon','hacks','tests','dict','marks','files','board','profile','settings','vip','support','faq','tour'];
+const menuKeys=[null,'plants','weather','moon','hacks','tests','dict','marks','files','board','profile','settings','vip','support','faq','tour'];
 function menuIcon(key){
  const pos={paths:'0 0',films:'100% 0',film:'100% 0',quotes:'0 100%'};
  if(key==='vip'&&cur==='vip')return '<img class="art clubBug" src="/art/guide.webp" alt="">';
@@ -10,12 +10,12 @@ function menuIcon(key){
 }
 function seasonMark(){
  return `<svg class="svMark" viewBox="0 0 64 64" aria-hidden="true">
- <defs><linearGradient id="svPine" x2=".85" y2="1"><stop stop-color="#22867c"/><stop offset="1" stop-color="#063635"/></linearGradient></defs>
- <rect x="1" y="1" width="62" height="62" rx="21" fill="url(#svPine)"/>
- <rect x="4" y="4" width="56" height="56" rx="18" stroke="#efd89a" stroke-opacity=".65" fill="none"/>
- <path fill="#ffdf92" d="M44 18C38 9 17 14 18 25c1 11 24 8 21 18-2 7-15 6-20-2l-3 7c9 8 27 6 30-5 4-15-22-14-21-21 1-6 11-5 14 0Z"/>
- <path fill="#b5edaf" d="M35 30Q37 19 53 17 51 32 35 30Z"/><path d="M33 32 48 22" stroke="#126151" stroke-width="1.6"/>
- ${seasonIndex===0?'<g transform="translate(13,33)" stroke="#efffff" stroke-width="1.7" stroke-linecap="round"><path d="M0-6V6M-5-3 5 3M-5 3 5-3"/></g>':''}</svg>`
+ <defs><linearGradient id="iceSky" x2=".45" y2="1"><stop stop-color="#87dfff"/><stop offset=".58" stop-color="#2674b7"/><stop offset="1" stop-color="#182f67"/></linearGradient></defs>
+ <rect x="1" y="1" width="62" height="62" rx="21" fill="url(#iceSky)"/>
+ <rect x="3" y="3" width="58" height="58" rx="19" stroke="#d7f8ff" stroke-opacity=".7" fill="none"/>
+ <g transform="translate(32 32)" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none">
+ ${Array.from({length:6},(_,i)=>`<path transform="rotate(${i*60})" d="M0 -6V-23M-6 -18L0 -12L6 -18M-4 -9L0 -6L4 -9"/>`).join('')}
+ <path d="M0-6L5-3V3L0 6L-5 3V-3Z" fill="#c2faff"/></g></svg>`
 }
 function seasonRefresh(){
  const old=seasonIndex;
@@ -72,31 +72,6 @@ V.vip=()=>head('VIP-клуб')+`<section id="milaClub">
  <div class="card vipDetails">
  ${me.discount?`<p>Скидка ${+me.discount.value}% по коду <b>${esc(me.discount.code)}</b>. Укажите его при оплате.</p>`:''}
  <button class="btn vipBuy" onclick="buy()">${me.vip?'Продлить VIP':'Купить VIP'} →</button></div>`+promoBox();
-const newsDate=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-function articleBody(n){
- return esc(n.text).split(/\n\s*\n/).map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('')
-}
-V.news=async()=>{
- const {items}=await api('news');
- return head('Новости')+(items.length?items.map((n,i)=>{
-  const photo=n.img?`<img class="articlePhoto" src="/api/newsimg?id=${+n.id}&v=${+n.imgv||0}" loading="lazy" alt="" onerror="this.remove()">`:'';
-  const long=n.text.length>350||n.text.split('\n').length>5;
-  return `<article class="story ${n.layout==='bg'&&photo?'backPhoto':''}" data-tone="${esc(n.style||'plain')}">
-    <div class="storyHeader">${photo||(!i?'<div class="seasonPhoto"></div>':'')}
-    <div class="storyTitle"><div class="byline">${n.pin?'Закреплено · ':''}${newsDate(n.created)}${n.fresh?' · Новое':''}</div>
-    <h2>${esc(n.title)}</h2></div></div>
-    <div class="storyBody ${long?'shortStory':''}" id="story-${i}">${articleBody(n)}</div>
-    <footer><span>${Math.max(1,Math.ceil(n.text.trim().split(/\s+/).length/180))} мин чтения${n.edited?' · Обновлено '+fd(n.edited):''}</span>
-    ${long?`<button class="lnk" aria-expanded="false" aria-controls="story-${i}" onclick="toggleStory(this)">Читать полностью</button>`:''}</footer></article>`
- }).join(''):'<div class="card center">Пока нет публикаций</div>')
-};
-function toggleStory(button){
- const body=document.getElementById(button.getAttribute('aria-controls'));
- const short=body.classList.toggle('shortStory');
- button.textContent=short?'Читать полностью':'Свернуть';
- button.setAttribute('aria-expanded',String(!short));
- if(short)button.closest('article').scrollIntoView({block:'start'});
-}
 const cleanTerm=t=>t.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
 let letterFilter='';
 const glossary=Array.from(new Map(dictionary.map(d=>[cleanTerm(d[0]),d])).values());
@@ -151,7 +126,7 @@ const walkThrough=[
  ['.ib[aria-label="Поиск"]','Поиск','Здесь можно найти урок, растение или термин. Звёздочка на странице добавит материал в избранное.'],
  ['.ib[aria-label="Настройки"]','Настройки','Укажите город, выберите светлую или тёмную тему. На слабом телефоне включите лёгкий режим.'],
  ['.ib[aria-label="Профиль"]','Ваш прогресс','В профиле хранятся достижения, пройденные уроки и сведения о VIP.'],
- ['#nav button:last-child','Ещё','Здесь находятся избранное, новости, словарь, рейтинг и все остальные разделы.'],
+ ['#nav button:last-child','Ещё','Здесь находятся избранное, словарь, рейтинг и все остальные разделы.'],
  [null,'Теперь вы готовы','Начните с «Моих грядок». Чтобы снова встретиться со мной, откройте «Ещё» и выберите экскурсию.']
 ];
 function blockMove(e){if(tourState)e.preventDefault()}

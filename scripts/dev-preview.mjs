@@ -1,3 +1,4 @@
+import { gardenAnswers } from '../lib/plan.js';
 import {certificates,makeCertificate} from '../lib/certificates.js';
 import {readPages} from '../lib/documents.js';
 import {participant,leaderboard,visit,editProfile,guestEdit,guestNow} from '../lib/ranking.js';
@@ -17,8 +18,8 @@ const port = Number(process.env.PORT) || 4173;
 const DAY = 864e5;
 const pdfs = JSON.parse(await readFile(resolve(root, 'lib/pdf/index.json'), 'utf8'));
 const events = new Set();
-const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
-const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
+const MODE_KEYS = ['all', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
+const ACTION_MODE = { lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
 const closedModes = () => Object.fromEntries(Object.entries(demo.modes).filter(([, x]) => x.off).map(([k, x]) => [k, { off: true, msg: x.msg || 'Технические работы. Скоро вернёмся!' }]));
 let guests=[];
 const neighbors=['Северный сад','Росток','Мята','Лесная поляна','Груша'].map((gardenNick,i)=>({gardenNick,id:String(12+i),progress:Array.from({length:[42,31,24,12,1][i]},(_,k)=>k+1),joined:Date.now()-(100+i)*86400000,runDay:Math.floor((Date.now()+10800000)/86400000),runDays:14+i}));
@@ -37,9 +38,6 @@ const demo = {
   bookmarks: [],
   notify: true,
   tickets: [],
-  newsSeen: 0,
-  newsImgs: {},
-  news: [{ id: 1, title: 'Добро пожаловать в Садовест!', emoji: '🎉', text: 'Это демо-новость локального предпросмотра.\nДобавляйте свои новости в админ-панели.', pin: true, created: Date.now() - DAY }],
   promos: [{ code: 'DEMO10', type: 'discount', value: 10, limit: 0, expires: 0, active: true, used: 0, created: Date.now() }],
   run: null,
 };
@@ -111,7 +109,7 @@ async function api(req, body) {
     case 'admin_guest':guests=guestEdit(guests,body,LESSONS.length);return {ok:1};
     case 'admin_guests':return {items:guests.map(guestNow)};
     case 'onboard':
-      demo.profile = { place: body.place || ['Дача'], level: body.level || 'Любитель', city: body.city || 'Москва' };
+      demo.profile = gardenAnswers(body,demo.profile);
       return { ok: 1 };
     case 'plants': return { items: demo.plants };
     case 'plant_add': {
@@ -232,34 +230,6 @@ async function api(req, body) {
     }
     case 'lb': return leaderboard([...neighbors.map(participant),...guests.map(guestNow)],demo,admin);
 
-    case 'news': {
-      const items = [...demo.news].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.created - a.created).map(n => ({ ...n, fresh: n.created > demo.newsSeen }));
-      const unread = items.filter(n => n.fresh).length;
-      demo.newsSeen = Math.max(demo.newsSeen, ...demo.news.map(n => n.created), 0);
-      return { items, unread };
-    }
-    case 'news_badge': {
-      const last = [...demo.news].sort((a, b) => b.created - a.created)[0];
-      return { unread: demo.news.filter(n => n.created > demo.newsSeen).length, latest: last ? { id: last.id, title: last.title, emoji: last.emoji, created: last.created } : null };
-    }
-    case 'admin_news': return { items: [...demo.news].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.created - a.created) };
-    case 'admin_news_save': {
-      const title = String(body.title || '').trim(), text = String(body.text || '').trim();
-      if (title.length < 3 || title.length > 100) throw Object.assign(new Error('Заголовок: от 3 до 100 символов'), { status: 400 });
-      if (text.length < 3 || text.length > 4000) throw Object.assign(new Error('Текст: от 3 до 4000 символов'), { status: 400 });
-      const emoji = String(body.emoji || '').trim().slice(0, 8) || '📰', id = Number(body.id);
-      const style = ['plain', 'emerald', 'gold', 'rainbow', 'sunset', 'ocean', 'night'].includes(body.style) ? body.style : 'plain', layout = body.layout === 'bg' ? 'bg' : 'top', anim = body.anim !== false;
-      let n;
-      if (id) { n = demo.news.find(x => x.id === id); if (!n) throw Object.assign(new Error('Новость не найдена'), { status: 404 }); Object.assign(n, { title, text, emoji, pin: !!body.pin, style, layout, anim, edited: Date.now() }); }
-      else { n = { id: Date.now(), title, text, emoji, pin: !!body.pin, style, layout, anim, img: false, created: Date.now() }; demo.news.push(n); }
-      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.img || ''));
-      if (body.img && (!m || m[1].length > 600000)) throw Object.assign(new Error('Фото не подходит'), { status: 400 });
-      if (m) { demo.newsImgs[n.id] = m[1]; n.img = true; n.imgv = Date.now(); }
-      else if (body.delimg && n.img) { delete demo.newsImgs[n.id]; n.img = false; }
-      return { items: demo.news };
-    }
-    case 'admin_news_pin': { const n = demo.news.find(x => x.id === Number(body.id)); if (n) n.pin = !n.pin; return { items: demo.news }; }
-    case 'admin_news_del': demo.news = demo.news.filter(x => x.id !== Number(body.id)); return { items: demo.news };
     case 'admin_stats': return { users: 1, vip: vip ? 1 : 0, tickets: demo.tickets.length, promos: demo.promos.length };
     case 'admin_overview': return { users: 1, vip: vip ? 1 : 0, tickets: demo.tickets.length, promos: demo.promos.length, active: 1, active7: 1, new7: 1, lessonsDone: demo.progress.size, testsDone: Object.keys(demo.tests).length, top: [] };
     case 'admin_users': return { total: 1, items: [{ garden:participant(demo), id: demo.id, name: demo.name, vip_until: vip ? Date.now() + 30 * DAY : 0, done: demo.progress.size,certificates:certificates(demo), joined: Date.now() }] };
@@ -382,12 +352,6 @@ const server = createServer(async (req, res) => {
     } catch (error) {
       return json(res, error.status || 400, { error: error.message || 'Ошибка предпросмотра', ...(error.extra || {}) });
     }
-  }
-  if (url.pathname === '/api/newsimg') {
-    const b64 = demo.newsImgs[url.searchParams.get('id')];
-    if (!b64) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'content-type': 'image/jpeg' });
-    return res.end(Buffer.from(b64, 'base64'));
   }
   if (!['GET', 'HEAD'].includes(req.method)) return json(res, 405, { error: 'Method not allowed' });
 

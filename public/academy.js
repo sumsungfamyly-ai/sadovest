@@ -51,28 +51,28 @@ V.hacks=id=>{
  })
 };
 const pathways=[
- ['Первая грядка','От выбора места до первого самостоятельного полива.',[
- [237,'Найдите свет','Нарисуйте контур грядки и нанесите на него тень утром и после обеда.',0],
- [225,'Проверьте запас места','Разложите шаблоны будущих горшков. Запишите, сколько растений сможете оставить.'],
- [238,'Сделайте пробный ряд','Отметьте глубину и шаг на палочке. Подпишите ряд и дату посева.',1],
- [240,'Перенесите растение','Примерьте лунку пустым стаканчиком. Отметьте высоту кома на рейке.',3],
- [239,'Настройте полив','Проверьте землю сбоку после впитывания воды. Запишите глубину влажного слоя.',2],
- [241,'Укройте почву','Разложите солому в прогретой грядке. Осмотрите зазор у каждого стебля.',4]]],
- ['Уход без догадок','Соберите за неделю данные для своего режима полива и сбора.',[
- [228,'Разметьте ряд','Выберите интервал для своего сорта и посчитайте места с отступом от краёв.'],
- [231,'Измерьте лейку','Сделайте две отметки объёма. Рассчитайте литры на квадратный метр.'],
- [242,'Поймайте дождь','Поставьте две банки на открытом месте и сравните показания после дождя.'],
- [243,'Проверьте горшок','Найдите массу после стекания и перед повторным поливом. Запишите обе.'],
- [241,'Сравните три точки','Приподнимите мульчу у обоих концов ряда и в центре. Найдите самый сухой участок.',4],
- [244,'Постройте график','Сложите урожай по неделям. Найдите неделю максимального сбора.']]],
- ['Свой полевой опыт','Спланируйте сравнение, проверьте измерения и сделайте вывод.',[
- [245,'Отделите влияние края','Пронумеруйте пары крайних и центральных кустов одного сорта.'],
- [247,'Разместите варианты','Разметьте четыре пары, запишите результаты жеребьёвки для каждой.'],
- [246,'Проверьте оборудование','Сравните расход в трёх точках. Повторите замер после перестановки.'],
- [242,'Учтите осадки','Ведите отдельную строку осадков для каждого дня наблюдения.'],
- [239,'Выберите меру успеха','Задайте одинаковый объём воды и время проверки глубины промачивания.',2],
- [244,'Подведите итог','Сопоставьте разности в каждой паре за одинаковый срок. Запишите, что повторите.']]]];
-const pathKey=i=>'sv_path_'+me.id+'_'+i;
+ ['Первые шаги','Выберите одну цель и попробуйте простой способ ухода.',[
+ [9,'Определите цель','Что вы хотите получить к концу сезона? Выберите одну культуру и запишите, как поймёте, что получилось.'],
+ [237,'Оцените условия','Запишите, сколько света, воды и места уже есть. Если место готово, сразу переходите к следующему шагу.'],
+ [2,'Познакомьтесь с почвой','Сравните, как быстро вода впитывается в двух точках. Отметьте, где дольше сохраняется влага.'],
+ [6,'Уточните стадию роста','Найдите описание текущего этапа развития растения. Определите, какое изменение ожидаете увидеть следующим.'],
+ [239,'Проверьте полив','Проверьте влажность у корней после полива. Запишите, сколько воды было достаточно.'],
+ [244,'Зафиксируйте результат','Раз в неделю отмечайте появление новых листьев, цветков или плодов. Сравните с предыдущей записью.']]],
+ ['Устойчивый уход','Разберите одну проблему за неделю.',[
+ [8,'Найдите слабое место','Что повторяется чаще всего? Сфотографируйте симптом и запишите дату, погоду и недавний уход.'],
+ [245,'Найдите здоровый пример','Сравните два растения одного сорта. Чем отличаются места, в которых они растут?'],
+ [239,'Проверьте влажность','Сравните грунт у корней в одно и то же время и на одинаковой глубине.'],
+ [7,'Измените одно условие','Выберите одно посильное изменение ухода. Остальное на время наблюдений оставьте прежним.'],
+ [2,'Проследите за почвой','Отметьте, образуется ли корка и где задерживается вода. Сравните с исходным состоянием.'],
+ [244,'Оцените результат','Посмотрите снимки за неделю. Запишите, какие изменения повторились и что требует ещё одной проверки.']]],
+ ['Свой эксперимент','Проверьте один приём в условиях своего сада.',[
+ [247,'Поставьте вопрос','Сформулируйте проверяемое предположение, например о влиянии мульчи на влажность.'],
+ [245,'Найдите сравнимые пары','Подберите растения одного сорта и возраста с близкими условиями освещения.'],
+ [247,'Распределите варианты','В каждой паре выберите жребием растение для нового приёма. Второму оставьте привычный уход.'],
+ [239,'Уточните метод','Выберите один показатель и одинаковый способ измерения, например глубину увлажнения через час после полива.'],
+ [245,'Сравните результаты','Запишите разницу отдельно для каждой пары. Проверьте, везде ли эффект направлен в одну сторону.'],
+ [244,'Обозначьте границы вывода','Запишите условия опыта, исключения и фактор, который проверите в следующий раз.']]]];
+const pathKey=i=>'sv_plan64_'+me.id+'_'+(i===3?JSON.stringify(['level','place','stage','crop','goal','pace','light','access'].map(k=>me.profile[k])):i);
 const stepsDone=i=>{try{return JSON.parse(localStorage.getItem(pathKey(i))||'[]')}catch{return []}};
 function toggleStep(i,j){
  const steps=stepsDone(i);
@@ -80,15 +80,21 @@ function toggleStep(i,j){
  draw('soft');
 }
 function selectAcademyPage(n){curArg=n;draw()}
-V.paths=(i=userLevel())=>{
- const [title,sub,steps]=pathways[i],done=stepsDone(i);
- return head('С чего начать')+levelBar(i,'selectAcademyPage')+`<section class="pathTop"><small>МАРШРУТ 0${i+1} · ${done.length} / ${steps.length}</small><strong>${title}</strong>${sub}<progress value="${done.length}" max="${steps.length}"></progress></section>
- <p class="mute">${done.length===steps.length?'Маршрут пройден!':'Отмечайте выполненные задания. Отметки хранятся на этом устройстве.'}</p>`+steps.map(([id,name,work,film=id>=237&&id<=246?id-237:undefined],j)=>
- `<div class="waypoint" style="--lag:${j*95}ms"><span>${done.includes(j)?'✓':j+1}</span><article><h2>${name}</h2><p>${work}</p>
- <div><button onclick="go('lesson',${id})">Урок ${id} →</button>${film===undefined?'':`<button onclick="go('film',${film})">▶ Видео</button>`}<button aria-pressed="${done.includes(j)}" onclick="toggleStep(${i},${j})">${done.includes(j)?'Выполнено ✓':'Готово'}</button></div></article>${j<steps.length-1?'<i>↓</i>':''}</div>`).join('')
+V.paths=(i)=>{
+ const personal=me.profile?.survey===1;
+ if(i==null)i=personal?3:userLevel();
+ const [title,sub,steps]=i===3?makeRoute(me.profile):pathways[i],done=stepsDone(i);
+ return head('С чего начать')+(personal?'<button class="btn ghost" onclick="selectAcademyPage(3)">Мой план</button>':'')+levelBar(i,'selectAcademyPage')+
+ `<section class="pathTop"><small>${i===3?'МОЙ ПЛАН':'ОБЩИЙ МАРШРУТ'} · ${done.length} / ${steps.length}</small><strong>${esc(title)}</strong>${esc(sub)}<progress value="${done.length}" max="${steps.length}"></progress></section>
+ <button class="btn ghost" onclick="editSurvey()">${personal?'Изменить ответы':'Составить личный план'} →</button>
+ <p class="mute">${done.length===steps.length?'Маршрут пройден!':'Начните с актуального шага. Если что-то уже сделано, отметьте «Готово». Отметки сохраняются на этом устройстве.'}</p>`+steps.map(([id,name,work],j)=>{
+ const video=id>=237&&id<=246?`<button onclick="go('film',${id-237})">▶ Видео</button>`:'';
+ const lesson=`<button onclick="go('lesson',${id})">Урок ${id} →</button>`;
+ return `<div class="waypoint" style="--lag:${j*95}ms"><span>${done.includes(j)?'✓':j+1}</span><article><h2>${name}</h2><p>${work}</p>
+ <div>${me.profile.format===0?video+lesson:lesson+video}<button aria-pressed="${done.includes(j)}" onclick="toggleStep(${i},${j})">${done.includes(j)?'Выполнено ✓':'Готово'}</button></div></article>${j<steps.length-1?'<i>↓</i>':''}</div>`}).join('')
 };
 function schoolLinks(){
- return `<div class="schoolLinks"><button onclick="go('paths')">С чего начать <span>3 маршрута →</span></button><button onclick="go('films')">Видеоуроки <span>10 фильмов ▶</span></button></div>`
+ return `<div class="schoolLinks"><button onclick="go('paths')">С чего начать <span>${me.profile?.survey?'Мой план':'Подобрать план'} →</span></button><button onclick="go('films')">Видеоуроки <span>10 фильмов ▶</span></button></div>`
 }
 const movieNames=["Где разбить грядку", "Глубина посева", "Полив до корней", "Пересадка без рывка", "Мульча с зазором", "Сколько выпало дождя", "Полив по весу горшка", "Календарь урожая", "Край или середина", "Проверка капельниц"];
 let movieSpeed=1;
@@ -98,16 +104,16 @@ function moviesDone(){
 }
 V.films=()=>{
  const done=moviesDone();
- return head('Видеоуроки')+'<p class="mute">Просмотрено '+done.size+' из 10 · Каждый ролик длится минуту. Можно смотреть подряд или повторить отдельный шаг.</p>'+movieNames.map((name,i)=>`<button class="filmLink" onclick="go('film',${i})"><img src="/film/study${i}.webp" alt=""><span><small>${String(i+1).padStart(2,'0')} · 01:00 ${done.has(i)?' · ✓ Просмотрено':''}</small>${name}</span>▶</button>`).join('')
+ return head('Видеоуроки')+'<p class="mute">Просмотрено '+done.size+' из 10 · В каждом видео пять шагов и задача с разбором. Можно смотреть подряд или повторить отдельный шаг.</p>'+movieNames.map((name,i)=>`<button class="filmLink" onclick="go('film',${i})"><img src="/film/study${i}.webp" alt=""><span><small>${String(i+1).padStart(2,'0')} · 01:12 ${done.has(i)?' · ✓ Просмотрено':''}</small>${name}</span>▶</button>`).join('')
 }
 V.film=async i=>{
  i=Number(i);
- try{movieBook??=await fetch('/film/chapters.json?v=62').then(r=>r.json())}catch{}
+ try{movieBook??=await fetch('/film/chapters.json?v=64').then(r=>r.json())}catch{}
  const lesson=237+i;
  return head('Видео '+(i+1)+' из 10')+`<h2>${movieNames[i]}</h2>
- <video id="filmPlayer" aria-label="${movieNames[i]}" controls playsinline preload="metadata" poster="/film/study${i}.webp" src="/film/${i}.mp4?v=62" ontimeupdate="movieTick(this)" onloadedmetadata="this.playbackRate=movieSpeed" onended="filmFinished(this,${i})" onerror="filmError()"></video>
+ <video id="filmPlayer" aria-label="${movieNames[i]}" controls playsinline preload="metadata" poster="/film/study${i}.webp" src="/film/${i}.mp4?v=64" ontimeupdate="movieTick(this)" onloadedmetadata="this.playbackRate=movieSpeed" onended="filmFinished(this,${i})" onerror="filmError()"></video>
  <div class="watchControls">${[0.75,1,1.25].map(n=>`<button aria-pressed="${n===movieSpeed}" onclick="watchSpeed(${n})">${n}×</button>`).join('')}</div>
- <div class="stepRail">${Array.from({length:5},(_,j)=>`<button aria-label="Шаг ${j+1}" onclick="jumpPart(${j})" aria-current="${j===0}">${j+1}</button>`).join('')}</div>
+ <div class="stepRail">${Array.from({length:6},(_,j)=>`<button aria-label="Шаг ${j+1}" onclick="jumpPart(${j})" aria-current="${j===0}">${j+1}</button>`).join('')}</div>
  <p id="filmNote" class="mute">Нажмите ▶ или выберите шаг.</p>
  <div id="stepExplain"></div>
  <details class="filmTip"><summary>Что попробовать самому</summary><p>${[
@@ -133,14 +139,15 @@ function watchSpeed(n){
 }
 function movieTick(v){
  if(!v.isConnected||v.ended||v.error||cur!=='film')return;
- const j=Math.min(4,Math.floor(v.currentTime/12));
- if(v.dataset.part==j)return;
- v.dataset.part=j;
+ const j=Math.min(5,Math.floor(v.currentTime/12));
+ const moment=j===5&&v.currentTime>=66?6:j;
+ if(v.dataset.part==moment)return;
+ v.dataset.part=moment;
  const line=movieBook?.[curArg]?.[j+2];
  const tip=document.getElementById('stepExplain');
- if(tip&&line)tip.textContent=line[1];
+ if(tip&&line)tip.textContent=moment===5?line[1].split("?")[0]+"?":line[1];
  document.querySelectorAll('.stepRail button').forEach((b,k)=>b.setAttribute('aria-current',String(k===j)));
- document.getElementById('filmNote').textContent='Шаг '+(j+1)+' из 5 · '+(movieBook?.[curArg]?.[j+2]?.[0]||'');
+ document.getElementById('filmNote').textContent='Шаг '+(j+1)+' из 6 · '+(movieBook?.[curArg]?.[j+2]?.[0]||'');
 }
 function jumpPart(j){
  const v=document.getElementById('filmPlayer');
@@ -166,7 +173,7 @@ function filmFinished(v,i){
  if(i<movieNames.length-1&&movieContinuous)return nextMovie(i+1);
  const end=document.getElementById('filmEnd');
  end.hidden=false;
- document.getElementById('filmNote').textContent='Шаг 5 из 5 · Видео завершено. Просмотрено '+done.size+' из 10.';
+ document.getElementById('filmNote').textContent='Шаг 6 из 6 · Видео завершено. Просмотрено '+done.size+' из 10.';
  end.scrollIntoView({block:'nearest'});
 }
 function filmError(){

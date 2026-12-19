@@ -1,0 +1,29 @@
+html[data-season=winter]{--gardenWall:url(/art/wall0.webp)}
+html[data-season=spring]{--gardenWall:url(/art/wall1.webp)}
+html[data-season=summer]{--gardenWall:url(/art/wall2.webp)}
+html[data-season=autumn]{--gardenWall:url(/art/wall3.webp)}
+html[data-season] body::before{display:block;content:"";position:fixed;inset:0;background:var(--gardenWall) center/cover no-repeat;opacity:1;transform:none;transition:none;animation:none!important;will-change:auto;pointer-events:none;z-index:-1}
+html[data-theme=dark] body::before{background-image:linear-gradient(#07142c7a,#0315248a),var(--gardenWall)}
+html[data-season] #app{min-height:100vh;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--bg) 78%,transparent) 9%,color-mix(in srgb,var(--bg) 87%,transparent) 50%,color-mix(in srgb,var(--bg) 78%,transparent) 91%,transparent 100%)}
+html[data-season] #app:not([data-screen=home],[data-screen=onboard]){background:color-mix(in srgb,var(--bg) 89%,transparent)}
+#app .gardenTop{background:color-mix(in srgb,var(--card) 93%,transparent);border-radius:23px;padding:7px;gap:6px;box-shadow:var(--sh)}
+#app .gardenTop .sodaLogo{color:#19385c}
+#app .gardenTop .sodaLogo span{color:#2375aa}
+html[data-theme=dark] #app .gardenTop .sodaLogo{color:#fff}
+html[data-theme=dark] #app .gardenTop .sodaLogo span{color:#a7e6ff}
+#app .surveyPanel{margin:4vh auto 0;background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 12px 40px #102f4922}
+#app .surveyPanel article{padding:18px}
+#app .surveyPanel progress{display:block;width:100%;margin:8px 0;height:7px;accent-color:var(--g1)}
+#app .surveySky{background:linear-gradient(90deg,#0d254cc9,transparent),var(--gardenWall) center 68%/cover;display:flex;align-items:center;color:white;font-size:23px;font-weight:900;gap:10px;padding:22px}
+.surveySky svg{width:44px}
+#app .surveyPanel h2{margin:17px 0}
+#app .pickGarden{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;margin:9px 0;padding:13px;font:800 16px/1.35 Nunito}
+#app .pickGarden small{display:block;font-weight:600;margin-top:4px}
+#app .pickGarden[aria-pressed=true]{border-color:var(--g1);background:var(--soft)}
+#app .pickGarden[aria-pressed=true]:before{content:"✓ ";color:var(--g1)}
+.surveyPanel footer{display:flex;gap:10px;margin-top:14px}
+.surveyPanel footer button{flex:1;min-width:0}
+@media(max-width:365px){#app .gardenTop .ib{width:31px;height:34px}#app .gardenTop .svMark{width:32px}#app .gardenTop{gap:4px}#app .gardenTop .sodaLogo{font-size:18px}}
+#app .pathTop{background-image:linear-gradient(10deg,#071d32ed,#0d253d96),var(--gardenWall);background-position:center 65%}
+#app .schoolLinks button:first-child{background-image:linear-gradient(0deg,#081b30ed,#0b213345),var(--gardenWall)}
+@media(min-width:650px){html[data-season] body::before{background-size:cover;background-position:center 65%}html[data-season] #app{min-height:100vh;background:color-mix(in srgb,var(--bg) 84%,transparent)}}

@@ -1,6 +1,6 @@
+import { gardenAnswers } from '../lib/plan.js';
 import { updateWatering } from '../lib/watering.js';
 import { r, getJ, setJ } from '../lib/db.js';
-import { listNews, saveNews } from '../lib/news.js';
 import fs from 'fs';
 import path from 'path';
 import { SOON } from '../lib/lessons.js';
@@ -10,12 +10,11 @@ import { certificates } from '../lib/certificates.js';
 import {sendGuide,readPages,issueCertificate} from '../lib/documents.js';
 import { tg, botCfg, greet, say, sendFile, verify, getUser, save, isVip, activate, achieve, LESSONS, admins, newPromo, listPromos, stats, newTicket, replyTicket, grantVip, loadUsers, withLock } from '../lib/core.js';
 
-const NEWS_STYLES = ['plain', 'emerald', 'gold', 'rainbow', 'sunset', 'ocean', 'night'];
 const USER_CAP = 20000; // сколько пользователей максимум загружаем для сводки и поиска
 
 // ---- Режимы: админ может закрыть раздел (или всё приложение) с сообщением, например «Технические работы» ----
-const MODE_KEYS = ['all', 'news', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
-const ACTION_MODE = { news: 'news', news_badge: 'news', lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
+const MODE_KEYS = ['all', 'lessons', 'garden', 'calendar', 'tests', 'enc', 'board', 'files', 'support', 'weather', 'moon', 'hacks', 'dict'];
+const ACTION_MODE = { lessons: 'lessons', lesson: 'lessons', done: 'lessons', tests: 'tests', test: 'tests', test_done: 'tests', enc_get: 'enc', files: 'files', pdf: 'files', pdf_pages:'files', certificate:'lessons', lb: 'board', tickets: 'support', ticket_new: 'support' };
 const DEFAULT_MODE_MSG = 'Технические работы. Скоро вернёмся!';
 let modesCache = { at: 0, v: {} };
 async function getModes(fresh = false) {
@@ -200,17 +199,6 @@ const H = {
     await say(u.id, greet(g, u.name), { reply_markup: { inline_keyboard: [[{ text: bt, web_app: { url: `https://${host}` } }]] } });
     return { ok: 1 };
   },
-  async news({ u }) {
-    const items = await listNews(), seen = u.newsSeen || 0;
-    const out = { items: items.map(n => ({ ...n, fresh: n.created > seen })), unread: items.filter(n => n.created > seen).length };
-    const latest = items.reduce((m, n) => Math.max(m, n.created), 0);
-    if (latest > seen) { u.newsSeen = latest; await save(u); }
-    return out;
-  },
-  async news_badge({ u }) {
-    const items = await listNews(), seen = u.newsSeen || 0, last = [...items].sort((a, c) => c.created - a.created)[0];
-    return { unread: items.filter(n => n.created > seen).length, latest: last ? { id: last.id, title: last.title, emoji: last.emoji, created: last.created } : null };
-  },
   async admin_modes_get({ admin }) { needAdmin(admin); const m = await getModes(true); return { modes: Object.fromEntries(MODE_KEYS.map(k => [k, { off: !!(m[k] && m[k].off), msg: (m[k] && m[k].msg) || '' }])), def: DEFAULT_MODE_MSG }; },
   async admin_modes_set({ admin, b }) {
     needAdmin(admin);
@@ -221,53 +209,16 @@ const H = {
     return await H.admin_modes_get({ admin });
   },
   async admin_modes_open_all({ admin }) { needAdmin(admin); await setJ('cfg:modes', {}); modesCache = { at: Date.now(), v: {} }; return await H.admin_modes_get({ admin }); },
-  async admin_news({ admin }) { needAdmin(admin); return { items: await listNews() }; },
-  async admin_news_save({ admin, b }) {
-    needAdmin(admin);
-    const title = String(b.title || '').trim(), text = String(b.text || '').trim(), emoji = String(b.emoji || '').trim().slice(0, 8) || '📰';
-    if (title.length < 3 || title.length > 100) deny('Заголовок: от 3 до 100 символов', 400);
-    if (text.length < 3 || text.length > 4000) deny('Текст: от 3 до 4000 символов', 400);
-    const style = NEWS_STYLES.includes(b.style) ? b.style : 'plain', layout = b.layout === 'bg' ? 'bg' : 'top', anim = b.anim !== false;
-    let imgB64 = '';
-    if (b.img) {
-      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img));
-      if (!m || m[1].length > 600000) deny('Фото не подходит или слишком большое (после сжатия до 450 КБ)', 400);
-      imgB64 = m[1];
-    }
-    const list = await listNews(), id = Number(b.id);
-    let n;
-    if (id) {
-      n = list.find(x => x.id === id); if (!n) deny('Новость не найдена', 404);
-      Object.assign(n, { title, text, emoji, pin: !!b.pin, style, layout, anim, edited: Date.now() });
-    } else {
-      if (list.length >= 100) deny('Максимум 100 новостей: удалите старые', 400);
-      n = { id: Date.now(), title, text, emoji, pin: !!b.pin, style, layout, anim, img: false, created: Date.now() };
-      list.push(n);
-    }
-    if (imgB64) { await r('SET', 'news:img:' + n.id, imgB64); n.img = true; n.imgv = Date.now(); }
-    else if (b.delimg && n.img) { await r('DEL', 'news:img:' + n.id); n.img = false; delete n.imgv; }
-    await saveNews(list);
-    return { items: await listNews() };
-  },
-  async admin_news_pin({ admin, b }) {
-    needAdmin(admin);
-    const list = await listNews(), n = list.find(x => x.id === Number(b.id)); if (!n) deny('Новость не найдена', 404);
-    n.pin = !n.pin; await saveNews(list); return { items: await listNews() };
-  },
-  async admin_news_del({ admin, b }) {
-    needAdmin(admin);
-    await saveNews((await listNews()).filter(x => x.id !== Number(b.id)));
-    await r('DEL', 'news:img:' + Number(b.id));
-    return { items: await listNews() };
-  },
   async bookmark({ u, b }) {
     const k = String(b.key || '').slice(0, 10); if (!/^[lpdh]:\d+$/.test(k)) deny('Ошибка', 400);
     u.bookmarks = u.bookmarks.includes(k) ? u.bookmarks.filter(x => x !== k) : [...u.bookmarks, k].slice(-100); await save(u); return { bookmarks: u.bookmarks };
   },
   async onboard({ u, b }) {
-    const city = String(b.city || '').trim().slice(0, 40), place = (Array.isArray(b.place) ? b.place : []).filter(x => ['Дача', 'Теплица', 'Балкон', 'Огород во дворе', 'Подоконник'].includes(x));
-    if (!place.length || !['Новичок', 'Любитель', 'Опытный'].includes(b.level) || !city) deny('Ответьте на все три вопроса', 400);
-    u.profile = { place, level: b.level, city }; await save(u); return { ok: 1 };
+    const profile=gardenAnswers(b,u.profile);
+    if(!profile)deny('Проверьте ответы анкеты и город',400);
+    u.profile=profile;
+    await save(u);
+    return {ok:1};
   },
   async tests({ u }) { return { items: TESTS.map(t => ({ id: t.id, num: t.num || null, gen: !!t.gen, title: t.title, level: t.level, section: t.section, n: testSize(t), best: (u.tests || {})[t.id] ?? null })) }; },
   async test({ u, b }) {

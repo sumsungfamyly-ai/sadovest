@@ -13,26 +13,6 @@ html[data-season=winter] #app .hero{background-image:linear-gradient(90deg,#071d
 #app .menuItem{padding:12px 9px;min-height:84px;gap:10px;font-size:15px}
 #app .menuItem .menuArt{--size:clamp(43px,12vw,57px)}
 #app .menuItem span:last-child{min-width:0}
-#app .newsMini,.seasonPhoto{background:var(--panorama) 74% center/cover}
-#app .story{margin:0 0 20px;background:var(--card);border-radius:24px;overflow:hidden;border:1px solid var(--line);scroll-margin-top:12px}
-.articlePhoto{width:100%;max-height:350px;display:block;object-fit:cover}
-.seasonPhoto{height:138px}
-.storyHeader{position:relative}
-.storyTitle{padding:20px 20px 0}
-#app .storyTitle h2{margin:7px 0 0;font-size:25px;line-height:1.16}
-.byline{font-size:13px;font-weight:800;color:var(--g2)}
-.storyBody{font-size:17px;font-weight:560;line-height:1.65;padding:0 20px;margin-top:12px}
-.storyBody p{margin:0 0 .85em;white-space:pre-line}
-.storyBody p:last-child{margin-bottom:0}
-.storyBody.shortStory{max-height:9.9em;overflow:hidden;mask-image:linear-gradient(black 65%,transparent)}
-.story footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin:18px 20px 0;padding:14px 0}
-.story.backPhoto .articlePhoto{position:absolute;height:100%;inset:0}
-.story.backPhoto .storyTitle:has(~img){color:white}
-.story.backPhoto .articlePhoto+.storyTitle{position:relative;background:linear-gradient(#0000,#000b);padding:92px 20px 20px}
-#app .story.backPhoto .articlePhoto+.storyTitle :is(h2,.byline){color:white}
-.story[data-tone=gold]{--g2:var(--goldInk)}
-.story[data-tone=night] .storyTitle,.story[data-tone=ocean] .storyTitle{background:#113755;padding-bottom:18px}
-#app .story:is([data-tone=night],[data-tone=ocean]) .storyTitle :is(h2,.byline){color:white}
 .alpha{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
 .alpha button,.forecastDay,.guidePanel button{font:800 15px Nunito,system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .alpha button{border-radius:11px;min-width:34px;padding:8px}

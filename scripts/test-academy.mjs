@@ -27,7 +27,7 @@ for(const [,,steps] of pathways){
 const films=JSON.parse(source('film/chapters.json'));
 assert.equal(films.length,10);
 for(const [i,f] of films.entries()){
- assert.equal(f.length,7);
+ assert.equal(f.length,8);
  assert.equal(LESSONS[236+i].sections[0][0],f[2][0]);
  assert.equal(read(new URL('../public/film/'+i+'.mp4',import.meta.url)).subarray(4,8).toString(),'ftyp');
 }

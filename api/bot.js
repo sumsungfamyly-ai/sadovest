@@ -1,5 +1,4 @@
-import {menu,pages} from '../lib/menu.js';
-import { listNews } from '../lib/news.js';
+import {menu,pages,botCommands} from '../lib/menu.js';
 import { botCfg, tg, getUser, say, esc, admins, activate, newPromo, stats, newTicket, replyTicket, grantVip, withLock, LESSONS } from '../lib/core.js';
 
 // Проверяем подписку только у уже настроенного вебхука СадоВеста.
@@ -25,6 +24,7 @@ async function ensureButtons(host) {
       if (!result.ok) throw Error();
       console.info('buttons: callback_query enabled');
     }
+    await tg('setMyCommands',{commands:botCommands});
     nextCheck = Date.now() + 600000;
   } catch { console.warn('buttons: webhook check failed'); }
 }
@@ -39,10 +39,10 @@ async function press(cb, host) {
     .catch(() => console.warn('buttons: ack failed'));
   try {
     if (!valid) return;
-    const [u,cfg,items] = await Promise.all([
-      withLock(cb.from.id, () => getUser(cb.from)), botCfg(), page === 'news' ? listNews() : []
+    const [u,cfg] = await Promise.all([
+      withLock(cb.from.id, () => getUser(cb.from)), botCfg()
     ]);
-    const payload = menu(page,u,cfg,host,items,admins().includes(String(u.id)));
+    const payload = menu(page,u,cfg,host,admins().includes(String(u.id)));
     const result = await tg('editMessageText', {
       chat_id:chat.id, message_id:cb.message.message_id, parse_mode:'HTML', ...payload
     });
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
         try {
           const page=cmd==='/support'&&!arg?'contact':cmd.slice(1);
           if(cmd.startsWith('/')&&pages.includes(page)){
-            const payload=menu(page,u,cfg,host,page==='news'?await listNews():[],adm);
+            const payload=menu(page,u,cfg,host,adm);
             await say(chat,payload.text,m.chat.type==='private'?{reply_markup:payload.reply_markup}:{});
           }
           else if (cmd === '/promo') { if (!arg) await say(chat, 'Использование: /promo КОД'); else await activate(u, arg); }

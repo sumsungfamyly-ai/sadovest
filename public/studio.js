@@ -14,7 +14,7 @@ const paths={
 function glyph(name){
  return '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
 }
-const icons={garden:7,calendar:10,lessons:9,more:11,plants:4,news:5,files:9,profile:14,board:15,tests:7,testrun:9,weather:12,wday:12,moon:13,settings:4,admin:8,support:14,faq:7,tour:6,search:11,hacks:8,dict:9,marks:2,vip:15,promo:15,lesson:9,pestinfo:6,plantinfo:7};
+const icons={garden:7,calendar:10,lessons:9,more:11,plants:4,files:9,profile:14,board:15,tests:7,testrun:9,weather:12,wday:12,moon:13,settings:4,admin:8,support:14,faq:7,tour:6,search:11,hacks:8,dict:9,marks:2,vip:15,promo:15,lesson:9,pestinfo:6,plantinfo:7};
 function art(i,cls=''){
  const size=i<16?4:6,cell=i<16?i:(i-16)%36;
  const sheet=i>=88?'crop orchard ':i>=52?'crop herbs ':i>=16?'crop ':'';
@@ -92,20 +92,13 @@ function gridSearch(input){
 function renderExtras(){
  const groups=[
  ['Сад и погода',[['plants','Энциклопедия'],['weather','Погода'],['moon','Лунный календарь'],['hacks','Лайфхаки']]],
- ['Обучение',[['paths','С чего начать'],['films','Видеоуроки'],['quotes','Цитаты'],['tests','Тесты'],['dict','Словарь'],['marks','Избранное'],['files','Материалы PDF'],['board','Рейтинг'],['news','Новости']]],
+ ['Обучение',[['paths','С чего начать'],['films','Видеоуроки'],['quotes','Цитаты'],['tests','Тесты'],['dict','Словарь'],['marks','Избранное'],['files','Материалы PDF'],['board','Рейтинг']]],
  ['Аккаунт',[['profile','Профиль'],['settings','Настройки'],['vip','VIP-клуб'],['support','Поддержка'],['faq','Вопросы и ответы'],['tour','Экскурсия'],...(me.admin?[['admin','Панель администратора']]:[])]]
  ];
  return head('Ещё',0)+groups.map(([label,links])=>'<h2>'+label+'</h2><div class="menuGrid">'+links.map(([key,name])=>{
    const action=key==='tour'?"tab('home');setTimeout(startTour,300)":"go('"+key+"')";
-   return '<button class="menuItem" onclick="'+action+'">'+menuIcon(key)+'<span>'+name+'</span>'+(key==='news'?'<small id="unread"></small>':'')+'</button>';
+   return '<button class="menuItem" onclick="'+action+'">'+menuIcon(key)+'<span>'+name+'</span>'+'</button>';
  }).join('')+'</div>').join('');
-}
-async function fillNews(slot){
- const nb=await api('news_badge');
- if(!slot.isConnected)return;
- if(slot.id==='unread'){slot.textContent=nb.unread||'';return}
- const item=nb.latest;
- if(item)slot.innerHTML='<button class="banner nw" onclick="go(\'news\')">'+menuIcon('news')+'<span><small>'+(nb.unread?'Новые публикации':'Новости')+' · '+fd(item.created)+'</small>'+esc(item.title)+'</span>'+glyph('next')+'</button>';
 }
 let searchFrame;
 function queueCourseSearch(field){

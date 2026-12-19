@@ -85,6 +85,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)daylight()
 function landscape(box){
  if(!box||SET.lite||box.querySelector('.worldLayer'))return;
  const sprig=seasonIndex===0?'#99c9d5':seasonIndex===1?'#ffc9df':seasonIndex===2?'#8fca76':'#ef993d';
+ if(box.matches('.hero')){
+  box.insertAdjacentHTML('afterbegin','<div class="worldLayer" aria-hidden="true"><div class="worldFar"></div><div class="sunVeil"></div></div>');
+  return;
+ }
  const bits=seasonIndex===0?'':Array.from({length:6},(_,i)=>`<i style="left:${42+i*10}%;top:${14+(i*31)%64}%;--lag:-${i*1.6}s;--tone:${sprig}"></i>`).join('');
  box.insertAdjacentHTML('afterbegin',`<div class="worldLayer" aria-hidden="true"><div class="worldFar"></div><div class="sunVeil"></div>${bits}
  <svg viewBox="0 0 180 104" class="worldNear"><path d="M190 109Q130 59 32 77M163 94Q149 36 96 16" stroke="#423a24" stroke-width="3" fill="none"/>

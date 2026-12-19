@@ -25,7 +25,7 @@ function readTheory(l){
  ${l.sections.map(([h,t])=>`<section><h2>${esc(h)}</h2>${lessonText(t)}</section>`).join('')}
  <aside class="readAside"><b>Полезно помнить</b>${lessonText(l.tip)}</aside>
  ${l.fact?'<details><summary>Подробнее по теме</summary>'+lessonText(l.fact)+'</details>':''}
- ${l.id>=237&&l.id<=246?`<button class="lessonMovie" onclick="go('film',${l.id-237})">Посмотреть видео · 1 минута</button>`:''}`
+ ${l.id>=237&&l.id<=246?`<button class="lessonMovie" onclick="go('film',${l.id-237})">Посмотреть видео · 1 мин 12 с</button>`:''}`
 }
 function noteKey(id=LS.l.id){return 'sv_journal_'+me.id+'_'+id}
 function recordIdea(input,id){
