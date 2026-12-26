@@ -1,12 +1,11 @@
-const menuKeys=[null,'plants','weather','moon','hacks','tests','dict','marks','files','board','profile','settings','vip','support','faq','tour'];
+const menuKeys=['paths','plants','weather','moon','hacks','tests','dict','marks','files','board','profile','settings','vip','support','faq','tour'];
 function menuIcon(key){
- const pos={paths:'0 0',films:'100% 0',film:'100% 0',quotes:'0 100%'};
  if(key==='vip'&&cur==='vip')return '<img class="art clubBug" src="/art/guide.webp" alt="">';
- if(Object.hasOwn(pos,key))return '<span class="art menuArt newArt" aria-hidden="true" style="background-position:'+pos[key]+'"></span>';
- const aliases={lesson:'plants',lessons:'plants',wday:'weather',admin:'settings',promo:'vip',testrun:'tests',search:'plants',pestinfo:'tour'};
- const i=menuKeys.indexOf(aliases[key]||key);
- if(i<0)return art(7);
- return '<span class="art menuArt" aria-hidden="true" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>';
+ const special={film:12,films:12,quotes:13,promo:14,diplomas:15,lesson:9,lessons:9,garden:7,calendar:10};
+ if(Object.prototype.hasOwnProperty.call(special,key))return cutout(special[key],'plants66');
+ const alias={wday:'weather',admin:'settings',testrun:'tests',search:'dict',pestinfo:'tour'};
+ const i=menuKeys.indexOf(alias[key]||key);
+ return cutout(i<0?1:i);
 }
 function seasonMark(){
  return `<svg class="svMark" viewBox="0 0 64 64" aria-hidden="true">

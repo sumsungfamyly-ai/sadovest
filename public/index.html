@@ -210,34 +210,39 @@ html[data-theme=dark] .wcard{background:linear-gradient(135deg,rgba(40,100,140,.
 body.fs-s #app{zoom:.92}body.fs-l #app{zoom:1.12}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
-<link rel="stylesheet" href="/garden.css?v=65">
-<link rel="stylesheet" href="/studio.css?v=65">
-<link rel="stylesheet" href="/loading.css?v=65">
-<link rel="stylesheet" href="/seasons.css?v=65">
-<link rel="stylesheet" href="/course.css?v=65">
-<link rel="stylesheet" href="/academy.css?v=65">
-<link rel="stylesheet" href="/guides.css?v=65">
-<link rel="stylesheet" href="/living.css?v=65">
-<link rel="stylesheet" href="/community.css?v=65">
-<link rel="stylesheet" href="/outlook.css?v=65">
+<link rel="stylesheet" href="/garden.css?v=66">
+<link rel="stylesheet" href="/studio.css?v=66">
+<link rel="stylesheet" href="/loading.css?v=66">
+<link rel="stylesheet" href="/seasons.css?v=66">
+<link rel="stylesheet" href="/course.css?v=66">
+<link rel="stylesheet" href="/academy.css?v=66">
+<link rel="stylesheet" href="/guides.css?v=66">
+<link rel="stylesheet" href="/living.css?v=66">
+<link rel="stylesheet" href="/community.css?v=66">
+<link rel="stylesheet" href="/outlook.css?v=66">
+<link rel="stylesheet" href="/showcase.css?v=66">
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
+<filter id="paper66" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+<feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -4 -4 -4 11.55 0"/>
+</filter></defs></svg>
 <script>
 try{const prefs=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(prefs.theme==='dark'||(prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch{}
 try{const cfg=JSON.parse(localStorage.getItem('sv_set2')||'{}');if(cfg.lite||cfg.motion===false)document.body.classList.add('nomo')}catch{}
 </script>
 <div id="splash" role="status" aria-label="Загрузка СадоВеста"></div>
-<script src="/loading.js?v=65"></script>
+<script src="/loading.js?v=66"></script>
 <div id="app"></div>
 <nav id="nav" hidden></nav>
-<script src="/studio.js?v=65"></script>
-<script src="/enc.js?v=65"></script>
-<script src="/data.js?v=65"></script>
-<script src="/data2.js?v=65"></script>
-<script src="/data3.js?v=65"></script>
-<script src="/hacks2.js?v=65"></script>
+<script src="/studio.js?v=66"></script>
+<script src="/enc.js?v=66"></script>
+<script src="/data.js?v=66"></script>
+<script src="/data2.js?v=66"></script>
+<script src="/data3.js?v=66"></script>
+<script src="/hacks2.js?v=66"></script>
 <script>
-</script><script src="/gestures.js?v=65"></script><script>
+</script><script src="/gestures.js?v=66"></script><script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -350,7 +355,7 @@ home:()=>`<h1>Привет, ${esc(me.name)}!</h1>
 <div class="grid">
 ${[['lessons','📖','Уроки'],['garden','🌱','Мой огород'],['vip','👑','VIP-клуб','vip'],['support','🛟','Поддержка'],['calendar','🗓️','Календарь']].map(([v,i,t,c])=>`<button class="tile ${c||''}" onclick="go('${v}')"><i>${i}</i>${t}</button>`).join('')}
 </div>
-${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Больше знаний. Больше возможностей.</small></span></button>`}
+${me.vip?'':`<button class="banner" onclick="go('vip')">${cutout(12)}<span>VIP-доступ<small>Больше знаний. Больше возможностей.</small></span></button>`}
 ${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`,
 
 async lessons(){
@@ -379,11 +384,7 @@ async calendar(){const {items}=await api('plants');const l=items.map(p=>({...p,n
   return head('Календарь')+(l.length?l.map(p=>`<div class="card row"><b>💧 ${esc(p.name)}</b><span style="text-align:right;color:${p.next<Date.now()?'var(--red)':'inherit'}">${p.next<Date.now()?'Пора!':fd(p.next)}</span></div>`).join(''):'<div class="card center">Добавьте растения в «Мой огород» — здесь появится расписание полива</div>')+`<div class="card row"><span>🔔 Напоминания в Telegram</span><button class="btn sm ${me.notify?'':'ghost'}" onclick="toggleN()">${me.notify?'Включены':'Выключены'}</button></div>`},
 
 
-profile(){return head('Профиль')+`${profileArt()}<div class="center ownProfile"><div class="ava ${me.vip?'vip':''}">${esc([...me.name][0]||'С').toUpperCase()}${me.vip?'<s>👑</s>':''}</div><h2 style="margin:4px 0">${esc(me.name)}</h2>${me.vip?`<div class="tag v" style="display:inline-block;font-size:14px;padding:6px 14px">VIP активен до ${fd(me.vip_until)}</div>`:'<div class="mute">Обычный аккаунт</div>'}</div>
-${myGardenCard()}<div class="card">Пройдено уроков: ${me.done} из ${me.total}<div class="bar"><div style="width:${Math.round(me.done/me.total*100)}%"></div></div></div>
-<div class="stat" style="grid-template-columns:1fr 1fr"><div class="center"><b>${me.ach.length}</b>наград</div><div class="center"><b>${me.done}</b>уроков</div></div>
-${diplomaEntry()}<h2>Достижения</h2><div class="grid trophies">${Object.entries(ACH).map(([k,[i,t]])=>`<button class="card center" onclick="showMedal('${k}')" style="margin:0;opacity:${me.ach.includes(k)?1:.65}">${art(({first:7,five:9,garden:11,promo:5,vip:15})[k]??15)}${t}</button>`).join('')}</div>
-<button class="btn" onclick="go('promo')">Ввести промокод</button>${me.admin?`<button class="btn ghost" onclick="go('admin')">⚙️ Панель администратора</button>`:''}`},
+profile(){return gardenProfile()},
 
 async admin(){
   const [s,p,t]=await Promise.all([api('admin_stats'),api('admin_promos'),api('admin_tickets')]);
@@ -396,7 +397,7 @@ async admin(){
 const promoBox=()=>`<div class="card"><b>Промокод</b><input id="pc" maxlength="20" autocapitalize="characters" placeholder="Введите промокод"><button class="btn" onclick="usePromo()">Активировать</button></div>`;
 function link(u){if(!u)return toast('Ссылка пока не настроена',1);u.startsWith('https://t.me')&&tg?tg.openTelegramLink(u):tg?tg.openLink(u):open(u)}
 const buy=()=>link((me.cfg.buy||'').replace(/\{code\}/g,encodeURIComponent(me.discount?.code||'')).replace(/\{discount\}/g,me.discount?.value||0).replace(/\{id\}/g,me.id));
-const refresh=async()=>{const before=me;me=await api('me');if(me.newVisit)pendingRun=true;if(before&&before.id===me.id)announceAwards(before,me)};
+const refresh=async()=>{const before=me;me=await api('me');migrateCover();if(me.newVisit)pendingRun=true;if(before&&before.id===me.id)announceAwards(before,me)};
 const usePromo=()=>act(async()=>{const was=me.vip;const r=await api('promo',{code:$('#pc').value});await refresh();if(!was&&me.vip)celebrate('👑','Добро пожаловать в VIP!',r.msg);else toast('✅ '+r.msg);tab('profile')});
 const finish=id=>act(async()=>{const b=me.ach.length;await api('done',{id});await refresh();me.ach.length>b?celebrate('🏅','Новое достижение!',ACH[me.ach[me.ach.length-1]][1]):toast('Урок пройден!');back()});
 const sendT=()=>act(async()=>{await api('ticket_new',{text:$('#tx').value,photo:PH});PH='';toast('Отправлено');draw('scroll')});
@@ -407,7 +408,7 @@ function offerUndo(p){
   const box=document.createElement('div');
   box.className='waterNotice';
   box.setAttribute('role','status');
-  box.innerHTML=`<span>Полив отмечен · ${esc(p.name)}</span><button>Отменить</button>`;
+  box.innerHTML=`<svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path fill="currentColor" d="M13 1C11 6 2 13 2 18a11 11 0 0 0 22 0C24 13 15 6 13 1Z"/><path d="M8 18l4 4 7-8" fill="none" stroke="var(--onPrimary)" stroke-width="2.5"/></svg><span>Полив отмечен · ${esc(p.name)}</span><button>Отменить</button>`;
   box.querySelector('button').onclick=()=>{box.remove();plant('plant_undo',p.id,p.last)};
   document.body.append(box);
   setTimeout(()=>box.remove(),8000);
@@ -606,7 +607,7 @@ ${tasks.length?tasks.map(({p,nx})=>`<div class="tk">${art(illustration(p.name))}
 <div id="forecast"></div>
 <div id="fieldDay" data-date="${dayIndex()}">${quoteToday()}</div>
 <h2 class="quickTitle">Быстрый доступ</h2><div class="qt"><button aria-label="Мои культуры" onclick="tab('garden')">${art(7)}<span>Мои культуры</span></button><button aria-label="Календарь работ" onclick="tab('calendar')">${art(10)}<span>Календарь работ</span></button><button aria-label="Болезни и вредители" onclick="S2.pt='Болезни';go('plants')">${art(6)}<span>Болезни и вредители</span></button><button aria-label="Уроки и советы" onclick="tab('lessons')">${art(9)}<span>Уроки и советы</span></button></div>
-${me.vip?'':`<button class="banner" onclick="go('vip')">${art(15)}<span>VIP-доступ<small>Расширенные уроки и поддержка экспертов</small></span></button>`}
+${me.vip?'':`<button class="banner" onclick="go('vip')">${cutout(12)}<span>VIP-доступ<small>Расширенные уроки и поддержка экспертов</small></span></button>`}
 ${schoolLinks()}
 <div id="fieldTip">${dailyHint()}</div>`};
 // Для каждого аккаунта храним позиции, без текстов VIP-уроков.
@@ -792,17 +793,18 @@ ADM['Бот']=async()=>{const c=await api('admin_bot_get');if(BG===null)BG=c.gre
 const saveBot=()=>act(()=>busy(async()=>{await api('admin_bot_set',{greeting:BG,button:BB});toast('Приветствие сохранено')}));
 const testBot=()=>act(async()=>{await api('admin_bot_test',{greeting:BG,button:BB});toast('Черновик отправлен вам в чат (в рабочий текст не сохранён)')});
 const resetBot=()=>act(async()=>{await api('admin_bot_reset');BG=BB=null;toast('Возвращено стандартное приветствие');draw('scroll')});
-const APP_VER='6.5.1';try{console.log('СадоВест',APP_VER)}catch{}
+const APP_VER='6.6';try{console.log('СадоВест',APP_VER)}catch{}
 const _pfv=V.profile;V.profile=async(...a)=>(await _pfv(...a))+`<p class="mute center" style="margin:18px 0 4px;font-size:12px">Версия ${APP_VER}</p>`;
 </script>
-<script src="/extras.js?v=65"></script>
-<script src="/seasons.js?v=65"></script>
-<script src="/course.js?v=65"></script>
-<script src="/academy.js?v=65"></script>
-<script src="/guides.js?v=65"></script>
-<script src="/living.js?v=65"></script>
-<script src="/community.js?v=65"></script>
-<script src="/plan.js?v=65"></script>
+<script src="/extras.js?v=66"></script>
+<script src="/seasons.js?v=66"></script>
+<script src="/course.js?v=66"></script>
+<script src="/academy.js?v=66"></script>
+<script src="/guides.js?v=66"></script>
+<script src="/living.js?v=66"></script>
+<script src="/community.js?v=66"></script>
+<script src="/showcase.js?v=66"></script>
+<script src="/plan.js?v=66"></script>
 <script>
 const splashTip=document.getElementById('spTip');
 if(splashTip)splashTip.innerHTML='<b>Совет дня</b> '+esc(HACKS[dayIndex()%HACKS.length][3]);

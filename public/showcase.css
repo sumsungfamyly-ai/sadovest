@@ -1,0 +1,90 @@
+/* One transparent layer per icon, independent of the screen colour. */
+html body #app .art.cutout,html body dialog .art.cutout,.art.cutout{background-color:transparent!important;background-blend-mode:normal!important;border:0;border-radius:0;box-shadow:none;background-image:url(/art/tools66.webp);background-repeat:no-repeat;background-size:400% 400%;flex-shrink:0}
+html body #app .art.cutout.plants66,html body dialog .art.cutout.plants66{background-image:url(/art/plants66.webp)}
+html body #app .view .menuItem .cutout{--size:clamp(46px,13vw,64px)}
+html body #app .view .subHead .cutout{--size:48px}
+html body .waterNotice,html body .toast:not(.err){background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 26px #0f233e35;line-height:1.35}
+html body .waterNotice{border-radius:22px;padding:12px;gap:10px;font-size:15px}
+.waterNotice svg{color:var(--primary);flex-shrink:0}
+.waterNotice span{flex:1}
+html body .waterNotice button{background:var(--soft);color:var(--g1);font-size:14px}
+.identity66{background:var(--card);border-radius:25px;overflow:hidden;text-align:center;padding:0 0 18px;box-shadow:var(--sh);overflow-wrap:anywhere}
+.vista66{height:clamp(126px,39vw,202px);position:relative;background-size:cover;background-position:center 55%;margin-bottom:15px}
+.vista66 small{position:absolute;left:12px;top:12px;background:#08263dc7;border-radius:24px;padding:5px 12px;color:#fff;font-size:12px;font-weight:800}
+.gardenPortrait{width:37px;height:37px;object-fit:cover;border-radius:50%;display:block;flex:none}
+.vista66 .gardenPortrait{position:absolute;bottom:-29px;left:50%;margin-left:-46px;width:92px;height:92px;border:4px solid var(--card);box-shadow:0 4px 13px #001c3d33;background:var(--soft)}
+.vista66:has(img){margin-bottom:42px}
+#app .identity66 h2,.identity66 h2{color:var(--ink);font-size:24px;margin:0 12px 4px;line-height:1.2}
+.identity66 p{margin:8px 15px}
+.identity66>small,.pickLook legend,.shelf66 small,.row66 small{color:var(--mute)}
+.pickLook{min-width:0;margin:17px 0 14px;padding:8px 11px 11px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.pickLook legend{font-size:13px;font-weight:800;background:var(--card);border-radius:12px;padding:4px 9px}
+.pickLook>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pickLook button,.lessonSteps button{color:var(--ink);border:0;background:transparent;font:800 clamp(11px,3vw,14px)/1.3 Nunito,sans-serif;padding:4px 1px;border-radius:12px}
+.pickLook button span{display:block;aspect-ratio:1.25;background:center/cover;margin:0 3px 6px;border-radius:9px}
+.pickLook div button[aria-pressed=true]{background:var(--primary);color:var(--onPrimary)}
+.pickLook>button,.lessonSteps button{width:100%;margin-top:7px;padding:10px;background:var(--soft);color:var(--g1);font-size:14px}
+.pickLook:disabled{opacity:.7}
+.run66{position:relative;overflow:hidden;margin:13px 0;text-align:left;background:radial-gradient(ellipse at 10% 12%,#974016,transparent 58%),linear-gradient(115deg,#49211e,#181e33);border:1px solid #ffc58066;color:#fff4d7;padding:15px 18px;border-radius:23px}
+.ember66{display:flex;align-items:center;gap:14px}
+.ember66 strong{font:900 28px/1.1 Nunito,sans-serif;display:block}
+.ember66 small{font-weight:800;color:#ffd69c}
+.ember66 svg{width:57px;filter:drop-shadow(0 1px 9px #ffa54280)}
+.dots66{display:flex;gap:5px;margin:14px 0}
+.dots66 i{flex:1;height:6px;border-radius:8px;background:#ffffff24;transform-origin:left}
+.dots66 .earned{background:linear-gradient(90deg,#ff953b,#ffde7a);box-shadow:0 0 9px #ffae474f}
+.pair66{display:grid;grid-template-columns:1fr 1fr;font-size:13px;color:#ffddbb}
+.pair66 b{display:block;font-size:16px;color:#fff}
+.fireCard .orbit66{position:absolute;inset:2px -8px;border-radius:50%;border:1px solid #ffe6ae54;box-shadow:inset 0 0 25px #ff8f2f47}
+.orbit66:before,.orbit66:after{content:'';position:absolute;top:-4px;left:50%;width:9px;height:9px;border-radius:50%;background:#ffdf91;box-shadow:0 0 15px 2px orange}
+.orbit66:after{top:auto;bottom:-4px}
+.gardenFire path,.gardenFire .seed66{transform-origin:50% 98%;transform-box:fill-box}
+.shelf66{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.shelf66 button,.pod66 button,.row66{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);min-width:0;overflow-wrap:anywhere}
+.shelf66 button{display:flex;align-items:center;flex-direction:column;padding:13px 7px;gap:5px;line-height:1.21;position:relative;overflow:hidden}
+.shelf66 small{font-size:12px}
+.shelf66 b{font-size:15px}
+.shelf66 progress{height:6px;width:85%;margin-top:auto;accent-color:var(--g1)}
+.jewel{display:block;width:min(95%,110px);aspect-ratio:1;background:url(/art/medals66.webp) no-repeat;background-size:300% 400%;margin:auto}
+.shelf66 .jewel{margin:0 auto}
+.shelf66 button:not(.won) .jewel{filter:grayscale(.95);opacity:.58}
+.shelf66 .won{border-color:#d6a64b99;background:radial-gradient(ellipse at 50% 30%,#ffba3f36,transparent 63%),var(--card)}
+.medalReveal{padding:10px;background:radial-gradient(closest-side,#ffc65e52,transparent)}
+.medalReveal .jewel{width:160px}
+.earnedRow,.lessonSteps{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.lessonSteps button{width:auto}
+.earnedRow button{border:0;padding:0;background:none;width:48px}
+.pod66{display:flex;gap:6px;align-items:stretch;margin:15px 0}
+.pod66 button{flex:1;align-self:stretch;margin-top:var(--lift);display:flex;flex-direction:column;align-items:center;padding:6px 3px 13px;gap:5px;background:linear-gradient(#ffbd5126,transparent),var(--card);font-size:14px}
+.pod66.count3 button:nth-child(2){order:-1}
+.pod66 button:first-child{border-color:#dca84b}
+.pod66 small{color:var(--mute);margin-top:auto}
+.place66{width:88%;max-width:92px}
+.row66{width:100%;display:flex;gap:9px;align-items:center;padding:10px 12px;margin:8px 0;text-align:left}
+.row66 .place66,.row66>b{width:36px;text-align:center;flex:none}
+.row66>span{min-width:0;flex:1;font-weight:850}
+.row66 small{display:block;font-size:12px}
+.row66 strong{background:var(--soft);color:var(--g1);padding:6px 10px;border-radius:13px}
+.row66.self66{border-color:var(--g1)}
+@media(min-width:500px){.shelf66{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@keyframes flame66{0%,100%{transform:skewX(3deg) scale(1,.96)}33%{transform:skewX(-4deg) scale(.93,1.04)}69%{transform:skewX(1deg) scale(1.05,.92)}}
+@keyframes unveil66{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes bloom66{0%{opacity:0;transform:scale(.1) rotate(-35deg)}75%{transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes fill66{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes around66{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) body:not(.nomo) :is(#app,.socialDialog) .gardenFire>path:nth-of-type(1){animation:flame66 1.3s ease-in-out infinite!important}
+ html:not(.lite) body:not(.nomo) :is(#app,.socialDialog) .gardenFire>path:nth-of-type(2){animation:flame66 .81s ease-in-out infinite reverse!important}
+ html:not(.lite) body:not(.nomo) .fireHalo .orbit66{animation:around66 3s linear infinite}
+ html:not(.lite) body:not(.nomo) :is(#app,.socialDialog) :is(.identity66,.run66,.pod66 button){animation:unveil66 .38s var(--delay,0s) backwards!important}
+ html:not(.lite) body:not(.nomo) :is(#app,.socialDialog) :is(.vista66 .gardenPortrait,.medalReveal .jewel,.seed66){animation:bloom66 .58s .16s backwards!important}
+ html:not(.lite) body:not(.nomo) :is(#app,.socialDialog) .dots66 .earned{animation:fill66 .4s var(--delay) backwards!important}
+}
+html body #app .art:not(.cutout,.menuArt,.clubBug){background-color:transparent;background-blend-mode:normal;filter:url(#paper66)}
+html body .laurel .art.cutout{outline:0}
+#app .gardenFire,dialog .gardenFire{overflow:visible}
+#app .row66 small{font-weight:600;margin-top:3px}
+#app .pod66 button b{width:100%;word-break:normal;overflow-wrap:anywhere;line-height:1.16}
+#app .pod66 button small{padding-top:4px}
+#app .view .trophies button{padding:10px 6px}
+@media(max-width:350px){.pickLook{padding-inline:5px}.pickLook>div{gap:1px}.row66{gap:6px;padding:8px}.pod66 button{font-size:13px}}

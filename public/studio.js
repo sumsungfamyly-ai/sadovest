@@ -16,6 +16,11 @@ function glyph(name){
 }
 const icons={garden:7,calendar:10,lessons:9,more:11,plants:4,files:9,profile:14,board:15,tests:7,testrun:9,weather:12,wday:12,moon:13,settings:4,admin:8,support:14,faq:7,tour:6,search:11,hacks:8,dict:9,marks:2,vip:15,promo:15,lesson:9,pestinfo:6,plantinfo:7};
 function art(i,cls=''){
+ if(i>=0&&i<16){
+  const pos=i===15?9:i;
+  const atlas=i===15?'tools':i<12?'plants66':'';
+  if(atlas)return cutout(pos,atlas).replace('menuArt cutout','cutout '+cls);
+ }
  const size=i<16?4:6,cell=i<16?i:(i-16)%36;
  const sheet=i>=88?'crop orchard ':i>=52?'crop herbs ':i>=16?'crop ':'';
  return '<span aria-hidden="true" class="art '+sheet+cls+'" style="background-position:'+(cell%size*100/(size-1))+'% '+(Math.floor(cell/size)*100/(size-1))+'%"></span>';

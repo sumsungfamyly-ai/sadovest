@@ -4,21 +4,20 @@ const gardenDate=g=>g.since==null?'':new Date(g.since*86400000).toLocaleDateStri
 let fireSerial=0;
 function gardenFire(){
  const id='ember'+(++fireSerial);
- return `<svg class="gardenFire" viewBox="0 0 128 148" aria-hidden="true"><defs>
- <linearGradient id="${id}" x2=".2" y2="1"><stop stop-color="#ffce53"/><stop offset=".44" stop-color="#ff8924"/><stop offset="1" stop-color="#ec391a"/></linearGradient></defs>
- <path fill="url(#${id})" d="M60 4C58 40 21 45 31 80Q20 76 18 58C-15 110 29 143 64 142C115 141 136 85 100 42Q101 68 89 70C95 39 80 21 60 4Z"/>
- <path fill="#ffda58" d="M67 49C64 77 36 79 41 106Q31 103 31 91C15 128 63 154 91 125C107 107 94 85 84 78Q85 92 79 94Q82 70 67 49"/>
- <path fill="#fff8c7" d="M61 92Q59 104 49 115C35 144 91 145 78 114Q72 101 61 92"/>
- <path fill="#fff5ab" d="M32 32Q24 21 41 13Q41 28 32 32M95 24Q100 12 89 6Q88 18 95 24"/></svg>`
-}
-function gardenStats(g){
- return `<div class="runStrip"><div>${gardenFire()}<b>${dayWord(g.streak)}</b><small>Серия</small></div><div><b>${g.days==null?'—':dayWord(g.days)}</b><small>В сервисе</small></div><div><b>${dayWord(g.best)}</b><small>Рекорд</small></div></div>`
-}
-function myGardenCard(){
- const g=me.garden;if(!g)return '';
- return `<div class="card gardenID"><small>МОЙ НИК В РЕЙТИНГЕ</small><h2>${esc(g.nick)}</h2>${g.bio?'<p>'+esc(g.bio)+'</p>':''}
- ${gardenStats(g)}<p class="mute">${g.since!=null?'В СадоВест с '+gardenDate(g)+'. ':''}Заходите в приложение каждый день. Новый день начинается в 00:00 по Москве.</p>
- <button class="btn ghost" onclick="editGarden(me.garden,false)">Изменить профиль</button></div>`
+ const animate=typeof liveMotion==='function'&&liveMotion();
+ const a='M76 6C85 43 29 44 47 89Q31 82 29 58C-4 110 30 157 76 157C130 157 149 98 118 54Q118 77 103 83C115 43 95 25 76 6Z';
+ const b='M63 6C84 43 24 53 47 87Q32 86 23 67C-4 110 30 157 76 157C130 157 149 98 126 43Q118 77 105 85C115 43 94 18 63 6Z';
+ const c='M84 9C83 37 41 36 49 90Q34 78 36 47C-4 110 30 157 76 157C130 157 149 98 115 63Q116 76 100 85C115 43 106 23 84 9Z';
+ return `<svg class="gardenFire" viewBox="0 0 152 170" aria-hidden="true">
+ <defs><linearGradient id="${id}" x2=".28" y2="1"><stop stop-color="#fff397"/><stop offset=".35" stop-color="#ffb126"/><stop offset=".72" stop-color="#ff641a"/><stop offset="1" stop-color="#da2939"/></linearGradient>
+ <linearGradient id="${id}bud" x2=".3" y2="1"><stop stop-color="#ffffdc"/><stop offset="1" stop-color="#ffbd23"/></linearGradient></defs>
+ <path fill="url(#${id})" d="${a}" stroke="#ffda87" stroke-width="2">${animate?`<animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="${a};${b};${a};${c};${a}"/>`:''}</path>
+ <path fill="#ffdd5b" d="M75 48C82 75 29 88 47 129Q32 126 28 103C25 165 118 170 120 109L105 122Q113 78 75 48"/>
+ <path fill="#ff7f18" d="M77 81Q20 137 77 151Q129 135 77 81"/>
+ <g transform="translate(76 142)"><g class="seed66" fill="url(#${id}bud)">
+ <path d="M-3 0Q-39 -2 -39 -37Q-4 -34 -3 0M3 -3Q2 -44 43 -49Q41 -10 3 -3M0 -37Q-13 -53 0 -72Q13 -52 0 -37"/>
+ <path fill="none" stroke="#fd8e21" stroke-width="2.6" d="M-24 -22L0 3L29 -34"/></g></g>
+ <path fill="#fff5ab" d="M27 44Q18 32 36 21Q37 35 27 44M113 28Q119 14 106 6Q104 19 113 28M49 10L52 17L59 20L52 22L49 30L46 22L39 20L46 17Z"/></svg>`
 }
 function gardenDialog(content,css=''){
  const modal=document.createElement('dialog');
@@ -36,13 +35,13 @@ function celebrateVisit(){
  if(!pendingRun||!me?.profile||!me.garden||document.hidden||cur!=='home'||document.querySelector('#tour,#splash,dialog[open]'))return;
  pendingRun=false;
  const n=me.garden.streak;
- const dialog=gardenDialog(`<div class="fireHalo">${gardenFire()}${Array.from({length:15},(_,i)=>`<i style="--angle:${i*24}deg;--lag:${i%4*.09}s"></i>`).join('')}</div>
- <small>САДОВЕСТ · СЕРИЯ ВХОДОВ</small><h2>${dayWord(n)} подряд</h2>
+ const dialog=gardenDialog(`<div class="fireHalo"><span class="orbit66"></span>${gardenFire()}${Array.from({length:15},(_,i)=>`<i style="--angle:${i*24}deg;--lag:${i%4*.09}s"></i>`).join('')}</div>
+ <small>САДОВЕСТ · ${n===1?'ПЕРВЫЙ РОСТОК':n%7===0?'НОВАЯ НЕДЕЛЯ':'СЕРИЯ ВХОДОВ'}</small><h2>${dayWord(n)} подряд</h2>
  <div class="weekGlow">${Array.from({length:7},(_,i)=>{const d=Math.floor((n-1)/7)*7+i+1;return `<span class="${d<=n?'lit':''}" style="--lag:${i*.07}s">${d}</span>`}).join('')}</div>
- <p>${n===1?'Первый огонёк зажжён!':'Сегодняшний вход засчитан.'} Загляните завтра, чтобы продолжить серию.</p>
+ <p>${n===1?'Начало серии!':'Серия выросла ещё на день.'} Загляните завтра, чтобы продолжить серию.</p>
  <button class="btn" onclick="this.closest('dialog').close()">В сад</button>`,'fireCard');
  if(SET.sound)SND.reward();
- const timer=setTimeout(()=>dialog.close(),4700);
+ const timer=setTimeout(()=>dialog.close(),5700);
  dialog.addEventListener('close',()=>clearTimeout(timer))
 }
 let lastGardenDay=Math.floor((Date.now()+10800000)/86400000);
@@ -59,9 +58,8 @@ setInterval(checkGardenDay,60000);
 let boardInfo,adminPeople=[],gardenGuests=[];
 function lookGarden(i){
  const g=i<0?boardInfo.you:boardInfo.items[i];
- const modal=gardenDialog(`<div class="visitorTop"><span>${esc([...g.nick][0])}</span><small>${g.guest?'Гостевой профиль':g.me?'Ваш профиль':'Садовод'}${g.rank?' · № '+g.rank:''}</small></div><h2>${esc(g.nick)}</h2>
- ${g.bio?'<p>'+esc(g.bio)+'</p>':''}
- ${gardenStats(g)}<p>${g.since!=null?'С нами с '+gardenDate(g)+'<br>':''}Пройдено уроков · ${g.score}</p>
+ const modal=gardenDialog(`${gardenBanner(g)}${gardenStats(g)}
+ <p>Пройдено уроков · ${g.score}</p>${earnedRow(g)}
  ${g.guest?'<small>Данные внесены администратором вручную.</small>':''}
  ${me.admin||g.me?'<button class="btn editOpen">Изменить профиль</button>':''}
  <button class="btn ghost" onclick="this.closest('dialog').close()">Закрыть</button>`);
@@ -74,8 +72,8 @@ V.board=async()=>{
  return head('Рейтинг')+`<button class="leaderIntro myRank" onclick="lookGarden(-1)"><small>МОЙ ПРОФИЛЬ →</small><strong>${you.rank?'Место '+you.rank+' из '+total:me.garden.visibility==='hide'?'Профиль скрыт':'Пройдите первый урок'}</strong>
  <span>${esc(you.nick)} · ${you.score} из ${me.total}</span><progress value="${you.score}" max="${me.total}"></progress></button>
  <p class="mute">Нажмите на участника, чтобы посмотреть серию и стаж. При равном числе уроков место общее.</p>
- ${items.length?`<div class="podium">${items.slice(0,3).map((g,i)=>`<div style="--d:${i*80}ms"><button onclick="lookGarden(${i})"><span class="medal">${g.rank}</span><b>${esc(g.nick)}${g.guest?' · гость':''}</b><strong>${g.score}</strong></button></div>`).join('')}</div>
- <h2>Пройденные уроки</h2>${items.map((g,i)=>`<button class="rankRow ${g.me?'yourRow':''}" onclick="lookGarden(${i})"><span>${g.rank}</span><b>${esc(g.nick)}${g.me?' · вы':''}${g.guest?' · гость':''}<small>${dayWord(g.streak)} подряд</small></b><strong>${g.score}</strong> ›</button>`).join('')}`:'<p>Здесь пока нет участников.</p>'}
+ ${items.length?`<div class="pod66 count${Math.min(items.length,3)}">${items.slice(0,3).map((g,i)=>`<button onclick="lookGarden(${i})" style="--lift:${g.rank===1?0:g.rank===2?16:26}px;--delay:${i*85}ms">${gardenPlace(g.rank)}${gardenAvatar(g)}<b>${esc(g.nick)}</b><small>${g.guest?'Гость · ':''}${g.score} ур.</small></button>`).join('')}</div>
+ <h2>Все участники</h2>${items.map((g,i)=>`<button class="row66 ${g.me?'self66':''}" onclick="lookGarden(${i})">${gardenPlace(g.rank)}${gardenAvatar(g)}<span>${esc(g.nick)}${g.me?' · вы':''}${g.guest?' · гость':''}<small>${dayWord(g.streak)} подряд</small></span><strong>${g.score}</strong></button>`).join('')}`:'<p>Здесь пока нет участников.</p>'}
  <button class="btn" onclick="tab('lessons')">К урокам</button>`
 };
 function editGarden(g={guest:true,nick:'',score:0,streak:0,days:1},admin=true){

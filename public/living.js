@@ -35,7 +35,7 @@ const medals={first:[7,'Пройдите первый урок.'],five:[9,'За�
 function showPrize(title,message,icon,link=false){
  document.querySelector('.awardDialog')?.close();
  const dialog=document.createElement('dialog');dialog.className='awardDialog';
- dialog.innerHTML=`<div class="laurel">${art(icon)}${Array.from({length:10},(_,i)=>`<i style="--spin:${i*36}deg">✦</i>`).join('')}</div>
+ dialog.innerHTML=`<div class="laurel">${typeof icon==='string'?achievementIcon(icon):cutout(15,'plants66')}${Array.from({length:10},(_,i)=>`<i style="--spin:${i*36}deg">✦</i>`).join('')}</div>
  <h2>${esc(title)}</h2><p>${esc(message)}</p>${link?'<button class="btn" onclick="this.closest(\'dialog\').close();go(\'diplomas\')">К сертификатам</button>':''}
  <button class="btn ghost" onclick="this.closest('dialog').close()">Закрыть</button>`;
  dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
@@ -43,25 +43,15 @@ function showPrize(title,message,icon,link=false){
 }
 function showMedal(k){
  const earned=me.ach.includes(k);
- showPrize(ACH[k][1],earned?'Награда сохранена в вашем профиле.':medals[k][1],medals[k][0])
+ showPrize(ACH[k][1],earned?'Награда сохранена в вашем профиле.':medals[k][1],k)
 }
 function announceAwards(old,now){
  const award=now.certificates?.find(c=>unlocked(c)&&!old.certificates?.some(b=>b.id===c.id&&unlocked(b)));
  const badge=now.ach.find(k=>!old.ach.includes(k)&&medals[k]);
- if(award)showPrize('Курс завершён!',award.title+' · Ваш именной сертификат готов.',15,true);
- else if(badge&&badge!=='promo'&&badge!=='vip')showPrize('Новое достижение!',ACH[badge][1],medals[badge][0]);
-}
-function coverChoice(){
- try{return Number(localStorage.getItem('sv_cover_'+me.id)||-1)}catch{return -1}
-}
-function setProfileCover(n){
- try{localStorage.setItem('sv_cover_'+me.id,n)}catch{return toast('Не удалось сохранить обложку',true)}
- draw('soft')
-}
-function profileArt(){
- const n=coverChoice();
- return `<div class="profileScape" style="--picture:${n>=0&&n<=3?'url(/art/season'+n+'.webp)':'var(--panorama)'}">
- <div class="profilePicks">${['Авто','Зима','Весна','Лето','Осень'].map((t,j)=>`<button aria-pressed="${n===j-1}" onclick="setProfileCover(${j-1})">${t}</button>`).join('')}</div></div>`
+ const won=now.honours?.find(x=>x.earned&&!old.honours?.[x.index]?.earned);
+ if(won&&!award){openHonour(won.index);if(SET.sound)SND.reward()}
+ else if(award)showPrize('Курс завершён!',award.title+' · Ваш именной сертификат готов.',15,true);
+ else if(badge&&badge!=='promo'&&badge!=='vip')showPrize('Новое достижение!',ACH[badge][1],badge);
 }
 function plantGrowth(p){
  const since=p.added||(p.id>1e12?p.id:Date.now());

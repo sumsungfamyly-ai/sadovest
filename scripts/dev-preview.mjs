@@ -1,3 +1,4 @@
+import {honours,photoUrl,saveLook} from '../lib/honours.js';
 import { gardenAnswers } from '../lib/plan.js';
 import {certificates,makeCertificate} from '../lib/certificates.js';
 import {readPages} from '../lib/documents.js';
@@ -100,7 +101,8 @@ async function api(req, body) {
   }
 
   switch (body.action) {
-    case 'me':return {...user,newVisit:visit(demo),garden:participant(demo)};
+    case 'profile_look':saveLook(demo,body);return {garden:participant(demo),showPhoto:demo.showPhoto!==false};
+    case 'me':return {...user,honours:honours(demo),coverSet:demo.cover!==undefined,showPhoto:demo.showPhoto!==false,newVisit:visit(demo),garden:participant(demo)};
     case 'garden_profile':{
       const u=[demo,...neighbors].find(v=>String(v.id)===String(body.uid||demo.id));
       if(u!==demo||body.visibility!==undefined)requireAdmin(admin);

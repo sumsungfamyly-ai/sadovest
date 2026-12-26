@@ -1,3 +1,4 @@
+import {honours,photoUrl,saveLook} from '../lib/honours.js';
 import { gardenAnswers } from '../lib/plan.js';
 import { updateWatering } from '../lib/watering.js';
 import { r, getJ, setJ } from '../lib/db.js';
@@ -55,10 +56,17 @@ async function sendPlain(chat_id, text, tries = 2) {
   } catch { return false; }
 }
 const H = {
-  async me({ u, admin }) {
+  async profile_look({u,b}){
+    saveLook(u,b);await save(u);rankCache=null;
+    return {garden:participant(u),showPhoto:u.showPhoto!==false};
+  },
+  async me({ u, admin, telegramPhoto }) {
     const newVisit=visit(u);
-    if(newVisit)await save(u);
-    return { garden:participant(u), newVisit, plants: u.plants, id: u.id, name: u.name, certificates:certificates(u), vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
+    const photo=photoUrl(telegramPhoto);
+    if(newVisit||photo!==(u.gardenPhoto||'')){
+      u.gardenPhoto=photo;await save(u);rankCache=null;
+    }
+    return { garden:participant(u),honours:honours(u),coverSet:u.cover!==undefined,showPhoto:u.showPhoto!==false,newVisit, plants: u.plants, id: u.id, name: u.name, certificates:certificates(u), vip: isVip(u), bookmarks: u.bookmarks, profile: u.profile, vip_until: u.vip_until, done: u.progress.length, total: LESSONS.length, ach: (u.ach || []).filter(k => !/^s\d+$/.test(k) && k !== 'week'), notify: u.notify, admin, discount: u.discount || null, modes: closedOnly(await getModes(true)),
       cfg: { buy: process.env.BUY_URL || '' } };
   },
   async lessons({ u }) {
@@ -82,7 +90,7 @@ const H = {
     u.reading = null;
     if (score < 2) { await save(u); return { passed: false, score, total: review.length, review }; }
     const first = !u.progress.includes(l.id); if (first) { u.progress.push(l.id); }
-    achieve(u); await save(u); return { passed: true, score, total: review.length, review, repeat: !first };
+    achieve(u); await save(u); if(first)rankCache=null; return { passed: true, score, total: review.length, review, repeat: !first };
   },
   async promo({ u, b }) { return { msg: await activate(u, b.code) }; },
   async tickets({ u }) {
@@ -278,7 +286,7 @@ export default async function handler(req, res) {
     const out = await withLock(tu.id, async () => {
       const u = await getUser(tu);
       if (!u.profile && !['me', 'onboard'].includes(b.action)) deny('Сначала ответьте на вопросы', 400);
-      return fn({ u, b, admin: admins().includes(String(u.id)), host });
+      return fn({ u, b, telegramPhoto:tu.photo_url, admin: admins().includes(String(u.id)), host });
     });
     res.json(out);
   } catch (e) {
